@@ -1,0 +1,215 @@
+"""Unit tests for the rules that change Nana's numbers. Each builds tiny raw
+exports on disk, in the same layout and physical types the exporters use,
+and runs the real readers and curation code over them."""
+import datetime as dt
+import os
+from decimal import Decimal
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+from pyspark.sql import Observation
+from pyspark.sql import functions as F
+
+from kk import contracts, curate, promo, sources
+
+UTC = dt.timezone.utc
+
+
+def ts(s):
+    return dt.datetime.fromisoformat(s)
+
+
+def write(path, table):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pq.write_table(table, path)
+
+
+def legacy_events(rows):
+    return pa.table({
+        "event_id": [r[0] for r in rows], "session_id": ["S1"] * len(rows),
+        "customer_id": pa.array([r[1] for r in rows], pa.int64()),
+        "product_id": pa.array([r[2] for r in rows], pa.int32()),
+        "event_type": [r[3] for r in rows],
+        "event_ts": pa.array([ts(r[4]) for r in rows], pa.timestamp("us")),
+        "price_ghs": pa.array([r[5] for r in rows], pa.float64()),
+        "device": ["android"] * len(rows), "city": ["Accra"] * len(rows),
+        "referrer": ["direct"] * len(rows), "order_id": pa.array([None] * len(rows), pa.string())})
+
+
+def platform_events(rows):
+    return pa.table({
+        "event_id": [r[0] for r in rows], "session_id": ["s-1"] * len(rows),
+        "customer_id": pa.array([r[1] for r in rows], pa.int64()),
+        "product_id": pa.array([r[2] for r in rows], pa.int32()),
+        "event_type": [r[3] for r in rows],
+        "event_ts": pa.array([ts(r[4]).replace(tzinfo=UTC) for r in rows], pa.timestamp("us", tz="UTC")),
+        "price_pesewas": pa.array([r[5] for r in rows], pa.int64()),
+        "device": ["ios"] * len(rows), "city": ["Kumasi"] * len(rows),
+        "referrer": ["google"] * len(rows), "order_id": pa.array([None] * len(rows), pa.string()),
+        "app_version": ["5.4.4"] * len(rows)})
+
+
+def products(spark):
+    return spark.createDataFrame([(1, "Phone", "Phones and Accessories", Decimal("100.00")),
+                                  (2, "Rice", "Groceries", Decimal("50.00"))],
+                                 "product_id int, product_name string, category string, list_price_ghs decimal(12,2)")
+
+
+@pytest.fixture
+def raw_root(tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/clickstream/year=2025/month=03/part-00000.parquet", legacy_events([
+        ("E1", None, 1, "page_view", "2025-03-10 10:00:00", 100.0),
+        ("E2", 7, 1, "cart_add", "2025-03-10 10:01:00", 100.0),
+        ("E3", 7, None, "search", "2025-03-10 10:02:00", None)]))
+    write(f"{r}/clickstream/ingest_date=2026-02-12/part-00000.parquet", platform_events([
+        ("ev1", 0, 2, "view", "2026-02-11 09:00:00", 4250),
+        ("ev2", 9, 2, "add_to_cart", "2026-02-11 09:05:00", 4250)]))
+    # the platform re-sent the same day later
+    write(f"{r}/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet", platform_events([
+        ("ev1", 0, 2, "view", "2026-02-11 09:00:00", 4250)]))
+    return r
+
+
+def test_both_eras_map_to_one_vocabulary(spark, raw_root):
+    df, fam = sources.read_events(spark, raw_root, None, 7)
+    got = {r.event_id: r for r in df.collect()}
+    assert {got["E1"].event_type, got["E2"].event_type, got["ev2"].event_type, got["E3"].event_type} == \
+        {"view", "cart_add", "search"}
+    assert got["E1"].customer_id is None and got["ev1"].customer_id is None      # null and 0 both = anonymous
+    assert got["ev1"].price_ghs == Decimal("42.50")                              # pesewas -> cedis
+    assert got["E1"].price_ghs == Decimal("100.00")
+    assert got["E1"].event_ts == dt.datetime(2025, 3, 10, 10, 0)                 # naive Accra == UTC
+    assert len(fam["click_legacy"]) == 1 and len(fam["click_platform"]) == 2
+
+
+def test_resent_duplicate_removed_original_kept(spark, raw_root):
+    df, _ = sources.read_events(spark, raw_root, None, 7)
+    obs = Observation("t")
+    out = curate.curate_events(df, products(spark), obs).collect()
+    ids = [r.event_id for r in out]
+    assert sorted(ids) == ["E1", "E2", "E3", "ev1", "ev2"]
+    assert "resend" not in [r for r in out if r.event_id == "ev1"][0].source_file
+    assert obs.get["duplicates_removed"] == 1 and obs.get["rows_in"] == 6
+
+
+def test_month_scope_reads_late_arrivals_from_next_month(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/clickstream/ingest_date=2026-03-02/part-00000.parquet", platform_events([
+        ("late", 9, 2, "view", "2026-02-28 23:50:00", 4250), ("mar", 9, 2, "view", "2026-03-01 08:00:00", 4250)]))
+    df, _ = sources.read_events(spark, r, "2026-02", 7)
+    assert [x.event_id for x in df.collect()] == ["late"]
+
+
+def test_unknown_event_type_stops_the_run(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/clickstream/ingest_date=2026-03-02/part-00000.parquet", platform_events([
+        ("x", 9, 2, "add_to_basket", "2026-03-01 08:00:00", 4250)]))
+    df, _ = sources.read_events(spark, r, None, 7)
+    with pytest.raises(curate.PreflightFailure, match="add_to_basket"):
+        curate.preflight_events(df, products(spark), 7)
+
+
+def test_price_unit_change_stops_the_run(spark, tmp_path):
+    r = str(tmp_path)   # same column, same type, but cedis written where pesewas were expected
+    write(f"{r}/clickstream/ingest_date=2026-03-02/part-00000.parquet", platform_events([
+        ("x", 9, 2, "view", "2026-03-01 08:00:00", 50)]))
+    df, _ = sources.read_events(spark, r, None, 7)
+    with pytest.raises(curate.PreflightFailure, match="price"):
+        curate.preflight_events(df, products(spark), 7)
+
+
+def test_renamed_or_retyped_column_breaks_the_contract(tmp_path):
+    t = platform_events([("x", 9, 2, "view", "2026-03-01 08:00:00", 4250)])
+    renamed = t.rename_columns([c if c != "price_pesewas" else "price_ghs" for c in t.column_names])
+    write(f"{tmp_path}/a/part-0.parquet", renamed)
+    with pytest.raises(contracts.ContractViolation, match="price_pesewas"):
+        sources.classify([f"{tmp_path}/a/part-0.parquet"], ["click_legacy", "click_platform"])
+    retyped = t.set_column(t.column_names.index("customer_id"), "customer_id",
+                           pa.array(["C0000009"], pa.string()))
+    write(f"{tmp_path}/b/part-0.parquet", retyped)
+    with pytest.raises(contracts.ContractViolation, match="customer_id"):
+        sources.classify([f"{tmp_path}/b/part-0.parquet"], ["click_legacy", "click_platform"])
+
+
+def order_table(rows, platform):
+    return pa.table({
+        "order_id": [r[0] for r in rows], "line_no": pa.array([r[1] for r in rows], pa.int32()),
+        "customer_id": (pa.array([f"C{r[2]:07d}" for r in rows]) if platform
+                        else pa.array([r[2] for r in rows], pa.int64())),
+        "product_id": pa.array([1] * len(rows), pa.int32()), "quantity": pa.array([2] * len(rows), pa.int32()),
+        "unit_price_ghs": pa.array([Decimal("100.00")] * len(rows), pa.decimal128(12, 2)),
+        "discount_ghs": pa.array([Decimal(r[3]) for r in rows], pa.decimal128(12, 2)),
+        "promo_code": pa.array([None] * len(rows), pa.string()),
+        "order_ts": pa.array([ts(r[4]) for r in rows], pa.timestamp("us")),
+        "channel": [r[5] for r in rows], "city": ["Accra"] * len(rows), "status": [r[6] for r in rows],
+        "exported_at": pa.array([ts(r[7]) for r in rows], pa.timestamp("us"))})
+
+
+def purchases(spark, rows):
+    return spark.createDataFrame([(o, ts(t)) for o, t in rows], "order_id string, purchase_ts timestamp")
+
+
+NO_CORR = "order_id string, line_no int, correct_discount_ghs decimal(12,2), raised_on date, outcome string"
+
+
+def test_latest_export_wins_and_gateway_lag_removed(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/orders/export_date=2025-12-02/part-00000.parquet", order_table([
+        ("KK-1", 1, 5, "0.00", "2025-11-29 11:00:00", "app", "pending", "2025-12-02 02:15:00"),
+        ("KK-2", 1, 5, "0.00", "2025-11-29 11:00:00", "web", "delivered", "2025-12-02 02:15:00"),
+        ("KK-3", 1, 5, "0.00", "2025-11-29 11:00:00", "app", "delivered", "2025-12-02 02:15:00")], True))
+    write(f"{r}/orders/export_date=2026-01-05/part-00000.parquet", order_table([
+        ("KK-1", 1, 5, "0.00", "2025-11-29 11:00:00", "app", "delivered", "2026-01-05 02:15:00")], True))
+    raw, _ = sources.read_order_lines(spark, r, None)
+    pur = purchases(spark, [("KK-1", "2025-11-29 09:59:35"),     # 3,625 s before: gateway lag
+                            ("KK-2", "2025-11-29 10:59:35"),     # 25 s: normal
+                            ("KK-3", "2025-11-29 10:59:50")])    # app, but no lag (boundary hour case)
+    obs = Observation("o")
+    out = {x.order_id: x for x in curate.curate_order_lines(
+        raw, products(spark), spark.createDataFrame([], NO_CORR), pur, obs).collect()}
+    assert out["KK-1"].status == "delivered" and out["KK-1"].superseded_copies == 1
+    assert out["KK-1"].order_ts == dt.datetime(2025, 11, 29, 10, 0) and out["KK-1"].gateway_shift_fixed
+    assert out["KK-2"].order_ts == dt.datetime(2025, 11, 29, 11, 0)
+    assert out["KK-3"].order_ts == dt.datetime(2025, 11, 29, 11, 0) and not out["KK-3"].gateway_shift_fixed
+    assert out["KK-1"].customer_id == 5
+    assert obs.get["superseded_removed"] == 1 and obs.get["gateway_shift_fixed"] == 2   # both copies of KK-1
+    assert obs.get["unexplained_lag"] == 0
+
+
+def test_unexplained_order_lag_is_flagged(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/orders/export_date=2025-12-02/part-00000.parquet", order_table([
+        ("KK-7", 1, 5, "0.00", "2025-11-29 13:00:00", "web", "delivered", "2025-12-02 02:15:00")], False))
+    raw, _ = sources.read_order_lines(spark, r, None)
+    obs = Observation("u")
+    curate.curate_order_lines(raw, products(spark), spark.createDataFrame([], NO_CORR),
+                              purchases(spark, [("KK-7", "2025-11-29 10:00:00")]), obs).collect()
+    assert obs.get["unexplained_lag"] == 1
+
+
+def test_correction_replaces_discount_and_keeps_exported_value(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/orders/export_date=2026-04-02/part-00000.parquet", order_table([
+        ("KK-9", 1, 5, "0.00", "2026-03-05 20:30:00", "web", "delivered", "2026-04-02 02:15:00")], True))
+    raw, _ = sources.read_order_lines(spark, r, None)
+    corr = spark.createDataFrame([("KK-9", 1, Decimal("40.00"), dt.date(2026, 9, 18), "applied")],
+                                 "order_id string, line_no int, correct_discount_ghs decimal(12,2), "
+                                 "raised_on date, outcome string")
+    row = curate.curate_order_lines(raw, products(spark), corr, purchases(spark, []), Observation("c")).first()
+    assert row.discount_exported_ghs == Decimal("0.00") and row.discount_ghs == Decimal("40.00")
+    assert row.net_revenue_ghs == Decimal("160.00") and row.correction_raised_on == dt.date(2026, 9, 18)
+
+
+def test_comparison_days_same_weekday_skip_promo_and_dark_days():
+    class P:
+        def __init__(self, code, s, e):
+            self.promo_code, self.starts_at, self.ends_at = code, s, e
+    p1 = P("A", dt.datetime(2025, 6, 18, 20), dt.datetime(2025, 6, 18, 22))     # a Wednesday
+    p2 = P("B", dt.datetime(2025, 6, 11, 10), dt.datetime(2025, 6, 11, 12))     # promo a week earlier
+    active = {dt.date(2025, 5, 1) + dt.timedelta(days=i) for i in range(120)} - {dt.date(2025, 6, 25)}
+    days = promo.comparison_days([p1, p2], active)["A"]
+    assert all(d.weekday() == 2 for d in days)
+    assert dt.date(2025, 6, 11) not in days and dt.date(2025, 6, 25) not in days
+    assert days == [dt.date(2025, 5, 28), dt.date(2025, 6, 4), dt.date(2025, 7, 2), dt.date(2025, 7, 9)]
