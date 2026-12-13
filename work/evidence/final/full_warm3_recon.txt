@@ -1,0 +1,13 @@
+[recon] clickstream  raw      rows in export files (footers)                   107,923,388
+[recon] clickstream  raw      rows read in scope                               107,923,388
+[recon] clickstream  raw      of which legacy storefront                        35,338,244
+[recon] clickstream  removed  duplicate event_id (platform re-send)                429,495
+[recon] clickstream  curated  rows written to kk.events                        107,493,893
+[recon] orders       raw      rows in export files (footers)                     5,310,290
+[recon] orders       raw      rows read in scope                                 5,310,290
+[recon] orders       removed  older export of a line re-exported later             220,811
+[recon] orders       curated  rows written to kk.order_lines                     5,089,479
+[recon] orders       changed  order time moved back 1h (gateway lag), kept       1,274,179
+[recon] orders       check    order with no purchase event (time kept as recorded)              0
+[recon] orders       check    order/purchase gap > 5 min not explained by the gateway              0
+[recon] orders       changed  Finance correction applied, kept                       1,884

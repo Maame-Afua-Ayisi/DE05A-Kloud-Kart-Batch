@@ -8,3 +8,4 @@
 {"label": "t5_driver_listing", "conf": "spark.sql.adaptive.advisoryPartitionSizeInBytes=64m;spark.sql.sources.parallelPartitionDiscovery.threshold=100000", "status": "ok", "wall_seconds": 548.745892981, "git": "44cc748"}
 {"label": "t6_shuffle_zstd", "conf": "spark.sql.adaptive.advisoryPartitionSizeInBytes=64m;spark.sql.sources.parallelPartitionDiscovery.threshold=100000;spark.io.compression.codec=zstd", "status": "ok", "wall_seconds": 594.626826193, "git": "44cc748"}
 {"label": "t7_zstd_advisory_32m", "conf": "spark.sql.adaptive.advisoryPartitionSizeInBytes=32m;spark.sql.sources.parallelPartitionDiscovery.threshold=100000;spark.io.compression.codec=zstd", "status": "ok", "wall_seconds": 594.689985955, "git": "44cc748"}
+{"label": "T8_3x_partitions192", "conf": "spark.sql.shuffle.partitions=192", "status": "failed", "wall_seconds": 881.357485891, "git": "000645b"}

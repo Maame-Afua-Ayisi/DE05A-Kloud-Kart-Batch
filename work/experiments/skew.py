@@ -8,6 +8,12 @@ forced through a shuffle to show what the skew would cost and what fixes it:
   B  sort-merge join, AQE skew handling ON (splits the hot partitions)
   C  broadcast join (what the pipeline does)
 
+Run 1 (default AQE) is kept in join_skew_run1_default_aqe.json: AQE coalesced the
+138 MiB shuffle into 5 tasks, so per-task skew was invisible and the skew-join
+rule (256 MB default threshold) never fired. Run 2 (`--expose`) switches
+partition coalescing off (64 tasks, as configured) and, for B, lowers the
+skew threshold to 16 MB so the rule can act at this size.
+
     spark-submit work/experiments/skew.py
 Each variant: wall time and the join stage's task p50/max from the Spark UI.
 """
@@ -22,7 +28,19 @@ from pyspark.sql import functions as F  # noqa: E402
 
 from kk import config  # noqa: E402
 
-spark = config.spark_session("kk-skew", {"spark.sql.autoBroadcastJoinThreshold": "-1"})
+EXPOSE = "--expose" in sys.argv
+extra = {"spark.sql.autoBroadcastJoinThreshold": "-1"}
+if EXPOSE:
+    extra.update({"spark.sql.adaptive.coalescePartitions.enabled": "false",
+                  "spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes": "16m"})
+FORCE = "--force-split" in sys.argv   # run 3: triggers the hot partition can meet (bytes ratio 3.0, 6.2 MiB)
+if FORCE:
+    extra.update({"spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes": "4m",
+                  "spark.sql.adaptive.skewJoin.skewedPartitionFactor": "2",
+                  # skewed partitions are cut into pieces of the advisory size (32m in config.py): a 6.2 MiB
+                  # partition would be one piece, i.e. not split
+                  "spark.sql.adaptive.advisoryPartitionSizeInBytes": "1m"})
+spark = config.spark_session("kk-skew", extra)
 app = spark.sparkContext.applicationId
 UI = f"http://localhost:4040/api/v1/applications/{app}"
 ev = spark.table("lake.kk.events").select("product_id", "event_type", "price_ghs")
@@ -36,14 +54,22 @@ def stages_since(ids):
     for s in st:
         tasks = json.load(urllib.request.urlopen(f"{UI}/stages/{s['stageId']}/{s['attemptId']}/taskList?length=100000"))
         d = sorted(t["taskMetrics"]["executorRunTime"] / 1000 for t in tasks if t.get("taskMetrics"))
+        rr = sorted(t["taskMetrics"]["shuffleReadMetrics"]["recordsRead"] for t in tasks if t.get("taskMetrics"))
         if d:
             out.append({"stage": s["stageId"], "tasks": len(d), "p50_s": round(statistics.median(d), 2),
                         "max_s": round(d[-1], 2), "shuffle_read_mib": round(s["shuffleReadBytes"] / 2**20),
-                        "spill_mib": round(s["memoryBytesSpilled"] / 2**20)})
+                        "spill_mib": round(s["memoryBytesSpilled"] / 2**20),
+                        "rows_read_p50": rr[len(rr) // 2], "rows_read_max": rr[-1]})
     return out
 
 
 res = {}
+tot = ev.count()
+top = ev.groupBy("product_id").count().orderBy(F.desc("count")).limit(5).collect()
+res["key_distribution"] = {"events": tot, "distinct_product_ids": ev.select("product_id").distinct().count(),
+                           "top5": [{"product_id": t.product_id, "events": t["count"],
+                                     "share": round(t["count"] / tot, 4)} for t in top]}
+print("key distribution", res["key_distribution"], flush=True)
 for name, conf, hint in [("A_smj_no_skew_handling", "false", None),
                          ("B_smj_aqe_skew_join", "true", None),
                          ("C_broadcast", "true", "broadcast")]:
@@ -60,4 +86,6 @@ for name, conf, hint in [("A_smj_no_skew_handling", "false", None),
     worst = max(st, key=lambda x: x["max_s"])
     res[name] = {"wall_s": wall, "rows": sum(x.n for x in r), "stages": st, "slowest_task_stage": worst}
     print(name, wall, "s; slowest stage", worst, flush=True)
-json.dump(res, open("/home/jovyan/work/evidence/skew/join_skew.json", "w"), indent=1)
+res["settings"] = extra
+json.dump(res, open("/home/jovyan/work/evidence/skew/" + ("join_skew_run3_forced_split.json" if FORCE else "join_skew_run2_exposed.json" if EXPOSE
+                    else "join_skew_run1_default_aqe.json"), "w"), indent=1)

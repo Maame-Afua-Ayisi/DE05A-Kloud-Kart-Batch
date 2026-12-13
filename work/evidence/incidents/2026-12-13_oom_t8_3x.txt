@@ -1,0 +1,27 @@
+# T8 (3x, spark.sql.shuffle.partitions=192) killed by the kernel OOM killer
+
+## tune_run.sh
+{"label": "T8_3x_partitions192", "conf": "spark.sql.shuffle.partitions=192", "status": "failed", "wall_seconds": 881.357485891, "git": "000645b"}
+
+## dmesg (host)
+[23507.213550] Executor task l invoked oom-killer: gfp_mask=0x100cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+[23507.214012] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=ea19eedb130d718645ebba1f74a0d4e64b2acd8eee2b5a21492368d8516a8b78,mems_allowed=0,oom_memcg=/docker/ea19eedb130d718645ebba1f74a0d4e64b2acd8eee2b5a21492368d8516a8b78,task_memcg=/docker/ea19eedb130d718645ebba1f74a0d4e64b2acd8eee2b5a21492368d8516a8b78,task=java,pid=28908,uid=1000
+[23507.214209] Memory cgroup out of memory: Killed process 28908 (java) total-vm:9256816kB, anon-rss:5697152kB, file-rss:23180kB, shmem-rss:0kB, UID:1000 pgtables:12700kB oom_score_adj:0
+
+## history server: last stages of local-1797194682048 (incomplete app)
+7 COMPLETE 1 / 1 shuffle write GiB 0.0 shuffle read GiB 0.0 spill GiB 0.0
+8 COMPLETE 621 / 621 shuffle write GiB 11.5 shuffle read GiB 0.0 spill GiB 0.0
+9 PENDING 0 / 621 shuffle write GiB 0.0 shuffle read GiB 0.0 spill GiB 0.0
+10 ACTIVE 134 / 192 shuffle write GiB 8.7 shuffle read GiB 8.0 spill GiB 0.0
+
+## disk used (MiB), sampled every 15 s: first and last
+20:44:47 31345
+20:59:18 52225
+
+## state after the kill (21:05-21:11 UTC)
+kk_3x.events latest snapshot 7897411488606337430 committed 20:25:53 (unchanged; from the 3x run)
+kk_3x.order_lines latest snapshot 5623191034859968851 committed 20:39:28 (unchanged; from ./kk corrections)
+kk_3x.products new snapshot 5156299541412134845 at 20:44:50 (reference data is rewritten first, same content)
+files written under kk_3x after 20:44:40: products/promotions data 4, pipeline_runs data 6, metadata only otherwise; no events or order_lines data files
+pipeline_runs: rebuild-20261213T204447-5cd850 RUNNING with no end row -> marked ABANDONED 21:11:10
+leaked Spark scratch dir in the container: /tmp/blockmgr-3aef1813-... 21G (removed 21:12 after checking no java process; disk 52,228 -> 31,303 MiB used)

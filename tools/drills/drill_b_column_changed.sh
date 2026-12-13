@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# REHEARSAL of drill B: a column changed in a new export. Builds a drill data
+# root in OUR folder (/home/jovyan/data/drill_b): symlinks to the generator's
+# folders (read-only use) plus one NEW arrival folder holding a copy of a real
+# platform file with `event_type` renamed to `event_name`. The generator's
+# files are not touched. Then runs the month that would pick the file up.
+#   tools/drills/drill_b_column_changed.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+OUT=work/evidence/drills/b_column_changed; mkdir -p $OUT && chown -R 1000:100 work/evidence
+docker compose exec -T -u jovyan spark python - <<'PY'
+import os, glob, pyarrow.parquet as pq
+src, dst = "/home/jovyan/data/history", "/home/jovyan/data/drill_b"
+os.makedirs(f"{dst}/clickstream", exist_ok=True)
+for top in ("orders", "reference", "corrections"):
+    if not os.path.exists(f"{dst}/{top}"): os.symlink(f"{src}/{top}", f"{dst}/{top}")
+for d in glob.glob(f"{src}/clickstream/*"):
+    link = f"{dst}/clickstream/{os.path.basename(d)}"
+    if not os.path.exists(link): os.symlink(d, link)
+# the "new export": a real platform file, with one column renamed
+f = sorted(glob.glob(f"{src}/clickstream/ingest_date=2026-09-30/*.parquet"))[0]
+t = pq.read_table(f)
+t = t.rename_columns(["event_name" if c == "event_type" else c for c in t.column_names])
+os.makedirs(f"{dst}/clickstream/ingest_date=2026-10-03", exist_ok=True)
+pq.write_table(t, f"{dst}/clickstream/ingest_date=2026-10-03/part-00000-v2.parquet")
+print("drill file from", f, "rows", t.num_rows, "columns", t.column_names)
+PY
+q() { ./kk sql "$@" 2>/dev/null | grep "|"; }
+snaps() { q "SELECT 'events' t, snapshot_id, committed_at FROM (SELECT * FROM lake.kk.events.snapshots ORDER BY committed_at DESC LIMIT 1) UNION ALL SELECT 'products', snapshot_id, committed_at FROM (SELECT * FROM lake.kk.products.snapshots ORDER BY committed_at DESC LIMIT 1) UNION ALL SELECT 'promotions', snapshot_id, committed_at FROM (SELECT * FROM lake.kk.promotions.snapshots ORDER BY committed_at DESC LIMIT 1)"; }
+{ echo "## BEFORE"; snaps; } | tee $OUT/state.md
+KK_DATA_ROOT=/home/jovyan/data/drill_b ./kk rebuild --month 2026-09 > $OUT/run.log 2>&1 && echo "run: ok" || echo "run: FAILED (exit $?)" | tee -a $OUT/state.md
+grep -A12 "SCHEMA CONTRACT\|PreflightFailure\|ContractViolation" $OUT/run.log | grep -v "^\s*at " | head -20 | tee -a $OUT/state.md
+{ echo "## AFTER"; snaps; q "SELECT run_id, status, substr(get_json_object(detail,'$.error'),1,300) err FROM lake.kk.pipeline_runs ORDER BY started_at DESC LIMIT 2"; } | tee -a $OUT/state.md
