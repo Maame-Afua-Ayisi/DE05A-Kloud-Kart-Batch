@@ -1,0 +1,3643 @@
+{
+ "A analyst script replica": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1766,
+   "revenue_ghs": 1030027.68
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1757,
+   "revenue_ghs": 176305.27
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1753,
+   "revenue_ghs": 5563161.38
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1986,
+   "revenue_ghs": 255260.83
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1710,
+   "revenue_ghs": 2894755.22
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1842,
+   "revenue_ghs": 3922825.15
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7193,
+   "revenue_ghs": 14627916.84
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2950,
+   "revenue_ghs": 1085617.73
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1909,
+   "revenue_ghs": 212510.45
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2865,
+   "revenue_ghs": 1810672.79
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1626,
+   "revenue_ghs": 611845.73
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 2046,
+   "revenue_ghs": 2806721.36
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2041,
+   "revenue_ghs": 881009.11
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1766,
+   "revenue_ghs": 1980079.67
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1949,
+   "revenue_ghs": 210192.63
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2334,
+   "revenue_ghs": 316038.1
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1518,
+   "revenue_ghs": 459466.11
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1139,
+   "revenue_ghs": 154547.58
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2187,
+   "revenue_ghs": 6122093.02
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1623,
+   "revenue_ghs": 3300665.3
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 1872,
+   "revenue_ghs": 612579.65
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2082,
+   "revenue_ghs": 311157.38
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 1764,
+   "revenue_ghs": 640685.5
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1611,
+   "revenue_ghs": 6342538.03
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 1691,
+   "revenue_ghs": 178724.61
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 1707,
+   "revenue_ghs": 1457488.27
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2095,
+   "revenue_ghs": 5758390.49
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 1602,
+   "revenue_ghs": 264645.42
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2357,
+   "revenue_ghs": 3654769.0
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 1841,
+   "revenue_ghs": 1489402.2
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 1975,
+   "revenue_ghs": 23217811.25
+  },
+  "FS2508A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4506,
+   "orders": 1846,
+   "revenue_ghs": 278178.22
+  },
+  "FS2508B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4906,
+   "orders": 2169,
+   "revenue_ghs": 10616646.41
+  },
+  "FS2508C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5355,
+   "orders": 2280,
+   "revenue_ghs": 239316.33
+  },
+  "FS2509A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 3974,
+   "orders": 1709,
+   "revenue_ghs": 408776.23
+  },
+  "FS2509B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4419,
+   "orders": 2001,
+   "revenue_ghs": 778966.68
+  },
+  "FS2509C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 3973,
+   "orders": 1797,
+   "revenue_ghs": 5746303.52
+  },
+  "FS2510A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4467,
+   "orders": 1863,
+   "revenue_ghs": 25952641.1
+  },
+  "FS2510B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4800,
+   "orders": 2117,
+   "revenue_ghs": 9753652.34
+  },
+  "FS2510C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5368,
+   "orders": 2398,
+   "revenue_ghs": 398369.09
+  },
+  "FS2511A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4246,
+   "orders": 1828,
+   "revenue_ghs": 500115.58
+  },
+  "FS2511B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4832,
+   "orders": 2113,
+   "revenue_ghs": 14503262.76
+  },
+  "FS2511C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5153,
+   "orders": 2208,
+   "revenue_ghs": 28716674.08
+  },
+  "BLACKFRI25": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 18216,
+   "orders": 9824,
+   "revenue_ghs": 37039292.46
+  },
+  "FS2512A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 7867,
+   "orders": 3387,
+   "revenue_ghs": 5449791.86
+  },
+  "FS2512B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 7573,
+   "orders": 3200,
+   "revenue_ghs": 288459.15
+  },
+  "FS2512C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4736,
+   "orders": 2115,
+   "revenue_ghs": 7898111.99
+  },
+  "FS2601A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 3815,
+   "orders": 1582,
+   "revenue_ghs": 345603.65
+  },
+  "FS2601B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4887,
+   "orders": 2123,
+   "revenue_ghs": 26007637.14
+  },
+  "FS2601C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4688,
+   "orders": 2113,
+   "revenue_ghs": 24336644.14
+  },
+  "FS2602A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4922,
+   "orders": 2068,
+   "revenue_ghs": 250581.22
+  },
+  "FS2602B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4573,
+   "orders": 1922,
+   "revenue_ghs": 124164.05
+  },
+  "FS2602C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5151,
+   "orders": 2346,
+   "revenue_ghs": 10745643.68
+  },
+  "FS2603A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5129,
+   "orders": 2179,
+   "revenue_ghs": 2026189.61
+  },
+  "FS2603B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6279,
+   "orders": 2708,
+   "revenue_ghs": 351107.18
+  },
+  "FS2603C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5225,
+   "orders": 2322,
+   "revenue_ghs": 4493876.25
+  },
+  "FS2604A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5440,
+   "orders": 2391,
+   "revenue_ghs": 1179075.71
+  },
+  "FS2604B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5576,
+   "orders": 2389,
+   "revenue_ghs": 1218318.09
+  },
+  "FS2604C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6240,
+   "orders": 2711,
+   "revenue_ghs": 1456332.48
+  },
+  "FS2605A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5860,
+   "orders": 3187,
+   "revenue_ghs": 2490343.71
+  },
+  "FS2605B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6362,
+   "orders": 3424,
+   "revenue_ghs": 17890207.99
+  },
+  "FS2605C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4626,
+   "orders": 2438,
+   "revenue_ghs": 1218171.15
+  },
+  "FS2606A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5389,
+   "orders": 2931,
+   "revenue_ghs": 18367917.53
+  },
+  "FS2606B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4641,
+   "orders": 2470,
+   "revenue_ghs": 1545798.43
+  },
+  "FS2606C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5592,
+   "orders": 3055,
+   "revenue_ghs": 13217665.02
+  },
+  "FS2607A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6291,
+   "orders": 3356,
+   "revenue_ghs": 10442846.74
+  },
+  "FS2607B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5028,
+   "orders": 2623,
+   "revenue_ghs": 337197.1
+  },
+  "FS2607C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6232,
+   "orders": 3350,
+   "revenue_ghs": 1458646.67
+  },
+  "FS2608A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6575,
+   "orders": 3436,
+   "revenue_ghs": 578304.82
+  },
+  "FS2608B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6538,
+   "orders": 3468,
+   "revenue_ghs": 54240358.96
+  },
+  "FS2608C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 5853,
+   "orders": 3147,
+   "revenue_ghs": 523335.72
+  },
+  "FS2609A": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6102,
+   "orders": 3265,
+   "revenue_ghs": 5783303.42
+  },
+  "FS2609B": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 6741,
+   "orders": 3560,
+   "revenue_ghs": 1348133.39
+  },
+  "FS2609C": {
+   "views": 0,
+   "cart_adds": 0,
+   "purchases": 4921,
+   "orders": 2631,
+   "revenue_ghs": 8033737.88
+  }
+ },
+ "B + both platforms' event names": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1766,
+   "revenue_ghs": 1030027.68
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1757,
+   "revenue_ghs": 176305.27
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1753,
+   "revenue_ghs": 5563161.38
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1986,
+   "revenue_ghs": 255260.83
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1710,
+   "revenue_ghs": 2894755.22
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1842,
+   "revenue_ghs": 3922825.15
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7193,
+   "revenue_ghs": 14627916.84
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2950,
+   "revenue_ghs": 1085617.73
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1909,
+   "revenue_ghs": 212510.45
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2865,
+   "revenue_ghs": 1810672.79
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1626,
+   "revenue_ghs": 611845.73
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 2046,
+   "revenue_ghs": 2806721.36
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2041,
+   "revenue_ghs": 881009.11
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1766,
+   "revenue_ghs": 1980079.67
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1949,
+   "revenue_ghs": 210192.63
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2334,
+   "revenue_ghs": 316038.1
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1518,
+   "revenue_ghs": 459466.11
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1139,
+   "revenue_ghs": 154547.58
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2187,
+   "revenue_ghs": 6122093.02
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1623,
+   "revenue_ghs": 3300665.3
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 1872,
+   "revenue_ghs": 612579.65
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2082,
+   "revenue_ghs": 311157.38
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 1764,
+   "revenue_ghs": 640685.5
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1611,
+   "revenue_ghs": 6342538.03
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 1691,
+   "revenue_ghs": 178724.61
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 1707,
+   "revenue_ghs": 1457488.27
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2095,
+   "revenue_ghs": 5758390.49
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 1602,
+   "revenue_ghs": 264645.42
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2357,
+   "revenue_ghs": 3654769.0
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 1841,
+   "revenue_ghs": 1489402.2
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 1975,
+   "revenue_ghs": 23217811.25
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 1846,
+   "revenue_ghs": 278178.22
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2169,
+   "revenue_ghs": 10616646.41
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2280,
+   "revenue_ghs": 239316.33
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 1709,
+   "revenue_ghs": 408776.23
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2001,
+   "revenue_ghs": 778966.68
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 1797,
+   "revenue_ghs": 5746303.52
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 1863,
+   "revenue_ghs": 25952641.1
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2117,
+   "revenue_ghs": 9753652.34
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 2398,
+   "revenue_ghs": 398369.09
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 1828,
+   "revenue_ghs": 500115.58
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2113,
+   "revenue_ghs": 14503262.76
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2208,
+   "revenue_ghs": 28716674.08
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9824,
+   "revenue_ghs": 37039292.46
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 3387,
+   "revenue_ghs": 5449791.86
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 3200,
+   "revenue_ghs": 288459.15
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2115,
+   "revenue_ghs": 7898111.99
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1582,
+   "revenue_ghs": 345603.65
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2123,
+   "revenue_ghs": 26007637.14
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2113,
+   "revenue_ghs": 24336644.14
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2068,
+   "revenue_ghs": 250581.22
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 1922,
+   "revenue_ghs": 124164.05
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2346,
+   "revenue_ghs": 10745643.68
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2179,
+   "revenue_ghs": 2026189.61
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 2708,
+   "revenue_ghs": 351107.18
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2322,
+   "revenue_ghs": 4493876.25
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2391,
+   "revenue_ghs": 1179075.71
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2389,
+   "revenue_ghs": 1218318.09
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 2711,
+   "revenue_ghs": 1456332.48
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3187,
+   "revenue_ghs": 2490343.71
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3424,
+   "revenue_ghs": 17890207.99
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2438,
+   "revenue_ghs": 1218171.15
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2931,
+   "revenue_ghs": 18367917.53
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2470,
+   "revenue_ghs": 1545798.43
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 3055,
+   "revenue_ghs": 13217665.02
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3356,
+   "revenue_ghs": 10442846.74
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2623,
+   "revenue_ghs": 337197.1
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3350,
+   "revenue_ghs": 1458646.67
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3436,
+   "revenue_ghs": 578304.82
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3468,
+   "revenue_ghs": 54240358.96
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3147,
+   "revenue_ghs": 523335.72
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3265,
+   "revenue_ghs": 5783303.42
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3560,
+   "revenue_ghs": 1348133.39
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2631,
+   "revenue_ghs": 8033737.88
+  }
+ },
+ "C + re-sent duplicate events removed": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1766,
+   "revenue_ghs": 1030027.68
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1757,
+   "revenue_ghs": 176305.27
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1753,
+   "revenue_ghs": 5563161.38
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1986,
+   "revenue_ghs": 255260.83
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1710,
+   "revenue_ghs": 2894755.22
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1842,
+   "revenue_ghs": 3922825.15
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7193,
+   "revenue_ghs": 14627916.84
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2950,
+   "revenue_ghs": 1085617.73
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1909,
+   "revenue_ghs": 212510.45
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2865,
+   "revenue_ghs": 1810672.79
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1626,
+   "revenue_ghs": 611845.73
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 2046,
+   "revenue_ghs": 2806721.36
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2041,
+   "revenue_ghs": 881009.11
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1766,
+   "revenue_ghs": 1980079.67
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1949,
+   "revenue_ghs": 210192.63
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2334,
+   "revenue_ghs": 316038.1
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1518,
+   "revenue_ghs": 459466.11
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1139,
+   "revenue_ghs": 154547.58
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2187,
+   "revenue_ghs": 6122093.02
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1623,
+   "revenue_ghs": 3300665.3
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 1872,
+   "revenue_ghs": 612579.65
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2082,
+   "revenue_ghs": 311157.38
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 1764,
+   "revenue_ghs": 640685.5
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1611,
+   "revenue_ghs": 6342538.03
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 1691,
+   "revenue_ghs": 178724.61
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 1707,
+   "revenue_ghs": 1457488.27
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2095,
+   "revenue_ghs": 5758390.49
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 1602,
+   "revenue_ghs": 264645.42
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2357,
+   "revenue_ghs": 3654769.0
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 1841,
+   "revenue_ghs": 1489402.2
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 1975,
+   "revenue_ghs": 23217811.25
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 1846,
+   "revenue_ghs": 278178.22
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2169,
+   "revenue_ghs": 10616646.41
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2280,
+   "revenue_ghs": 239316.33
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 1709,
+   "revenue_ghs": 408776.23
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2001,
+   "revenue_ghs": 778966.68
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 1797,
+   "revenue_ghs": 5746303.52
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 1863,
+   "revenue_ghs": 25952641.1
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2117,
+   "revenue_ghs": 9753652.34
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 2398,
+   "revenue_ghs": 398369.09
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 1828,
+   "revenue_ghs": 500115.58
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2113,
+   "revenue_ghs": 14503262.76
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2208,
+   "revenue_ghs": 28716674.08
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9824,
+   "revenue_ghs": 37039292.46
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 3387,
+   "revenue_ghs": 5449791.86
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 3200,
+   "revenue_ghs": 288459.15
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2115,
+   "revenue_ghs": 7898111.99
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1582,
+   "revenue_ghs": 345603.65
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2123,
+   "revenue_ghs": 26007637.14
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2113,
+   "revenue_ghs": 24336644.14
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2068,
+   "revenue_ghs": 250581.22
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 1922,
+   "revenue_ghs": 124164.05
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2346,
+   "revenue_ghs": 10745643.68
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2179,
+   "revenue_ghs": 2026189.61
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 2708,
+   "revenue_ghs": 351107.18
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2322,
+   "revenue_ghs": 4493876.25
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2391,
+   "revenue_ghs": 1179075.71
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2389,
+   "revenue_ghs": 1218318.09
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 2711,
+   "revenue_ghs": 1456332.48
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3187,
+   "revenue_ghs": 2490343.71
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3424,
+   "revenue_ghs": 17890207.99
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2438,
+   "revenue_ghs": 1218171.15
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2931,
+   "revenue_ghs": 18367917.53
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2470,
+   "revenue_ghs": 1545798.43
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 3055,
+   "revenue_ghs": 13217665.02
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3356,
+   "revenue_ghs": 10442846.74
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2623,
+   "revenue_ghs": 337197.1
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3350,
+   "revenue_ghs": 1458646.67
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3436,
+   "revenue_ghs": 578304.82
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3468,
+   "revenue_ghs": 54240358.96
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3147,
+   "revenue_ghs": 523335.72
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3265,
+   "revenue_ghs": 5783303.42
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3560,
+   "revenue_ghs": 1348133.39
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2631,
+   "revenue_ghs": 8033737.88
+  }
+ },
+ "D + latest export of each line only": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1766,
+   "revenue_ghs": 1030027.68
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1757,
+   "revenue_ghs": 176305.27
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1753,
+   "revenue_ghs": 5563161.38
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1986,
+   "revenue_ghs": 255260.83
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1710,
+   "revenue_ghs": 2894755.22
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1842,
+   "revenue_ghs": 3922825.15
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7193,
+   "revenue_ghs": 14627916.84
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2950,
+   "revenue_ghs": 1085617.73
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1909,
+   "revenue_ghs": 212510.45
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2865,
+   "revenue_ghs": 1810672.79
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1626,
+   "revenue_ghs": 611845.73
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 2046,
+   "revenue_ghs": 2806721.36
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2041,
+   "revenue_ghs": 881009.11
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1766,
+   "revenue_ghs": 1980079.67
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1949,
+   "revenue_ghs": 210192.63
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2334,
+   "revenue_ghs": 316038.1
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1518,
+   "revenue_ghs": 459466.11
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1139,
+   "revenue_ghs": 154547.58
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2187,
+   "revenue_ghs": 6122093.02
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1623,
+   "revenue_ghs": 3300665.3
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 1872,
+   "revenue_ghs": 612579.65
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2082,
+   "revenue_ghs": 311157.38
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 1764,
+   "revenue_ghs": 640685.5
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1611,
+   "revenue_ghs": 6342538.03
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 1691,
+   "revenue_ghs": 178724.61
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 1707,
+   "revenue_ghs": 1457488.27
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2095,
+   "revenue_ghs": 5758390.49
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 1602,
+   "revenue_ghs": 264645.42
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2357,
+   "revenue_ghs": 3654769.0
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 1841,
+   "revenue_ghs": 1489402.2
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 1975,
+   "revenue_ghs": 23217811.25
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 1846,
+   "revenue_ghs": 278178.22
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2169,
+   "revenue_ghs": 10616646.41
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2280,
+   "revenue_ghs": 239316.33
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 1709,
+   "revenue_ghs": 408776.23
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2001,
+   "revenue_ghs": 778966.68
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 1797,
+   "revenue_ghs": 5746303.52
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 1863,
+   "revenue_ghs": 25952641.1
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2117,
+   "revenue_ghs": 9753652.34
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 2398,
+   "revenue_ghs": 398369.09
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 1828,
+   "revenue_ghs": 250057.79
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2113,
+   "revenue_ghs": 7251631.38
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2208,
+   "revenue_ghs": 14358337.04
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9352,
+   "revenue_ghs": 18177870.76
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 3387,
+   "revenue_ghs": 5449791.86
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 3200,
+   "revenue_ghs": 288459.15
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2115,
+   "revenue_ghs": 7898111.99
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1582,
+   "revenue_ghs": 345603.65
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2123,
+   "revenue_ghs": 26007637.14
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2113,
+   "revenue_ghs": 24336644.14
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2068,
+   "revenue_ghs": 250581.22
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 1922,
+   "revenue_ghs": 124164.05
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2346,
+   "revenue_ghs": 10745643.68
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2179,
+   "revenue_ghs": 2026189.61
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 2708,
+   "revenue_ghs": 351107.18
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2322,
+   "revenue_ghs": 4493876.25
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2391,
+   "revenue_ghs": 1179075.71
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2389,
+   "revenue_ghs": 1218318.09
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 2711,
+   "revenue_ghs": 1456332.48
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3187,
+   "revenue_ghs": 2490343.71
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3424,
+   "revenue_ghs": 17890207.99
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2438,
+   "revenue_ghs": 1218171.15
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2931,
+   "revenue_ghs": 18367917.53
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2470,
+   "revenue_ghs": 1545798.43
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 3055,
+   "revenue_ghs": 13217665.02
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3356,
+   "revenue_ghs": 10442846.74
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2623,
+   "revenue_ghs": 337197.1
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3350,
+   "revenue_ghs": 1458646.67
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3436,
+   "revenue_ghs": 578304.82
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3468,
+   "revenue_ghs": 54240358.96
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3147,
+   "revenue_ghs": 523335.72
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3265,
+   "revenue_ghs": 5783303.42
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3560,
+   "revenue_ghs": 1348133.39
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2631,
+   "revenue_ghs": 8033737.88
+  }
+ },
+ "E + app gateway one-hour lag removed": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1766,
+   "revenue_ghs": 1030027.68
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1757,
+   "revenue_ghs": 176305.27
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1753,
+   "revenue_ghs": 5563161.38
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1986,
+   "revenue_ghs": 255260.83
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1710,
+   "revenue_ghs": 2894755.22
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1842,
+   "revenue_ghs": 3922825.15
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7193,
+   "revenue_ghs": 14627916.84
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2950,
+   "revenue_ghs": 1085617.73
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1909,
+   "revenue_ghs": 212510.45
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2865,
+   "revenue_ghs": 1810672.79
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1626,
+   "revenue_ghs": 611845.73
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 2046,
+   "revenue_ghs": 2806721.36
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2041,
+   "revenue_ghs": 881009.11
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1766,
+   "revenue_ghs": 1980079.67
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1949,
+   "revenue_ghs": 210192.63
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2334,
+   "revenue_ghs": 316038.1
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1931,
+   "revenue_ghs": 538435.8
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1437,
+   "revenue_ghs": 196691.02
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2750,
+   "revenue_ghs": 8062051.88
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1997,
+   "revenue_ghs": 3815343.59
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 2280,
+   "revenue_ghs": 697085.59
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2640,
+   "revenue_ghs": 417536.12
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 2172,
+   "revenue_ghs": 773882.78
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1976,
+   "revenue_ghs": 8266764.46
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 2148,
+   "revenue_ghs": 197490.02
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 2124,
+   "revenue_ghs": 2229208.44
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2700,
+   "revenue_ghs": 8259001.74
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 2040,
+   "revenue_ghs": 367745.67
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2875,
+   "revenue_ghs": 4072529.36
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 2264,
+   "revenue_ghs": 1718473.85
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 2495,
+   "revenue_ghs": 27962804.08
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 2355,
+   "revenue_ghs": 344153.72
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2656,
+   "revenue_ghs": 12611596.43
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2850,
+   "revenue_ghs": 311074.75
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 2124,
+   "revenue_ghs": 481282.17
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2401,
+   "revenue_ghs": 991765.91
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 2278,
+   "revenue_ghs": 6996503.21
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 2383,
+   "revenue_ghs": 32651422.76
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2571,
+   "revenue_ghs": 12430147.38
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 3014,
+   "revenue_ghs": 451864.94
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 2300,
+   "revenue_ghs": 366521.8
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2623,
+   "revenue_ghs": 9051297.37
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2779,
+   "revenue_ghs": 16173328.3
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9458,
+   "revenue_ghs": 18389318.4
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 4201,
+   "revenue_ghs": 7645236.3
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 4011,
+   "revenue_ghs": 402381.32
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2662,
+   "revenue_ghs": 8022846.27
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1973,
+   "revenue_ghs": 428454.93
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2647,
+   "revenue_ghs": 30886001.37
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2665,
+   "revenue_ghs": 31694849.83
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2598,
+   "revenue_ghs": 390047.39
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 2386,
+   "revenue_ghs": 155576.95
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2928,
+   "revenue_ghs": 14713518.78
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2753,
+   "revenue_ghs": 2731858.69
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 3450,
+   "revenue_ghs": 421552.31
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2955,
+   "revenue_ghs": 5765395.88
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2927,
+   "revenue_ghs": 1467637.27
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2987,
+   "revenue_ghs": 1517054.87
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 3392,
+   "revenue_ghs": 1823799.17
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3187,
+   "revenue_ghs": 2490343.71
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3424,
+   "revenue_ghs": 17890207.99
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2438,
+   "revenue_ghs": 1218171.15
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2931,
+   "revenue_ghs": 18367917.53
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2470,
+   "revenue_ghs": 1545798.43
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 3055,
+   "revenue_ghs": 13217665.02
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3356,
+   "revenue_ghs": 10442846.74
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2623,
+   "revenue_ghs": 337197.1
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3350,
+   "revenue_ghs": 1458646.67
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3436,
+   "revenue_ghs": 578304.82
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3468,
+   "revenue_ghs": 54240358.96
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3147,
+   "revenue_ghs": 523335.72
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3265,
+   "revenue_ghs": 5783303.42
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3560,
+   "revenue_ghs": 1348133.39
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2631,
+   "revenue_ghs": 8033737.88
+  }
+ },
+ "F + returned orders excluded": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1708,
+   "revenue_ghs": 1009490.67
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1698,
+   "revenue_ghs": 170890.18
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1685,
+   "revenue_ghs": 5420031.79
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1920,
+   "revenue_ghs": 248989.23
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1649,
+   "revenue_ghs": 2841193.43
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1775,
+   "revenue_ghs": 3787979.85
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7147,
+   "revenue_ghs": 14509223.98
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2841,
+   "revenue_ghs": 1051417.28
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1838,
+   "revenue_ghs": 206151.25
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2753,
+   "revenue_ghs": 1730564.26
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1578,
+   "revenue_ghs": 598900.41
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 1990,
+   "revenue_ghs": 2741893.98
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2028,
+   "revenue_ghs": 867962.88
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1695,
+   "revenue_ghs": 1890244.79
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1877,
+   "revenue_ghs": 203305.04
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2255,
+   "revenue_ghs": 305977.08
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1859,
+   "revenue_ghs": 523864.75
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1383,
+   "revenue_ghs": 190480.66
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2726,
+   "revenue_ghs": 7996259.54
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1931,
+   "revenue_ghs": 3750715.21
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 2187,
+   "revenue_ghs": 680770.15
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2551,
+   "revenue_ghs": 397268.61
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 2094,
+   "revenue_ghs": 753760.14
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1905,
+   "revenue_ghs": 8086597.78
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 2083,
+   "revenue_ghs": 190367.24
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 2039,
+   "revenue_ghs": 2173951.21
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2602,
+   "revenue_ghs": 8048382.15
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 2026,
+   "revenue_ghs": 365654.82
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2769,
+   "revenue_ghs": 3961816.42
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 2175,
+   "revenue_ghs": 1673021.82
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 2413,
+   "revenue_ghs": 27452284.51
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 2267,
+   "revenue_ghs": 338580.23
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2569,
+   "revenue_ghs": 12362539.97
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2742,
+   "revenue_ghs": 243777.34
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 2049,
+   "revenue_ghs": 472111.95
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2318,
+   "revenue_ghs": 912247.0
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 2266,
+   "revenue_ghs": 6937973.5
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 2286,
+   "revenue_ghs": 31623558.57
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2464,
+   "revenue_ghs": 12096318.92
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 2995,
+   "revenue_ghs": 449775.19
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 2212,
+   "revenue_ghs": 355507.92
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2515,
+   "revenue_ghs": 8250675.29
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2669,
+   "revenue_ghs": 15774685.76
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9102,
+   "revenue_ghs": 17905779.19
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 4032,
+   "revenue_ghs": 7477990.13
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 3874,
+   "revenue_ghs": 394145.47
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2646,
+   "revenue_ghs": 7984637.37
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1909,
+   "revenue_ghs": 404442.99
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2539,
+   "revenue_ghs": 30177770.58
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2649,
+   "revenue_ghs": 31522056.48
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2494,
+   "revenue_ghs": 382556.27
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 2298,
+   "revenue_ghs": 151622.15
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2909,
+   "revenue_ghs": 14588059.19
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2647,
+   "revenue_ghs": 2574131.01
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 3432,
+   "revenue_ghs": 416551.49
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2933,
+   "revenue_ghs": 5742632.78
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2810,
+   "revenue_ghs": 1254396.12
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2863,
+   "revenue_ghs": 1430958.13
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 3267,
+   "revenue_ghs": 1785594.25
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3070,
+   "revenue_ghs": 2271393.45
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3280,
+   "revenue_ghs": 17479964.56
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2341,
+   "revenue_ghs": 1178245.22
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2820,
+   "revenue_ghs": 17260015.59
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2384,
+   "revenue_ghs": 1515716.4
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 2946,
+   "revenue_ghs": 12688643.56
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3242,
+   "revenue_ghs": 9827881.65
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2515,
+   "revenue_ghs": 320030.53
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3216,
+   "revenue_ghs": 1422139.75
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3302,
+   "revenue_ghs": 541011.9
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3349,
+   "revenue_ghs": 51918993.48
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3134,
+   "revenue_ghs": 520579.49
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3154,
+   "revenue_ghs": 5417441.79
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3416,
+   "revenue_ghs": 1252223.37
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2527,
+   "revenue_ghs": 6569577.79
+  }
+ },
+ "G + Finance discount corrections": {
+  "FS2410A": {
+   "views": 48267,
+   "cart_adds": 6615,
+   "purchases": 3182,
+   "orders": 1708,
+   "revenue_ghs": 1009490.67
+  },
+  "FS2410B": {
+   "views": 46691,
+   "cart_adds": 6485,
+   "purchases": 3241,
+   "orders": 1698,
+   "revenue_ghs": 170890.18
+  },
+  "FS2410C": {
+   "views": 46458,
+   "cart_adds": 6338,
+   "purchases": 3271,
+   "orders": 1685,
+   "revenue_ghs": 5420031.79
+  },
+  "FS2411A": {
+   "views": 56057,
+   "cart_adds": 7627,
+   "purchases": 3722,
+   "orders": 1920,
+   "revenue_ghs": 248989.23
+  },
+  "FS2411B": {
+   "views": 51456,
+   "cart_adds": 6987,
+   "purchases": 3168,
+   "orders": 1649,
+   "revenue_ghs": 2841193.43
+  },
+  "FS2411C": {
+   "views": 48999,
+   "cart_adds": 6831,
+   "purchases": 3425,
+   "orders": 1775,
+   "revenue_ghs": 3787979.85
+  },
+  "BLACKFRI24": {
+   "views": 208228,
+   "cart_adds": 28283,
+   "purchases": 13104,
+   "orders": 7147,
+   "revenue_ghs": 14509223.98
+  },
+  "FS2412A": {
+   "views": 80753,
+   "cart_adds": 10899,
+   "purchases": 5262,
+   "orders": 2841,
+   "revenue_ghs": 1051417.28
+  },
+  "FS2412B": {
+   "views": 28941,
+   "cart_adds": 4525,
+   "purchases": 2725,
+   "orders": 1838,
+   "revenue_ghs": 206151.25
+  },
+  "FS2412C": {
+   "views": 79042,
+   "cart_adds": 10644,
+   "purchases": 5139,
+   "orders": 2753,
+   "revenue_ghs": 1730564.26
+  },
+  "FS2501A": {
+   "views": 46366,
+   "cart_adds": 6232,
+   "purchases": 2968,
+   "orders": 1578,
+   "revenue_ghs": 598900.41
+  },
+  "FS2501B": {
+   "views": 56339,
+   "cart_adds": 7661,
+   "purchases": 3812,
+   "orders": 1990,
+   "revenue_ghs": 2741893.98
+  },
+  "FS2501C": {
+   "views": 55582,
+   "cart_adds": 7656,
+   "purchases": 3576,
+   "orders": 2028,
+   "revenue_ghs": 867962.88
+  },
+  "FS2502A": {
+   "views": 51539,
+   "cart_adds": 6902,
+   "purchases": 3272,
+   "orders": 1695,
+   "revenue_ghs": 1890244.79
+  },
+  "FS2502B": {
+   "views": 51955,
+   "cart_adds": 7238,
+   "purchases": 3655,
+   "orders": 1877,
+   "revenue_ghs": 203305.04
+  },
+  "FS2502C": {
+   "views": 64277,
+   "cart_adds": 8857,
+   "purchases": 4323,
+   "orders": 2255,
+   "revenue_ghs": 305977.08
+  },
+  "FS2503A": {
+   "views": 50688,
+   "cart_adds": 7090,
+   "purchases": 3641,
+   "orders": 1859,
+   "revenue_ghs": 523864.75
+  },
+  "FS2503B": {
+   "views": 21694,
+   "cart_adds": 3501,
+   "purchases": 2118,
+   "orders": 1383,
+   "revenue_ghs": 190480.66
+  },
+  "FS2503C": {
+   "views": 72022,
+   "cart_adds": 9994,
+   "purchases": 4811,
+   "orders": 2726,
+   "revenue_ghs": 7996259.54
+  },
+  "FS2504A": {
+   "views": 56962,
+   "cart_adds": 7752,
+   "purchases": 3639,
+   "orders": 1931,
+   "revenue_ghs": 3750715.21
+  },
+  "FS2504B": {
+   "views": 63039,
+   "cart_adds": 8548,
+   "purchases": 4143,
+   "orders": 2187,
+   "revenue_ghs": 680770.15
+  },
+  "FS2504C": {
+   "views": 69939,
+   "cart_adds": 9877,
+   "purchases": 4937,
+   "orders": 2551,
+   "revenue_ghs": 397268.61
+  },
+  "FS2505A": {
+   "views": 61950,
+   "cart_adds": 8361,
+   "purchases": 3922,
+   "orders": 2094,
+   "revenue_ghs": 753760.14
+  },
+  "FS2505B": {
+   "views": 52563,
+   "cart_adds": 7348,
+   "purchases": 3662,
+   "orders": 1905,
+   "revenue_ghs": 8086597.78
+  },
+  "FS2505C": {
+   "views": 56857,
+   "cart_adds": 7876,
+   "purchases": 3974,
+   "orders": 2083,
+   "revenue_ghs": 190367.24
+  },
+  "FS2506A": {
+   "views": 60476,
+   "cart_adds": 8320,
+   "purchases": 3982,
+   "orders": 2039,
+   "revenue_ghs": 2173951.21
+  },
+  "FS2506B": {
+   "views": 71442,
+   "cart_adds": 9951,
+   "purchases": 4964,
+   "orders": 2602,
+   "revenue_ghs": 8048382.15
+  },
+  "FS2506C": {
+   "views": 55049,
+   "cart_adds": 7395,
+   "purchases": 3682,
+   "orders": 2026,
+   "revenue_ghs": 365654.82
+  },
+  "FS2507A": {
+   "views": 78634,
+   "cart_adds": 10952,
+   "purchases": 5354,
+   "orders": 2769,
+   "revenue_ghs": 3961816.42
+  },
+  "FS2507B": {
+   "views": 61824,
+   "cart_adds": 8449,
+   "purchases": 4174,
+   "orders": 2175,
+   "revenue_ghs": 1673021.82
+  },
+  "FS2507C": {
+   "views": 70168,
+   "cart_adds": 9446,
+   "purchases": 4604,
+   "orders": 2413,
+   "revenue_ghs": 27452284.51
+  },
+  "FS2508A": {
+   "views": 64575,
+   "cart_adds": 9039,
+   "purchases": 4506,
+   "orders": 2267,
+   "revenue_ghs": 338580.23
+  },
+  "FS2508B": {
+   "views": 75060,
+   "cart_adds": 10188,
+   "purchases": 4906,
+   "orders": 2569,
+   "revenue_ghs": 12362539.97
+  },
+  "FS2508C": {
+   "views": 75520,
+   "cart_adds": 10545,
+   "purchases": 5355,
+   "orders": 2742,
+   "revenue_ghs": 243777.34
+  },
+  "FS2509A": {
+   "views": 57702,
+   "cart_adds": 7940,
+   "purchases": 3974,
+   "orders": 2049,
+   "revenue_ghs": 472111.95
+  },
+  "FS2509B": {
+   "views": 68249,
+   "cart_adds": 9257,
+   "purchases": 4419,
+   "orders": 2318,
+   "revenue_ghs": 912247.0
+  },
+  "FS2509C": {
+   "views": 59836,
+   "cart_adds": 8137,
+   "purchases": 3973,
+   "orders": 2266,
+   "revenue_ghs": 6937973.5
+  },
+  "FS2510A": {
+   "views": 65597,
+   "cart_adds": 9066,
+   "purchases": 4467,
+   "orders": 2286,
+   "revenue_ghs": 31623558.57
+  },
+  "FS2510B": {
+   "views": 70879,
+   "cart_adds": 9742,
+   "purchases": 4800,
+   "orders": 2464,
+   "revenue_ghs": 12096318.92
+  },
+  "FS2510C": {
+   "views": 76478,
+   "cart_adds": 10697,
+   "purchases": 5368,
+   "orders": 2995,
+   "revenue_ghs": 449775.19
+  },
+  "FS2511A": {
+   "views": 63539,
+   "cart_adds": 8615,
+   "purchases": 4246,
+   "orders": 2212,
+   "revenue_ghs": 355507.92
+  },
+  "FS2511B": {
+   "views": 75082,
+   "cart_adds": 10270,
+   "purchases": 4832,
+   "orders": 2515,
+   "revenue_ghs": 8250675.29
+  },
+  "FS2511C": {
+   "views": 76709,
+   "cart_adds": 10537,
+   "purchases": 5153,
+   "orders": 2669,
+   "revenue_ghs": 15774685.76
+  },
+  "BLACKFRI25": {
+   "views": 285751,
+   "cart_adds": 39024,
+   "purchases": 18216,
+   "orders": 9102,
+   "revenue_ghs": 17905779.19
+  },
+  "FS2512A": {
+   "views": 117764,
+   "cart_adds": 16084,
+   "purchases": 7867,
+   "orders": 4032,
+   "revenue_ghs": 7477990.13
+  },
+  "FS2512B": {
+   "views": 112118,
+   "cart_adds": 15340,
+   "purchases": 7573,
+   "orders": 3874,
+   "revenue_ghs": 394145.47
+  },
+  "FS2512C": {
+   "views": 70287,
+   "cart_adds": 9714,
+   "purchases": 4736,
+   "orders": 2646,
+   "revenue_ghs": 7984637.37
+  },
+  "FS2601A": {
+   "views": 57119,
+   "cart_adds": 7750,
+   "purchases": 3815,
+   "orders": 1909,
+   "revenue_ghs": 404442.99
+  },
+  "FS2601B": {
+   "views": 70332,
+   "cart_adds": 9771,
+   "purchases": 4887,
+   "orders": 2539,
+   "revenue_ghs": 30177770.58
+  },
+  "FS2601C": {
+   "views": 70621,
+   "cart_adds": 9623,
+   "purchases": 4688,
+   "orders": 2649,
+   "revenue_ghs": 31522056.48
+  },
+  "FS2602A": {
+   "views": 71528,
+   "cart_adds": 9885,
+   "purchases": 4922,
+   "orders": 2494,
+   "revenue_ghs": 382556.27
+  },
+  "FS2602B": {
+   "views": 66069,
+   "cart_adds": 9106,
+   "purchases": 4573,
+   "orders": 2298,
+   "revenue_ghs": 151622.15
+  },
+  "FS2602C": {
+   "views": 75883,
+   "cart_adds": 10426,
+   "purchases": 5151,
+   "orders": 2909,
+   "revenue_ghs": 14588059.19
+  },
+  "FS2603A": {
+   "views": 77558,
+   "cart_adds": 10570,
+   "purchases": 5129,
+   "orders": 2647,
+   "revenue_ghs": 2267005.2
+  },
+  "FS2603B": {
+   "views": 91537,
+   "cart_adds": 12721,
+   "purchases": 6279,
+   "orders": 3432,
+   "revenue_ghs": 416551.49
+  },
+  "FS2603C": {
+   "views": 77282,
+   "cart_adds": 10555,
+   "purchases": 5225,
+   "orders": 2933,
+   "revenue_ghs": 5742632.78
+  },
+  "FS2604A": {
+   "views": 81998,
+   "cart_adds": 11215,
+   "purchases": 5440,
+   "orders": 2810,
+   "revenue_ghs": 1254396.12
+  },
+  "FS2604B": {
+   "views": 86715,
+   "cart_adds": 11735,
+   "purchases": 5576,
+   "orders": 2863,
+   "revenue_ghs": 1430958.13
+  },
+  "FS2604C": {
+   "views": 92154,
+   "cart_adds": 12824,
+   "purchases": 6240,
+   "orders": 3267,
+   "revenue_ghs": 1785594.25
+  },
+  "FS2605A": {
+   "views": 90103,
+   "cart_adds": 12298,
+   "purchases": 5860,
+   "orders": 3070,
+   "revenue_ghs": 2271393.45
+  },
+  "FS2605B": {
+   "views": 91868,
+   "cart_adds": 12699,
+   "purchases": 6362,
+   "orders": 3280,
+   "revenue_ghs": 17479964.56
+  },
+  "FS2605C": {
+   "views": 73289,
+   "cart_adds": 9903,
+   "purchases": 4626,
+   "orders": 2341,
+   "revenue_ghs": 1178245.22
+  },
+  "FS2606A": {
+   "views": 80154,
+   "cart_adds": 10957,
+   "purchases": 5389,
+   "orders": 2820,
+   "revenue_ghs": 17260015.59
+  },
+  "FS2606B": {
+   "views": 71127,
+   "cart_adds": 9587,
+   "purchases": 4641,
+   "orders": 2384,
+   "revenue_ghs": 1515716.4
+  },
+  "FS2606C": {
+   "views": 82665,
+   "cart_adds": 11258,
+   "purchases": 5592,
+   "orders": 2946,
+   "revenue_ghs": 12688643.56
+  },
+  "FS2607A": {
+   "views": 92317,
+   "cart_adds": 12659,
+   "purchases": 6291,
+   "orders": 3242,
+   "revenue_ghs": 9827881.65
+  },
+  "FS2607B": {
+   "views": 71188,
+   "cart_adds": 9978,
+   "purchases": 5028,
+   "orders": 2515,
+   "revenue_ghs": 320030.53
+  },
+  "FS2607C": {
+   "views": 93423,
+   "cart_adds": 12865,
+   "purchases": 6232,
+   "orders": 3216,
+   "revenue_ghs": 1422139.75
+  },
+  "FS2608A": {
+   "views": 96878,
+   "cart_adds": 13296,
+   "purchases": 6575,
+   "orders": 3302,
+   "revenue_ghs": 541011.9
+  },
+  "FS2608B": {
+   "views": 91365,
+   "cart_adds": 12868,
+   "purchases": 6538,
+   "orders": 3349,
+   "revenue_ghs": 51918993.48
+  },
+  "FS2608C": {
+   "views": 83791,
+   "cart_adds": 11726,
+   "purchases": 5853,
+   "orders": 3134,
+   "revenue_ghs": 520579.49
+  },
+  "FS2609A": {
+   "views": 94299,
+   "cart_adds": 12840,
+   "purchases": 6102,
+   "orders": 3154,
+   "revenue_ghs": 5417441.79
+  },
+  "FS2609B": {
+   "views": 102686,
+   "cart_adds": 13818,
+   "purchases": 6741,
+   "orders": 3416,
+   "revenue_ghs": 1252223.37
+  },
+  "FS2609C": {
+   "views": 74749,
+   "cart_adds": 10074,
+   "purchases": 4921,
+   "orders": 2527,
+   "revenue_ghs": 6569577.79
+  }
+ },
+ "_check_vs_promo_performance": {}
+}

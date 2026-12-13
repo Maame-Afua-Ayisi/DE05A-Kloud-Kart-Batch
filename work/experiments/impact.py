@@ -29,7 +29,7 @@ T = lambda n: f"lake.{a.ns}.{n}"  # noqa: E731
 
 products = sources.read_products(spark, a.root).select("product_id", "category")
 promos = sources.read_promotions(spark, a.root)
-days = promos.select("promo_code", "category", "starts_at", "ends_at",
+days = promos.select(F.col("promo_code").alias("win_code"), "category", "starts_at", "ends_at",
                      F.explode(F.sequence(F.to_date("starts_at"), F.to_date("ends_at"))).alias("d"))
 days = F.broadcast(days.withColumnRenamed("category", "p_cat"))
 
@@ -41,7 +41,7 @@ def in_windows(df, ts):
 
 
 def ev_metrics(df, view_col, views, carts):
-    return in_windows(df, "event_ts").groupBy("promo_code").agg(
+    return in_windows(df, "event_ts").groupBy(F.col("win_code").alias("promo_code")).agg(
         F.count_if(F.col(view_col).isin(views)).alias("views"),
         F.count_if(F.col(view_col).isin(carts)).alias("cart_adds"),
         F.count_if(F.col(view_col) == "purchase").alias("purchases"))
@@ -49,7 +49,7 @@ def ev_metrics(df, view_col, views, carts):
 
 def ord_metrics(df, ts, keep, disc):
     w = in_windows(df.where(keep), ts)
-    return w.groupBy("promo_code").agg(
+    return w.groupBy(F.col("win_code").alias("promo_code")).agg(
         F.countDistinct("order_id").alias("orders"),
         F.round(F.sum(F.col("quantity") * F.col("unit_price_ghs") - F.col(disc)), 2).cast("double").alias("revenue_ghs"))
 

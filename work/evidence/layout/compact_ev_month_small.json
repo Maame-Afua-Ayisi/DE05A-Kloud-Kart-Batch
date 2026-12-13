@@ -1,0 +1,25 @@
+{
+ "table": "lake.lab_layout.ev_month_small",
+ "seconds": 97.5,
+ "result": {
+  "rewritten_data_files_count": 5067,
+  "added_data_files_count": 24,
+  "rewritten_bytes_count": 2007873792,
+  "failed_data_files_count": 0,
+  "removed_delete_files_count": 0
+ },
+ "before": {
+  "files": 5069,
+  "bytes": 2007894504,
+  "min": 7432,
+  "p50": 358629,
+  "max": 712584
+ },
+ "after": {
+  "files": 26,
+  "bytes": 1951569165,
+  "min": 7432,
+  "p50": 81884062,
+  "max": 125677325
+ }
+}
