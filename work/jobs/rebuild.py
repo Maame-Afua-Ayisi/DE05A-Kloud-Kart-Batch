@@ -37,6 +37,13 @@ def last_commit(spark, table):
     return r.snapshot_id, {k: int(v) for k, v in r.summary.items() if k.endswith("records") and v.isdigit()}
 
 
+def mark_last_good(spark, s, names):
+    """Move the `last-good` tag to the state this reconciled run just published
+    (runbooks/recovery.md §4). The previous last-good stays reachable by id."""
+    for n in names:
+        spark.sql(f"ALTER TABLE {s.t(n)} CREATE OR REPLACE TAG `last-good` RETAIN 90 DAYS")
+
+
 def main():
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -138,6 +145,8 @@ def main():
             run.detail["promo_performance_snapshot"] = last_commit(spark, s.t("promo_performance"))[0]
         for r in recon:
             print(f"[recon] {r[2]:<12} {r[4]:<8} {r[5]:<45} {r[6]:>14,}")
+        mark_last_good(spark, s, ["events", "order_lines"] +
+                       ([] if a.skip_summaries else ["daily_category_metrics", "promo_performance"]))
         run.succeed()
     except BaseException as e:
         run.fail(e)

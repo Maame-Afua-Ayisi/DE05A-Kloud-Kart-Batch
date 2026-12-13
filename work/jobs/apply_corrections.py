@@ -98,6 +98,8 @@ def main():
             s.t("reconciliation")).append()
         print("[corrections]", counts, "tags:", label)
         fc.where("outcome != 'applied'").orderBy("outcome", "order_id").show(50, truncate=False)
+        for n in ("order_lines", "daily_category_metrics", "promo_performance"):
+            spark.sql(f"ALTER TABLE {s.t(n)} CREATE OR REPLACE TAG `last-good` RETAIN 90 DAYS")
         run.succeed()
     except BaseException as e:
         run.fail(e)
