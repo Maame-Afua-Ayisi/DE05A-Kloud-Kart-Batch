@@ -42,8 +42,9 @@ The run left two traces:
 
 - No published (`kk`) table was touched, and no reader could have seen partial data.
 - One tuning measurement was lost and repeated.
-- 368 orphan files (part of the 2.4 GB event folder) remain until the scheduled orphan clean-up. They are harmless,
-  because no snapshot references them.
+- 368 orphan files (part of the 2.4 GB event folder) were left behind. They were harmless, because no snapshot
+  referenced them. They were removed later the same day, when the scratch tables of `kk_tune` were dropped with
+  `PURGE` after tuning (the `kk_tune` folder is now empty).
 
 ## Root cause
 

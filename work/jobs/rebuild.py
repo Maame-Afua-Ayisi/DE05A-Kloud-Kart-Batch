@@ -68,15 +68,24 @@ def main():
     try:
         root = s.data_root
         run.detail["data_root"] = root
+        # ------------------------------------------- checks first, writes after
+        # Every schema contract (raised while listing the files) and both
+        # preflights run before the first write, so a stop here really has
+        # written nothing (drill B, 2026-12-13: reference tables used to be
+        # rewritten before the events contract was checked).
+        products_src = sources.read_products(spark, root)
+        promotions_src = sources.read_promotions(spark, root)
+        raw_e, fam_e = sources.read_events(spark, root, month, s.late_days)
+        raw_o, fam_o = sources.read_order_lines(spark, root, month)
+        run.detail["events_preflight"] = curate.preflight_events(raw_e, products_src, s.late_days)
+        run.detail["orders_preflight"] = curate.preflight_orders(raw_o, products_src)
+
         # reference data: small, replaced whole every run
-        products = sources.read_products(spark, root)
-        products.writeTo(s.t("products")).overwrite(F.lit(True))
-        sources.read_promotions(spark, root).writeTo(s.t("promotions")).overwrite(F.lit(True))
+        products_src.writeTo(s.t("products")).overwrite(F.lit(True))
+        promotions_src.writeTo(s.t("promotions")).overwrite(F.lit(True))
         products = spark.table(s.t("products"))
 
         # ---------------------------------------------------------- events
-        raw_e, fam_e = sources.read_events(spark, root, month, s.late_days)
-        run.detail["events_preflight"] = curate.preflight_events(raw_e, products, s.late_days)
         obs_e = Observation("events")
         curate.curate_events(raw_e, products, obs_e).writeTo(s.t("events")).overwrite(month_cond("event_ts", month))
         snap_e, sum_e = last_commit(spark, s.t("events"))
@@ -95,8 +104,6 @@ def main():
             raise ReconciliationError(f"events do not balance: {m_e} vs {sum_e}")
 
         # ------------------------------------------------------ order lines
-        raw_o, fam_o = sources.read_order_lines(spark, root, month)
-        run.detail["orders_preflight"] = curate.preflight_orders(raw_o, products)
         obs_o = Observation("orders")
         corr = spark.table(s.t("finance_corrections"))
         ev_t = spark.table(s.t("events"))

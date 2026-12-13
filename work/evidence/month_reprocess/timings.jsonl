@@ -2,3 +2,5 @@
 {"month": "2026-03", "label": "2026-03_v1", "wall_seconds": 110.874194210}
 {"month": "2026-04", "label": "2026-04_v1", "wall_seconds": 105.371242494}
 {"month": "2026-09", "label": "after_cr2", "wall_seconds": 87.077555922}
+{"month": "2025-12", "label": "drill_a_rerun", "wall_seconds": 93.835386424}
+{"month": "2025-12", "label": "after_checks_first_reorder", "wall_seconds": 98.198747576}

@@ -1,0 +1,21 @@
+{
+ "month": "2025-12",
+ "events": {
+  "rows_before": 6785351,
+  "rows_after": 6785351,
+  "only_before": 0,
+  "only_after": 0,
+  "other_month_files_before": 701,
+  "other_month_files_changed": 0,
+  "identical": true
+ },
+ "order_lines": {
+  "rows_before": 321352,
+  "rows_after": 321352,
+  "only_before": 0,
+  "only_after": 0,
+  "other_month_files_before": 23,
+  "other_month_files_changed": 0,
+  "identical": true
+ }
+}

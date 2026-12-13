@@ -17,12 +17,18 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 11 | Layout experiments (partitioning, codec, small files, compaction) | ✅ | ADR 0002, `work/evidence/layout/` |
 | 12 | Tuning loop, one change at a time, with stage reports | ✅ | `work/evidence/tuning/` (T0–T7, including failed attempts) |
 | 13 | Final measurements: full and month, 1 cold + 3 warm | ✅ | `work/evidence/final/`: full 593 s median warm, month 95.9 s |
-| 14 | 3× volume: Spark and the single-machine alternative | 🔄 | Spark 1,762 s (misses 20 min); alternative OOM at 2 GiB, ok at 6 GiB (158 s), 0 differences; tuning run T8 in progress |
-| 15 | Skew evidence and ADR 0004 | ⏳ | `work/experiments/skew.py` |
+| 14 | 3× volume: Spark and the single-machine alternative | ⚠️ | Measured; **targets missed at 3×**: rebuild 1,762 s, month 220.8 s (single runs). Alternative OOM at 2 GiB, 158 s at 6 GiB, 0 differences. T8 tuning attempt OOM-killed (real incident) |
+| 15 | Skew evidence and ADR 0004 | ✅ | `work/evidence/skew/` (3 runs); AQE cannot see the hot-key skew in compressed bytes; broadcast 2.5–3.7× faster |
 | 16 | Maintenance job run, with before/after effect | ✅ | `work/evidence/maintenance/` |
-| 17 | Drill rehearsals (killed write; changed column) + postmortems | ⏳ | A real disk-full incident already has a postmortem |
-| 18 | ADRs 0001–0006 | 🔄 | 0002, 0003, 0005, 0006 written; 0001 drafted (3× parts pending) |
-| 19 | `runtime_report.md` | 🔄 | §0–§5 done; §6 (3×) and §7 pending |
-| 20 | Memo to Nana | ✅ | `memo_to_nana.md` |
-| 21 | Improvement beyond the brief | ⏳ | `kk.daily_category_metrics`; query speed-up to be measured |
-| 22 | Runbook | ✅ | `runbooks/recovery.md` (to be re-checked against the drills) |
+| 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 2 real incidents (disk full, OOM kill). The instructor's unannounced drills have not happened |
+| 18 | ADRs 0001–0006 | ✅ | `decisions/` |
+| 19 | `runtime_report.md` | ✅ | |
+| 20 | Memo to Nana | ✅ | `memo_to_nana.md` (one page, no tool names; includes the 3× outlook) |
+| 21 | Improvement beyond the brief | ✅ | `improvement.md`: 90-day query 1.517 s → 0.086 s, 244 MiB → 33 KiB, identical |
+| 22 | Runbook | ✅ | `runbooks/recovery.md`, corrected after the drills and the OOM incident (§0, §1, §2, §4) |
+
+## Open items (outside this lab's time frame or not verifiable here)
+
+- The instructor's unannounced drills: not yet happened; the runbook and rehearsals are ready for them.
+- 3 orphan files from drill A: removed by a maintenance run after 2026-12-16 21:28 UTC.
+- Full rebuild not re-timed after the final `rebuild.py` reorder (a month reprocess was: 98.2 s, identical).
