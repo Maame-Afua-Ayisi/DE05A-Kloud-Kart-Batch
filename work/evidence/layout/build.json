@@ -1,0 +1,66 @@
+{
+ "ol_month_zstd": {
+  "write_seconds": 17.8,
+  "files": 24,
+  "bytes": 112819494,
+  "min": 3287250,
+  "p50": 4686878,
+  "max": 7076129
+ },
+ "ol_day_zstd": {
+  "write_seconds": 14.7,
+  "files": 728,
+  "bytes": 119299213,
+  "min": 87124,
+  "p50": 156620,
+  "max": 431130
+ },
+ "ev_month_zstd": {
+  "write_seconds": 139.2,
+  "files": 32,
+  "bytes": 1950071478,
+  "min": 7432,
+  "p50": 63688844,
+  "max": 101022634
+ },
+ "ev_month_snappy": {
+  "write_seconds": 131.7,
+  "files": 33,
+  "bytes": 2782928746,
+  "min": 7932,
+  "p50": 86738482,
+  "max": 145986043
+ },
+ "ev_month_gzip": {
+  "write_seconds": 197.0,
+  "files": 32,
+  "bytes": 1881871192,
+  "min": 7658,
+  "p50": 61164890,
+  "max": 97533944
+ },
+ "ev_day_zstd": {
+  "write_seconds": 185.8,
+  "files": 732,
+  "bytes": 1704904004,
+  "min": 7432,
+  "p50": 2249108,
+  "max": 5830496
+ },
+ "ev_day_cat_zstd": {
+  "write_seconds": 245.4,
+  "files": 3658,
+  "bytes": 1711376432,
+  "min": 5740,
+  "p50": 382424,
+  "max": 3624257
+ },
+ "ev_month_small": {
+  "write_seconds": 228.5,
+  "files": 10446,
+  "bytes": 2045664123,
+  "min": 7432,
+  "p50": 193630,
+  "max": 215126
+ }
+}

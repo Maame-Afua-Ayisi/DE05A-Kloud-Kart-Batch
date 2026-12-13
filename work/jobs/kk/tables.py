@@ -73,6 +73,44 @@ USING iceberg TBLPROPERTIES ({COMMON_PROPS})""",
     ]
 
 
+# --------------------------------------------------------------- migrations
+# Changes requested after the tables existed. Applied in place with ALTER, so
+# existing data files and snapshots are untouched (no history rewrite), and
+# re-applied idempotently on every run so a brand-new lake ends up identical.
+#   CR-1 (Finance): every corrected line says why       -> decisions/0006
+#   CR-2 (Adwoa): last-90-days by day & category queries -> decisions/0006
+NEW_COLUMNS = {
+    "order_lines": [("correction_reason", "string",
+                     "Finance reason text, set on corrected lines only", "correction_raised_on")],
+}
+PARTITION_EVOLUTION = {   # table -> (old field, new field); new data only
+    "events": ("months(event_ts)", "days(event_ts)"),
+}
+
+
+def partition_spec(spark, table: str) -> list[str]:
+    rows = spark.sql(f"DESCRIBE TABLE {table}").collect()
+    return [r.data_type for r in rows if (r.col_name or "").startswith("Part ")]
+
+
+def migrate(spark, s: Settings) -> list[str]:
+    done = []
+    for name, cols in NEW_COLUMNS.items():
+        have = set(spark.table(s.t(name)).columns)
+        for col, typ, comment, after in cols:
+            if col not in have:
+                spark.sql(f"ALTER TABLE {s.t(name)} ADD COLUMN {col} {typ} COMMENT '{comment}' AFTER {after}")
+                done.append(f"{name}: added column {col}")
+    for name, (old, new) in PARTITION_EVOLUTION.items():
+        spec = partition_spec(spark, s.t(name))
+        if old in spec and new not in spec:
+            spark.sql(f"ALTER TABLE {s.t(name)} REPLACE PARTITION FIELD {old} WITH {new}")
+            done.append(f"{name}: partition {old} -> {new} (new writes only)")
+    return done
+
+
 def create_all(spark, s: Settings):
     for stmt in ddl(s):
         spark.sql(stmt)
+    for change in migrate(spark, s):
+        print("[migrate]", change)

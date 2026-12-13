@@ -151,7 +151,8 @@ def purchases(spark, rows):
     return spark.createDataFrame([(o, ts(t)) for o, t in rows], "order_id string, purchase_ts timestamp")
 
 
-NO_CORR = "order_id string, line_no int, correct_discount_ghs decimal(12,2), raised_on date, outcome string"
+NO_CORR = ("order_id string, line_no int, correct_discount_ghs decimal(12,2), raised_on date, "
+           "reason string, outcome string")
 
 
 def test_latest_export_wins_and_gateway_lag_removed(spark, tmp_path):
@@ -174,7 +175,7 @@ def test_latest_export_wins_and_gateway_lag_removed(spark, tmp_path):
     assert out["KK-2"].order_ts == dt.datetime(2025, 11, 29, 11, 0)
     assert out["KK-3"].order_ts == dt.datetime(2025, 11, 29, 11, 0) and not out["KK-3"].gateway_shift_fixed
     assert out["KK-1"].customer_id == 5
-    assert obs.get["superseded_removed"] == 1 and obs.get["gateway_shift_fixed"] == 2   # both copies of KK-1
+    assert obs.get["superseded_removed"] == 1 and obs.get["gateway_shift_fixed"] == 1   # surviving copy only
     assert obs.get["unexplained_lag"] == 0
 
 
@@ -194,12 +195,56 @@ def test_correction_replaces_discount_and_keeps_exported_value(spark, tmp_path):
     write(f"{r}/orders/export_date=2026-04-02/part-00000.parquet", order_table([
         ("KK-9", 1, 5, "0.00", "2026-03-05 20:30:00", "web", "delivered", "2026-04-02 02:15:00")], True))
     raw, _ = sources.read_order_lines(spark, r, None)
-    corr = spark.createDataFrame([("KK-9", 1, Decimal("40.00"), dt.date(2026, 9, 18), "applied")],
-                                 "order_id string, line_no int, correct_discount_ghs decimal(12,2), "
-                                 "raised_on date, outcome string")
+    corr = spark.createDataFrame([("KK-9", 1, Decimal("40.00"), dt.date(2026, 9, 18), "promo discount missing",
+                                   "applied")], NO_CORR)
     row = curate.curate_order_lines(raw, products(spark), corr, purchases(spark, []), Observation("c")).first()
     assert row.discount_exported_ghs == Decimal("0.00") and row.discount_ghs == Decimal("40.00")
     assert row.net_revenue_ghs == Decimal("160.00") and row.correction_raised_on == dt.date(2026, 9, 18)
+    assert row.correction_reason == "promo discount missing"
+
+
+def test_uncorrected_line_has_no_reason(spark, tmp_path):
+    r = str(tmp_path)
+    write(f"{r}/orders/export_date=2026-04-02/part-00000.parquet", order_table([
+        ("KK-8", 1, 5, "0.00", "2026-03-05 20:30:00", "web", "delivered", "2026-04-02 02:15:00")], True))
+    raw, _ = sources.read_order_lines(spark, r, None)
+    row = curate.curate_order_lines(raw, products(spark), spark.createDataFrame([], NO_CORR),
+                                    purchases(spark, []), Observation("n")).first()
+    assert row.correction_raised_on is None and row.correction_reason is None
+
+
+def test_stacked_copies_for_volume_tests_do_not_collide(spark, raw_root, tmp_path):
+    other = str(tmp_path / "copy2")
+    write(f"{other}/clickstream/ingest_date=2026-02-12/part-00000.parquet", platform_events([
+        ("ev1", 9, 2, "view", "2026-02-11 09:00:00", 4250)]))      # same id as copy 1's ev1
+    df, _ = sources.read_events(spark, f"{raw_root},{other}", None, 7)
+    ids = sorted(x.event_id for x in df.collect())
+    assert "r1-ev1" in ids and ids.count("ev1") == 2       # copy 1's own re-send still duplicates
+    ev = curate.curate_events(df, products(spark), Observation("m")).collect()
+    assert len([e for e in ev if e.event_id.endswith("ev1")]) == 2
+    assert {e.customer_id for e in ev if e.event_id == "r1-ev1"} == {9 + 10**9}
+
+
+def test_migrations_add_column_and_evolve_partition_in_place(spark, tmp_path):
+    from kk import tables
+    from kk.config import Settings
+    s = Settings(namespace="kk_unit_migrate")
+    spark.sql(f"DROP TABLE IF EXISTS {s.t('events')}")
+    spark.sql(f"DROP TABLE IF EXISTS {s.t('order_lines')}")
+    for stmt in tables.ddl(s)[:3]:
+        spark.sql(stmt)
+    spark.sql(f"INSERT INTO {s.t('events')} (event_id, event_type, event_ts, source_system, source_file) "
+              "VALUES ('e1', 'view', TIMESTAMP '2026-03-01 10:00:00', 'platform', 'f')")
+    first = spark.sql(f"SELECT snapshot_id FROM {s.t('events')}.snapshots").collect()
+    done = tables.migrate(spark, s)
+    assert len(done) == 2 and tables.migrate(spark, s) == []           # idempotent
+    assert "correction_reason" in spark.table(s.t("order_lines")).columns
+    assert "days(event_ts)" in tables.partition_spec(spark, s.t("events"))
+    assert spark.sql(f"SELECT snapshot_id FROM {s.t('events')}.snapshots").collect() == first  # no data rewrite
+    spark.sql(f"INSERT INTO {s.t('events')} (event_id, event_type, event_ts, source_system, source_file) "
+              "VALUES ('e2', 'view', TIMESTAMP '2026-03-02 10:00:00', 'platform', 'f')")
+    specs = {r.spec_id for r in spark.sql(f"SELECT spec_id FROM {s.t('events')}.files").collect()}
+    assert len(specs) == 2 and spark.table(s.t("events")).count() == 2   # old + new spec read together
 
 
 def test_comparison_days_same_weekday_skip_promo_and_dark_days():

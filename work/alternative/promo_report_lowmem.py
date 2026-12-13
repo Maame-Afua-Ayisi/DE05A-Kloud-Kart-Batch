@@ -131,97 +131,122 @@ def main():
     W = pd.DataFrame(win, columns=["promo_code", "role", "day", "ws", "we", "category"])
     starts, ends = merge(list(zip(W.ws, W.we)))
 
-    # pass 2: events inside any window
-    keep, buys = [], []
+    cats = sorted(set(cat_of.values()))
+    cat_code = {c: i for i, c in enumerate(cats)}
+    pid_cat = np.full(max(cat_of) + 1, -1, np.int8)
+    for k, v in cat_of.items():
+        pid_cat[k] = cat_code[v]
+    pid_list = np.zeros(max(cat_of) + 1, np.int64)
+    for k, v in list_p.items():
+        pid_list[k] = v
+
+    # pass 2: events inside any window (+ every purchase event's time, for the gateway rule)
+    E = {k: [] for k in ("eid", "cat", "typ", "t")}
+    B = {"oid": [], "pt": []}
     for ri, root in enumerate(a.data):
         for f, b in batches(click_files(root), ["event_id", "product_id", "event_type", "event_ts", "order_id"]):
             t = ts_us(b.column("event_ts")).to_numpy()
             pm = pc.equal(b.column("event_type"), "purchase")
             if pc.any(pm).as_py():
                 pb = b.filter(pm)
-                buys.append(pd.DataFrame({
-                    "oid": parse_int_id(pb.column("order_id"), ["KK-"]).to_numpy() + ri * 10**12,
-                    "pt": ts_us(pb.column("event_ts")).to_numpy()}))
+                B["oid"].append(parse_int_id(pb.column("order_id"), ["KK-"]).to_numpy() + ri * 10**12)
+                B["pt"].append(ts_us(pb.column("event_ts")).to_numpy())
             m = in_union(t, starts, ends)
             if not m.any():
                 continue
             mb = b.filter(pa.array(m))
             et = mb.column("event_type").to_pylist()
-            codes = np.array([TYPES[x] for x in et], dtype=np.int8)   # KeyError = unknown vocabulary: stop
-            keep.append(pd.DataFrame({
-                "eid": parse_int_id(mb.column("event_id"), ["ev", "E"]).to_numpy() + ri * 10**12,
-                "pid": mb.column("product_id").to_numpy(zero_copy_only=False),
-                "typ": codes, "t": t[m]}))
-    ev = pd.concat(keep, ignore_index=True)
-    n_kept = len(ev)
-    ev = ev.drop_duplicates("eid")              # platform re-send
-    ev["category"] = ev.pid.map(cat_of)
-    print(f"pass 2: kept {n_kept:,} window events ({n_kept - len(ev):,} duplicates), {time.time() - t0:,.0f}s",
+            E["typ"].append(np.array([TYPES[x] for x in et], dtype=np.int8))  # KeyError = unknown vocabulary: stop
+            E["eid"].append(parse_int_id(mb.column("event_id"), ["ev", "E"]).to_numpy() + ri * 10**12)
+            pid = pc.fill_null(mb.column("product_id"), 0).to_numpy().astype(np.int64)
+            E["cat"].append(np.where(pid > 0, pid_cat[pid], -1).astype(np.int8))
+            E["t"].append(t[m])
+    E = {k: np.concatenate(v) for k, v in E.items()}
+    n_kept = len(E["t"])
+    _, first = np.unique(E["eid"], return_index=True)         # platform re-send: keep one per event_id
+    keep = np.sort(first)
+    del E["eid"]
+    E = {k: v[keep] for k, v in E.items()}
+    o = np.argsort(E["t"], kind="stable")
+    E = {k: v[o] for k, v in E.items()}
+    print(f"pass 2: kept {n_kept:,} window events ({n_kept - len(E['t']):,} duplicates), {time.time() - t0:,.0f}s",
           flush=True)
+    B = pd.Series(np.concatenate(B["pt"]), index=np.concatenate(B["oid"])).groupby(level=0).min()
 
-    # orders: all lines, minimal columns, latest export wins, gateway lag removed
-    parts = []
-    for ri, root in enumerate(a.data):
-        for f in sorted(glob.glob(f"{root}/orders/export_date=*/*.parquet")):
-            t = pq.read_table(f, columns=["order_id", "line_no", "product_id", "quantity", "unit_price_ghs",
-                                          "discount_ghs", "promo_code", "order_ts", "channel", "status",
-                                          "customer_id", "exported_at"])
-            cust = t.column("customer_id")
-            if cust.type == pa.string():
-                cust = pc.cast(pc.replace_substring_regex(cust, "^C", ""), pa.int64())
-            parts.append(pd.DataFrame({
-                "oid": parse_int_id(t.column("order_id"), ["KK-"]).to_numpy() + ri * 10**12,
-                "line": t.column("line_no").to_numpy(), "pid": t.column("product_id").to_numpy(),
-                "qty": t.column("quantity").to_numpy().astype(np.int64),
-                "price": (pc.cast(t.column("unit_price_ghs"), pa.float64()).to_numpy() * 100).round().astype(np.int64),
-                "disc": (pc.cast(t.column("discount_ghs"), pa.float64()).to_numpy() * 100).round().astype(np.int64),
-                "gift": pc.equal(t.column("promo_code"), "FREEGIFT").to_numpy(zero_copy_only=False),
-                "t": ts_us(t.column("order_ts")).to_numpy(),
-                "app": pc.equal(t.column("channel"), "app").to_numpy(zero_copy_only=False),
-                "sale": pc.invert(pc.is_in(t.column("status"), pa.array(["cancelled", "returned"]))).to_numpy(
-                    zero_copy_only=False),
-                "bulk": (cust.to_numpy() == BULK),
-                "exp": ts_us(t.column("exported_at")).to_numpy()}))
-    ol = pd.concat(parts, ignore_index=True)
-    raw_lines = len(ol)
-    ol = ol.sort_values("exp").drop_duplicates(["oid", "line"], keep="last")
-    pt = pd.concat(buys, ignore_index=True).groupby("oid").pt.min()
-    del buys
-    lag = ol.t - ol.oid.map(pt)
-    shift = ol.app & ((lag - LAG).abs() <= TOL)
-    ol.loc[shift, "t"] -= LAG
-    ol["gift"] = ol.gift.fillna(False) & (ol.price == 0)
+    # orders: all lines, narrow types, latest export wins, gateway lag removed
+    O = {k: [] for k in ("oid", "line", "pid", "qty", "price", "disc", "gift", "t", "app", "sale", "bulk", "exp")}
+    files = [(ri, f) for ri, root in enumerate(a.data)
+             for f in sorted(glob.glob(f"{root}/orders/export_date=*/*.parquet"))]
+    for fi, (ri, f) in enumerate(files):
+        t = pq.read_table(f, columns=["order_id", "line_no", "product_id", "quantity", "unit_price_ghs",
+                                      "discount_ghs", "promo_code", "order_ts", "channel", "status",
+                                      "customer_id", "exported_at"])
+        cust = t.column("customer_id")
+        if cust.type == pa.string():
+            cust = pc.cast(pc.replace_substring_regex(cust, "^C", ""), pa.int64())
+        O["oid"].append(parse_int_id(t.column("order_id"), ["KK-"]).to_numpy() + ri * 10**12)
+        O["line"].append(t.column("line_no").to_numpy().astype(np.int16))
+        O["pid"].append(t.column("product_id").to_numpy().astype(np.int32))
+        O["qty"].append(t.column("quantity").to_numpy().astype(np.int32))
+        O["price"].append((pc.cast(t.column("unit_price_ghs"), pa.float64()).to_numpy() * 100).round().astype(np.int64))
+        O["disc"].append((pc.cast(t.column("discount_ghs"), pa.float64()).to_numpy() * 100).round().astype(np.int64))
+        O["gift"].append(pc.fill_null(pc.equal(t.column("promo_code"), "FREEGIFT"), False).to_numpy(zero_copy_only=False))
+        O["t"].append(ts_us(t.column("order_ts")).to_numpy())
+        O["app"].append(pc.equal(t.column("channel"), "app").to_numpy(zero_copy_only=False))
+        O["sale"].append(pc.invert(pc.is_in(t.column("status"), pa.array(["cancelled", "returned"]))).to_numpy(
+            zero_copy_only=False))
+        O["bulk"].append(cust.to_numpy() == BULK)
+        O["exp"].append(np.full(t.num_rows, ts_us(t.column("exported_at")).to_numpy()[0] // 10**6, np.int64))
+    O = {k: np.concatenate(v) for k, v in O.items()}
+    raw_lines = len(O["t"])
+    # latest export wins: sort by (oid, line, exported_at) and keep the last of each key
+    o = np.lexsort((O["exp"], O["line"], O["oid"]))
+    O = {k: v[o] for k, v in O.items()}
+    last = np.ones(raw_lines, bool)
+    last[:-1] = (O["oid"][1:] != O["oid"][:-1]) | (O["line"][1:] != O["line"][:-1])
+    O = {k: v[last] for k, v in O.items()}
+    pt = B.reindex(O["oid"]).to_numpy()
+    del B
+    lag = O["t"] - np.nan_to_num(pt, nan=-1e18).astype(np.int64)
+    shift = O["app"] & (np.abs(lag - LAG) <= TOL)
+    O["t"] = np.where(shift, O["t"] - LAG, O["t"])
+    O["gift"] = O["gift"] & (O["price"] == 0)
     # Finance corrections (valid, de-duplicated, matching rows only)
     cr = pd.read_csv(f"{root0}/corrections/finance_corrections.csv", dtype=str).drop_duplicates()
     cr = cr[cr.groupby(["order_id", "line_no"]).correct_discount_ghs.transform("nunique") == 1]
-    cr = pd.DataFrame({"oid": cr.order_id.str.replace("KK-", "").astype(np.int64),
-                       "line": cr.line_no.astype(np.int32),
-                       "cdisc": (cr.correct_discount_ghs.astype(float) * 100).round().astype(np.int64)})
-    ol = ol.merge(cr, on=["oid", "line"], how="left")
-    ol["disc"] = np.where(ol.cdisc.notna(), ol.cdisc, ol.disc).astype(np.int64)
-    ol["net"] = ol.qty * ol.price - ol.disc
-    ol["category"] = ol.pid.map(cat_of)
-    ol["day"] = ol.t // DAY
-    print(f"orders: {raw_lines:,} raw lines -> {len(ol):,} curated, {int(shift.sum()):,} time-fixed, "
+    ckey = cr.order_id.str.replace("KK-", "").astype(np.int64) * 1000 + cr.line_no.astype(np.int64)
+    cval = pd.Series((cr.correct_discount_ghs.astype(float) * 100).round().astype(np.int64).to_numpy(), index=ckey)
+    okey = pd.Index(O["oid"] * 1000 + O["line"])
+    hit = okey.get_indexer(cval.index)
+    O["disc"][hit[hit >= 0]] = cval.to_numpy()[hit >= 0]
+    O["net"] = O["qty"].astype(np.int64) * O["price"] - O["disc"]
+    O["cat"] = pid_cat[O["pid"]]
+    o = np.argsort(O["t"], kind="stable")
+    O = {k: v[o] for k, v in O.items()}
+    print(f"orders: {raw_lines:,} raw lines -> {len(O['t']):,} curated, {int(shift.sum()):,} time-fixed, "
           f"{time.time() - t0:,.0f}s", flush=True)
-    day_net = ol[ol.sale].groupby("day").net.sum()
+    day = O["t"] // DAY
+    day_net = pd.Series(np.where(O["sale"], O["net"], 0)).groupby(day).sum()
 
     out = []
     for w in W.itertuples():
-        e = ev[(ev.t >= w.ws) & (ev.t < w.we)]
-        o = ol[(ol.t >= w.ws) & (ol.t < w.we) & ol.sale]
+        i0, i1 = np.searchsorted(E["t"], [w.ws, w.we])
+        j0, j1 = np.searchsorted(O["t"], [w.ws, w.we])
+        ecat, etyp = E["cat"][i0:i1], E["typ"][i0:i1]
+        sl = {k: v[j0:j1] for k, v in O.items()}
         if w.category != "ALL":
-            e = e[e.category == w.category]
-            oc = o[(o.category == w.category) & ~o.gift]
+            em = ecat == cat_code[w.category]
+            om = sl["sale"] & (sl["cat"] == cat_code[w.category]) & ~sl["gift"]
         else:
-            oc = o[~o.gift]
-        g = o[o.gift]
+            em = np.ones(len(ecat), bool)
+            om = sl["sale"] & ~sl["gift"]
+        g = sl["sale"] & sl["gift"]
         out.append({"promo_code": w.promo_code, "role": w.role, "day": w.day,
-                    "views": int((e.typ == 0).sum()), "cart_adds": int((e.typ == 2).sum()),
-                    "purchases": int((e.typ == 4).sum()), "orders": oc.oid.nunique(),
-                    "units": int(oc.qty.sum()), "gross": int((oc.qty * oc.price).sum()),
-                    "discount": int(oc.disc.sum()), "net": int(oc.net.sum()),
-                    "gift_value": int((g.pid.map(list_p) * g.qty).sum()),
+                    "views": int((etyp[em] == 0).sum()), "cart_adds": int((etyp[em] == 2).sum()),
+                    "purchases": int((etyp[em] == 4).sum()), "orders": len(np.unique(sl["oid"][om])),
+                    "units": int(sl["qty"][om].sum()), "gross": int((sl["qty"][om].astype(np.int64) * sl["price"][om]).sum()),
+                    "discount": int(sl["disc"][om].sum()), "net": int(sl["net"][om].sum()),
+                    "gift_value": int((pid_list[sl["pid"][g]] * sl["qty"][g]).sum()),
                     "day_net": int(day_net.get(w.day, 0))})
     per = pd.DataFrame(out)
     pr = per[per.role == "promo"].set_index("promo_code")
