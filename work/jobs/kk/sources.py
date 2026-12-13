@@ -104,7 +104,10 @@ def _read(spark: SparkSession, schema, files: list[str]) -> DataFrame:
     if not files:
         return spark.createDataFrame([], schema).withColumn("source_file", F.lit(None).cast("string"))
     return (spark.read.schema(schema).parquet(*files)
-            .withColumn("source_file", F.col("_metadata.file_path")))
+            # lineage relative to the data root: every row carries this string through the
+            # de-duplication shuffle, so the absolute path cost GBs of shuffle (runtime_report T2)
+            .withColumn("source_file", F.regexp_extract(F.col("_metadata.file_path"),
+                                                        r"((?:clickstream|orders)/.*)$", 1)))
 
 
 def _accra_to_utc(col):
