@@ -19,7 +19,7 @@ for d in glob.glob(f"{src}/clickstream/*"):
     if not os.path.exists(link): os.symlink(d, link)
 # the "new export": a real platform file, with one column renamed
 f = sorted(glob.glob(f"{src}/clickstream/ingest_date=2026-09-30/*.parquet"))[0]
-t = pq.read_table(f)
+t = pq.ParquetFile(f).read()   # the file only: read_table would add the ingest_date folder column
 t = t.rename_columns(["event_name" if c == "event_type" else c for c in t.column_names])
 os.makedirs(f"{dst}/clickstream/ingest_date=2026-10-03", exist_ok=True)
 pq.write_table(t, f"{dst}/clickstream/ingest_date=2026-10-03/part-00000-v2.parquet")

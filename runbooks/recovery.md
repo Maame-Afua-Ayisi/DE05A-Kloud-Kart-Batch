@@ -87,6 +87,13 @@
    Repeat for `order_lines` and `promo_performance`. A table whose last commit is older than the run's start was
    not changed by that run.
 
+   **After a rollback, the newest snapshot is not the live one** (a rollback moves a pointer and creates no
+   snapshot). To see which version readers get, ask the `main` branch:
+
+   ```bash
+   ./kk sql "SELECT name, snapshot_id FROM lake.kk.events.refs WHERE name = 'main'"
+   ```
+
 ## §2 A run was killed
 
 1. Confirm that no `spark-submit` is alive (§1, step 1). **Never do step 2 while a job may still be writing.**
@@ -108,7 +115,7 @@
    the container (`docker compose up -d --force-recreate spark`) does.
 4. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
 5. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
-   invisible to readers and harmless. The scheduled `./kk maintenance` deletes them once they are older than 72
+   invisible to readers and harmless. The weekly `./kk maintenance` (§6; run by hand, there is no scheduler) deletes them once they are older than 72
    hours. Iceberg refuses to delete orphans younger than 24 hours, because a running write's files look exactly the
    same. Do not work around that.
 
@@ -140,7 +147,8 @@ The script records the snapshot ids, re-runs the month, then compares the month 
 
 ## §4 Roll a table back to a known-good version
 
-1. **Find the version.** Named versions (tags) are kept for 10 years.
+1. **Find the version.** The `fc-*` and `cr-*` tags are kept for 10 years; `last-good` for 90 days (it is moved
+   forward by every successful run anyway).
 
    ```bash
    ./kk sql "SELECT name, type, snapshot_id FROM lake.kk.order_lines.refs"
@@ -173,7 +181,13 @@ The script records the snapshot ids, re-runs the month, then compares the month 
    ./kk summaries
    ```
 
-   This refreshes `daily_category_metrics` and `promo_performance` from the rolled-back tables.
+   This refreshes `daily_category_metrics` and `promo_performance` from the rolled-back tables (about 80 s at
+   today's volume). Check that the procedure's output shows `current_snapshot_id` = the target, and confirm with
+   the `main` query in §1 step 4: `.snapshots` ordered by time will still show the newer, no-longer-live snapshot
+   first.
+
+   Rehearsed 2026-12-13 on `kk.order_lines` (roll back, summaries, undo, summaries):
+   `work/evidence/drills/a_kill_mid_write/rollback_rehearsal.md`.
 5. **Record it:** add a line to `postmortems/` saying what was rolled back, from which snapshot to which, and why.
 6. **Undo the rollback, if needed:** `set_current_snapshot` again, to the snapshot id that was current before
    step 3. It is listed in `.snapshots` until it expires (7 days and at least the last 10 are kept).

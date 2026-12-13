@@ -112,6 +112,11 @@ The full rebuild covers:
 | `./kk rebuild --full` | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
 | `./kk rebuild --month 2025-12` (largest month, 6.79M events) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
 
+**Code change after these measurements.** After drill B, `rebuild.py` was reordered so that all contracts and
+both preflights run before the first write (postmortem 2026-12-13-drill-b). The work done is the same, only its
+order changed. A Dec 2025 reprocess after the change took **98.2 s** (inside the 94.6–103.3 s spread above) and was
+verified identical. The full rebuild was not re-measured after the change.
+
 \* The wrapper's timing for warm2 was lost: the measuring shell hit a 30-minute background limit while the run was in
 progress. The job completed, and the duration shown is the application duration from the history server (job:
 564.9 s). See the note in `work/evidence/final/timings.jsonl`.
