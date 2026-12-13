@@ -1,0 +1,7 @@
+.env
+_resources_zip/
+work/baseline_report*.csv
+work/evidence/tmp/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
