@@ -1,0 +1,2 @@
+{"label": "spark_full_3x", "status": "ok", "wall_seconds": 1761.954156064, "git": "000645b"}
+{"label": "spark_month_2025-12_3x", "status": "ok", "wall_seconds": 220.771833839, "note": "single run; Spark container restarted just before, page cache not dropped", "git": "000645b"}

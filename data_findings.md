@@ -227,7 +227,8 @@ show 0 views in the current report. The per-promotion table is in `work/evidence
 ## Reconciliation: every raw row
 
 The full rebuild records this in `kk.reconciliation`, and the run stops if it does not balance. Run evidence:
-`work/evidence/runs/full_v1_first.log`. ⟨final-run⟩
+`work/evidence/final/full_warm3_recon.txt`: the final full rebuild with the final code. It gives the same figures
+as the first build (`work/evidence/runs/full_v1_first.log`) and the other final runs.
 
 | Source | Raw rows (file footers) | Curated | Removed, with reason | Changed and kept |
 |---|---|---|---|---|

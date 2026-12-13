@@ -25,7 +25,9 @@
   - about 2 GB of new data files;
   - up to 8.5 GB of shuffle files.
 
+  At 3× the measured peak was **+29 GB** during the run (5.4 GB of new data files, the rest shuffle and spill).
   Old data files stay on disk until snapshot expiry. See postmortem 2026-12-13-disk-full.
+- **No leaked scratch files** from an earlier killed run (§2 step 3).
 - **Nothing else writing:** step 1 of §1 shows no `spark-submit` process.
 
 ## §1 Did the last run finish?
@@ -33,10 +35,11 @@
 1. **Is a job process alive?**
 
    ```bash
-   docker compose exec spark pgrep -fa spark-submit
+   docker compose exec spark pgrep -a -x java
    ```
 
-   No output means no job is running.
+   No output means no job is running. (Every job, including `./kk sql`, is one Java process in the Spark
+   container. Do not match on "SparkSubmit" with `pgrep -f` inside `bash -c`: it matches its own command line.)
 
 2. **What does the run log say?** Every job writes a `RUNNING` row when it starts, and a `SUCCEEDED` or `FAILED`
    row when it ends.
@@ -64,6 +67,16 @@
    - `ReconciliationError …`: rows did not balance, or a new timing gap appeared. The table it names **was
      committed**. Roll it back (§4) unless the reason is understood.
    - Anything else (I/O, out of memory): an infrastructure failure. Fix the cause, then re-run (§3).
+   - **No FAILED row, and the job's log just stops with no Python traceback:** the process was killed from outside.
+     Check the host's kernel log for an out-of-memory kill:
+
+     ```bash
+     dmesg | grep -E "Memory cgroup out of memory|oom-kill" | tail -3
+     ```
+
+     A `java` process killed in the Spark container's memory group means the job needed more memory than the
+     container allows (postmortem 2026-12-13-oom-kill-3x-tuning). Do not simply re-run with the same settings and
+     volume.
 
 4. **What did each table last commit, and when?**
 
@@ -83,8 +96,18 @@
    ./kk sql "INSERT INTO lake.kk.pipeline_runs SELECT run_id, job, scope, 'ABANDONED', started_at, current_timestamp(), NULL, '{\"note\": \"process gone; <why>\"}' FROM lake.kk.pipeline_runs WHERE run_id = '<run_id>' AND status = 'RUNNING'"
    ```
 
-3. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
-4. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
+3. **Remove Spark's leaked scratch directory.** A killed process cannot clean up its shuffle and spill files. They
+   are not table data: they live in the container's `/tmp`, and nothing else ever uses them. After a 3× kill this
+   was 21 GB, enough to make the re-run fail for lack of disk. Only when step 1 shows no Java process:
+
+   ```bash
+   docker compose exec spark bash -c 'pgrep -x java && { echo "a job is running: stop"; exit 1; }; du -sh /tmp/blockmgr-* /tmp/spark-* 2>/dev/null; rm -rf /tmp/blockmgr-* /tmp/spark-*'
+   ```
+
+   A plain `docker compose restart spark` does **not** remove them (tested: /tmp survives a restart); recreating
+   the container (`docker compose up -d --force-recreate spark`) does.
+4. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
+5. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
    invisible to readers and harmless. The scheduled `./kk maintenance` deletes them once they are older than 72
    hours. Iceberg refuses to delete orphans younger than 24 hours, because a running write's files look exactly the
    same. Do not work around that.

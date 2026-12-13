@@ -1,0 +1,8 @@
+{"label": "full_cold", "status": "ok", "wall_seconds": 655.071990153, "git": "000645b"}
+{"label": "full_warm1", "status": "ok", "wall_seconds": 593.017554525, "git": "000645b"}
+{"label": "full_warm2", "status": "ok", "wall_seconds": null, "app_duration_seconds": 571.7, "job_seconds": 564.9, "git": "000645b", "note": "wrapper timing lost: the measuring shell hit the 30-min background limit while this run was in progress; the job itself completed (pipeline_runs SUCCEEDED). Duration from the history server (application) and pipeline_runs (job)."}
+{"label": "full_warm3", "status": "ok", "wall_seconds": 599.401171560, "git": "000645b"}
+{"label": "month_2025-12_cold", "status": "ok", "wall_seconds": 103.270141339, "git": "000645b"}
+{"label": "month_2025-12_warm1", "status": "ok", "wall_seconds": 97.929997849, "git": "000645b"}
+{"label": "month_2025-12_warm2", "status": "ok", "wall_seconds": 95.861237204, "git": "000645b"}
+{"label": "month_2025-12_warm3", "status": "ok", "wall_seconds": 94.606812999, "git": "000645b"}

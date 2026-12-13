@@ -1,0 +1,68 @@
+{
+ "window": [
+  "2026-07-04",
+  "2026-10-01"
+ ],
+ "from_events": {
+  "times_s": [
+   1.792,
+   1.517,
+   1.498
+  ],
+  "median_s": 1.517,
+  "rows": 450,
+  "scan": {
+   "number of row deletes applied": "0",
+   "number of skipped delete files": "0",
+   "number of skipped data files": "611",
+   "total data manifests": "3",
+   "total planning duration (ms)": "29",
+   "number of scanned delete manifests": "0",
+   "number of file splits read": "90",
+   "number of output rows": "15,859,103",
+   "number of skipped delete manifest": "0",
+   "total delete manifests": "0",
+   "number of equality delete files": "0",
+   "total data file size (bytes)": "255404328",
+   "number of indexed delete files": "0",
+   "number of positional delete files": "0",
+   "number of result delete files": "0",
+   "total delete file size (bytes)": "0",
+   "number of scanned data manifests": "1",
+   "number of result data files": "90",
+   "number of skipped data manifests": "2"
+  }
+ },
+ "from_summary": {
+  "times_s": [
+   0.095,
+   0.086,
+   0.082
+  ],
+  "median_s": 0.086,
+  "rows": 450,
+  "scan": {
+   "number of row deletes applied": "0",
+   "number of skipped delete files": "0",
+   "number of skipped data files": "21",
+   "total data manifests": "3",
+   "total planning duration (ms)": "5",
+   "number of scanned delete manifests": "0",
+   "number of file splits read": "4",
+   "number of output rows": "465",
+   "number of skipped delete manifest": "0",
+   "total delete manifests": "0",
+   "number of equality delete files": "0",
+   "total data file size (bytes)": "34053",
+   "number of indexed delete files": "0",
+   "number of positional delete files": "0",
+   "number of result delete files": "0",
+   "total delete file size (bytes)": "0",
+   "number of scanned data manifests": "1",
+   "number of result data files": "4",
+   "number of skipped data manifests": "2"
+  }
+ },
+ "identical": true,
+ "mismatches": 0
+}
