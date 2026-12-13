@@ -80,13 +80,14 @@ def main():
         src = a.file.replace("'", "''")
         spark.sql(f"""
             MERGE INTO {s.t('order_lines')} t
-            USING (SELECT order_id, line_no, correct_discount_ghs, raised_on FROM {s.t('finance_corrections')}
+            USING (SELECT order_id, line_no, correct_discount_ghs, raised_on, reason FROM {s.t('finance_corrections')}
                    WHERE outcome = 'applied' AND source_file = '{src}') c
             ON t.order_id = c.order_id AND t.line_no = c.line_no
             WHEN MATCHED THEN UPDATE SET
               t.discount_ghs = c.correct_discount_ghs,
               t.net_revenue_ghs = CAST(t.gross_ghs - c.correct_discount_ghs AS decimal(14,2)),
-              t.correction_raised_on = c.raised_on""")
+              t.correction_raised_on = c.raised_on,
+              t.correction_reason = c.reason""")
         run.detail["after"] = {"order_lines": tag(spark, s.t("order_lines"), f"{label}-after")}
         promo.refresh_daily(spark, s, None)
         promo.refresh(spark, s)

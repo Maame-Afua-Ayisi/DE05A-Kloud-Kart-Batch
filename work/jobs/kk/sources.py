@@ -118,9 +118,37 @@ def _event_type(col):
     return m[col]
 
 
+def _tag_ids(df: DataFrame, tag: str, cols: list[str]) -> DataFrame:
+    """Volume tests stack independent generator copies whose ids collide; ids of
+    every copy after the first get a prefix (and customers an offset)."""
+    if not tag:
+        return df
+    for c in cols:
+        df = df.withColumn(c, F.concat(F.lit(tag), F.col(c)))
+    return df.withColumn("customer_id", F.col("customer_id") + F.lit(int(tag[1:-1]) * 10**9))
+
+
+def roots(data_root: str) -> list[str]:
+    """KK_DATA_ROOT may list several copies (comma-separated) for volume tests."""
+    return [r for r in data_root.split(",") if r]
+
+
 def read_events(spark: SparkSession, root: str, month: str | None, late_days: int):
     """Raw clickstream rows in the curated vocabulary, before de-duplication.
     Returns (dataframe, contract summaries)."""
+    parts, fam = [], {"click_legacy": [], "click_platform": []}
+    for i, r in enumerate(roots(root)):
+        df, f = _read_events_one(spark, r, month, late_days)
+        parts.append(_tag_ids(df, f"r{i}-" if i else "", ["event_id", "session_id", "order_id"]))
+        for k in fam:
+            fam[k] += f[k]
+    out = parts[0]
+    for p in parts[1:]:
+        out = out.unionByName(p)
+    return out, fam
+
+
+def _read_events_one(spark: SparkSession, root: str, month: str | None, late_days: int):
     files = contracts.parquet_files(click_dirs(root, month, late_days))
     fam = classify(files, ["click_legacy", "click_platform"])
     leg = _read(spark, schemas.CLICK_LEGACY, fam["click_legacy"]).select(
@@ -151,6 +179,19 @@ def read_events(spark: SparkSession, root: str, month: str | None, late_days: in
 def read_order_lines(spark: SparkSession, root: str, month: str | None):
     """Raw order lines in the curated vocabulary, before de-duplication and
     before the gateway correction. Folder pruning only (see order_dirs)."""
+    parts, fam = [], {"orders_legacy": [], "orders_platform": []}
+    for i, r in enumerate(roots(root)):
+        df, f = _read_order_lines_one(spark, r, month)
+        parts.append(_tag_ids(df, f"r{i}-" if i else "", ["order_id"]))
+        for k in fam:
+            fam[k] += f[k]
+    out = parts[0]
+    for p in parts[1:]:
+        out = out.unionByName(p)
+    return out, fam
+
+
+def _read_order_lines_one(spark: SparkSession, root: str, month: str | None):
     files = contracts.parquet_files(order_dirs(root, month))
     fam = classify(files, ["orders_legacy", "orders_platform"])
     cols = ["order_id", "line_no", "product_id", "quantity", "unit_price_ghs",
@@ -175,10 +216,12 @@ def read_order_lines(spark: SparkSession, root: str, month: str | None):
 
 
 def read_products(spark: SparkSession, root: str) -> DataFrame:
+    root = roots(root)[0]   # reference data comes from the first copy
     return spark.read.schema(schemas.PRODUCTS).parquet(os.path.join(root, "reference", "products.parquet"))
 
 
 def read_promotions(spark: SparkSession, root: str) -> DataFrame:
+    root = roots(root)[0]
     raw = (spark.read.schema(schemas.PROMOTIONS_CSV).option("header", True)
            .option("mode", "FAILFAST").csv(os.path.join(root, "reference", "promotions.csv")))
     return raw.select(

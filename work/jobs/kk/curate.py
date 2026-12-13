@@ -149,12 +149,14 @@ def curate_order_lines(raw: DataFrame, products: DataFrame, corrections: DataFra
               .withColumn("superseded_copies", (F.count(F.lit(1)).over(key) - 1).cast("int")))
     ranked = ranked.observe(obs, F.count(F.lit(1)).alias("rows_in"),
                             F.sum((F.col("_rn") > 1).cast("long")).alias("superseded_removed"),
-                            F.sum(F.col("gateway_shift_fixed").cast("long")).alias("gateway_shift_fixed"),
+                            # counted on the surviving copy only, so the numbers describe curated lines
+                            F.sum(((F.col("_rn") == 1) & F.col("gateway_shift_fixed")).cast("long")).alias("gateway_shift_fixed"),
                             F.sum(F.col("unexplained_lag").cast("long")).alias("unexplained_lag"),
                             F.sum(F.col("no_purchase_event").cast("long")).alias("no_purchase_event"))
     corr = (corrections.where("outcome = 'applied'")
             .select("order_id", "line_no", F.col("correct_discount_ghs").alias("_corr"),
-                    F.col("raised_on").alias("correction_raised_on")))
+                    F.col("raised_on").alias("correction_raised_on"),
+                    F.col("reason").alias("correction_reason")))
     cats = F.broadcast(products.select("product_id", "category"))
     df = (ranked.where("_rn = 1").join(cats, "product_id", "left")
           .join(F.broadcast(corr), ["order_id", "line_no"], "left"))
@@ -171,4 +173,5 @@ def curate_order_lines(raw: DataFrame, products: DataFrame, corrections: DataFra
         F.col("customer_id").isin(BULK_BUYER_IDS).alias("is_bulk_buyer"),
         "status", (~F.col("status").isin(NOT_A_SALE)).alias("counts_as_sale"),
         "order_ts", "order_ts_recorded", "gateway_shift_fixed", "channel", "city",
-        "export_date", "exported_at", "superseded_copies", "correction_raised_on", "source_file")
+        "export_date", "exported_at", "superseded_copies", "correction_raised_on", "correction_reason",
+        "source_file")

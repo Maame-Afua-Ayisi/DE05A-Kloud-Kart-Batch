@@ -125,6 +125,10 @@ def main():
         applied = spark.table(s.t("order_lines")).where(month_cond("order_ts", month)).where(
             "correction_raised_on IS NOT NULL").count()
         rec("orders", "changed", "Finance correction applied, kept", applied)
+        no_reason = spark.table(s.t("order_lines")).where(month_cond("order_ts", month)).where(
+            "correction_raised_on IS NOT NULL AND correction_reason IS NULL").count()
+        if no_reason:
+            raise ReconciliationError(f"{no_reason} corrected lines have no correction_reason")
 
         spark.createDataFrame(recon, spark.table(s.t("reconciliation")).schema).writeTo(
             s.t("reconciliation")).append()
