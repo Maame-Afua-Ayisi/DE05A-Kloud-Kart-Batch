@@ -30,7 +30,7 @@ def ddl(s: Settings) -> list[str]:
   price_ghs decimal(12,2) COMMENT 'price shown, cedis (platform pesewas / 100)',
   device string, city string, referrer string, order_id string COMMENT 'purchase events only',
   app_version string COMMENT 'platform app events only', source_system string NOT NULL,
-  source_file string NOT NULL COMMENT 'raw export file the row came from, relative to the data root (lineage)')
+  source_file string NOT NULL COMMENT 'raw export file the row came from (lineage)')
 USING iceberg PARTITIONED BY (months(event_ts))
 TBLPROPERTIES ({COMMON_PROPS})""",
         f"""CREATE TABLE IF NOT EXISTS {s.t('order_lines')} (
