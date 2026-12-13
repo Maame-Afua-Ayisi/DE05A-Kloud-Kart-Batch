@@ -9,9 +9,13 @@ them), then remove orphans (files no snapshot ever referenced, e.g. left by a
 killed write). Tags (fc-*-before/after, known-good-*) are never expired.
 
 SAFETY: orphan clean-up deletes any file not referenced by table metadata and
-older than the cut-off. A write in progress has unreferenced files, so never
-run it with a cut-off shorter than the longest job while a job might be
-running: check kk.pipeline_runs for RUNNING rows first (runbooks/recovery.md).
+older than the cut-off. A write in progress has unreferenced files, so the
+cut-off must be longer than any job can run. Iceberg's procedure refuses
+anything under 24 h; this job refuses it too, with an explanation, and also
+refuses while a run that started before the cut-off is still RUNNING.
+Orphans left by a killed write are harmless (no snapshot references them) and
+go at the next scheduled run once they are older than the cut-off
+(runbooks/recovery.md).
 """
 import argparse
 import datetime as dt
@@ -65,6 +69,7 @@ def main():
     ap.add_argument("--orphan-older-than-hours", type=float, default=72)
     ap.add_argument("--dry-run", action="store_true", help="report what would be removed, change nothing")
     ap.add_argument("--skip-compaction", action="store_true")
+    ap.add_argument("--skip-orphans", action="store_true")
     ap.add_argument("--rewrite-all", action="store_true",
                     help="rewrite every file matching --where, e.g. to move old-spec files to the current "
                          "partition spec (decisions/0006)")
@@ -74,12 +79,19 @@ def main():
     run = RunLog(spark, s, "maintenance", a.tables).start()
     report = {}
     try:
-        running = spark.sql(f"""SELECT run_id FROM {s.t('pipeline_runs')} GROUP BY run_id
-                                HAVING max(CASE WHEN status != 'RUNNING' THEN 1 ELSE 0 END) = 0
-                                   AND max(started_at) > current_timestamp() - INTERVAL 6 HOURS""").collect()
-        others = [r.run_id for r in running if r.run_id != run.run_id]
-        if others and a.orphan_older_than_hours < 6 and not a.dry_run:
-            raise RuntimeError(f"runs still RUNNING {others}: refusing a short orphan cut-off")
+        if not a.skip_orphans:
+            if a.orphan_older_than_hours < 24:
+                raise SystemExit("orphan cut-off under 24 h refused: a running write's files are unreferenced "
+                                 "until it commits. Orphans are harmless; let the scheduled run remove them "
+                                 "(runbooks/recovery.md), or use --skip-orphans.")
+            running = spark.sql(f"""SELECT run_id FROM {s.t('pipeline_runs')} GROUP BY run_id
+                HAVING max(CASE WHEN status != 'RUNNING' THEN 1 ELSE 0 END) = 0
+                   AND min(started_at) < current_timestamp() - INTERVAL {int(a.orphan_older_than_hours)} HOURS
+                """).collect()
+            others = [r.run_id for r in running if r.run_id != run.run_id]
+            if others:
+                raise RuntimeError(f"runs {others} started before the orphan cut-off and never finished: "
+                                   "confirm they are dead and mark them ABANDONED first (runbooks/recovery.md)")
         now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
         for name in a.tables.split(","):
             t = s.t(name)
@@ -107,7 +119,7 @@ def main():
                     f"CALL lake.system.expire_snapshots(table => '{ident}', older_than => TIMESTAMP "
                     f"'{cut:%Y-%m-%d %H:%M:%S}', retain_last => {a.retain_last})").first().asDict()
             ocut = now - dt.timedelta(hours=a.orphan_older_than_hours)
-            orphans = spark.sql(
+            orphans = [] if a.skip_orphans else spark.sql(
                 f"CALL lake.system.remove_orphan_files(table => '{ident}', older_than => TIMESTAMP "
                 f"'{ocut:%Y-%m-%d %H:%M:%S}', dry_run => {str(a.dry_run).lower()})").collect()
             r["orphan_files" + ("_would_remove" if a.dry_run else "_removed")] = len(orphans)

@@ -5,6 +5,7 @@
 #   ./kk corrections [--file F]    apply a Finance correction list
 #   ./kk maintenance [...]         compaction / expiry / orphan clean-up
 #   ./kk change-requests           one-off: the mid-lab schema + partition change
+#   ./kk summaries                 recompute promo_performance + daily metrics (after a rollback)
 #   ./kk sql "SELECT ..."          ad-hoc Spark SQL against the lake catalog
 #   ./kk diagnose [--root R]       profile the raw exports
 #   ./kk test                      unit tests
@@ -20,6 +21,7 @@ case "$job" in
   test) exec docker compose exec -T "${envs[@]}" spark bash -c 'cd /home/jovyan/work && python -m pytest -q tests' ;;
   rebuild|maintenance|diagnose|sql) script="$job" ;;
   corrections) script=apply_corrections ;;
+  summaries) script=summaries ;;
   change-requests) script=change_requests ;;
   *) echo "unknown job $job" >&2; exit 2 ;;
 esac

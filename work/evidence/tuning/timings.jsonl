@@ -1,0 +1,7 @@
+{"label": "t0_as_built", "conf": "", "status": "ok", "wall_seconds": 576.935993535, "git": "53b28b2"}
+{"label": "t1_spark_defaults", "conf": "spark.sql.shuffle.partitions=200;spark.sql.adaptive.advisoryPartitionSizeInBytes=64m", "status": "ok", "wall_seconds": 600.064260110, "git": "53b28b2+dirty"}
+{"label": "t2_short_lineage", "conf": "", "status": "ok", "wall_seconds": 661.966254259, "git": "7dfc070"}
+{"label": "t2b_short_lineage_repeat", "conf": "", "status": "ok", "wall_seconds": 634.488667832, "git": "7dfc070"}
+{"label": "t3_preflight_mean", "conf": "", "status": "ok", "wall_seconds": 576.090437149, "git": "2ad4b7b"}
+{"label": "t4_advisory_64m", "conf": "spark.sql.adaptive.advisoryPartitionSizeInBytes=64m", "status": "ok", "wall_seconds": 580.074136951, "git": "2ad4b7b"}
+{"label": "t5_driver_listing", "conf": "spark.sql.adaptive.advisoryPartitionSizeInBytes=64m;spark.sql.sources.parallelPartitionDiscovery.threshold=100000", "status": "failed", "wall_seconds": 410.742310154, "git": "2ad4b7b"}

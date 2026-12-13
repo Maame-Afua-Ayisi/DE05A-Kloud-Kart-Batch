@@ -1,0 +1,2 @@
+{"label": "t2_short_lineage", "note": "REVERTED. Hypothesis rejected: shuffle 17,268->17,166 MiB only (lz4 shuffle compression already absorbs repeated paths); per-row regexp_extract made raw-scan stages slower (stage 9 66->103 s). Wall time also overlapped by ~25 s ad-hoc query at the end of the run (operator error) - use stage numbers."}
+{"label": "t2b_short_lineage_repeat", "note": "Intended as T3, but the revert of T2 had failed (git revert has no -q), so this is a clean second run of the T2 code: 634 s vs T0 577 s. Confirms T2 rejected."}
