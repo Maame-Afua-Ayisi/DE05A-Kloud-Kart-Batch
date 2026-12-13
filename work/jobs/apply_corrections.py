@@ -66,7 +66,9 @@ def main():
     try:
         raw = sources.read_corrections_csv(spark, a.file)
         c = classify(spark, s, raw).withColumn("run_id", F.lit(run.run_id))
-        c.writeTo(s.t("finance_corrections")).overwrite(F.col("source_file") == a.file)
+        # replace this list's rows, keep other lists', in one commit (table is small)
+        others = spark.table(s.t("finance_corrections")).where(F.col("source_file") != a.file)
+        others.unionByName(c).writeTo(s.t("finance_corrections")).overwrite(F.lit(True))
         fc = spark.table(s.t("finance_corrections")).where(F.col("source_file") == a.file)
         counts = {r.outcome: r["count"] for r in fc.groupBy("outcome").count().collect()}
         run.detail["outcomes"] = counts
@@ -75,10 +77,11 @@ def main():
         run.detail["before"] = {"order_lines": tag(spark, s.t("order_lines"), f"{label}-before")}
         promo.refresh(spark, s)   # make sure the "before" promo table reflects current lines
         run.detail["before"]["promo_performance"] = tag(spark, s.t("promo_performance"), f"{label}-before")
-        fc.where("outcome = 'applied'").createOrReplaceTempView("fc_applied")
+        src = a.file.replace("'", "''")
         spark.sql(f"""
             MERGE INTO {s.t('order_lines')} t
-            USING (SELECT order_id, line_no, correct_discount_ghs, raised_on FROM fc_applied) c
+            USING (SELECT order_id, line_no, correct_discount_ghs, raised_on FROM {s.t('finance_corrections')}
+                   WHERE outcome = 'applied' AND source_file = '{src}') c
             ON t.order_id = c.order_id AND t.line_no = c.line_no
             WHEN MATCHED THEN UPDATE SET
               t.discount_ghs = c.correct_discount_ghs,
