@@ -1,0 +1,18 @@
+|run_id                        |status |started_at               |finished_at|err |
+|rebuild-20261213T183049-afb87b|RUNNING|2026-12-13 18:30:49.31673|NULL       |NULL|
+|committed_at           |snapshot_id        |operation|added    |
+|2026-12-13 18:28:18.497|8625716023895515932|overwrite|107493893|
+|2026-12-13 18:17:48.438|6874503314131545811|overwrite|107493893|
+|2026-12-13 18:07:33.84 |4055276512236793693|overwrite|107493893|
+|files_in_current_snapshot|
+|732                      |
+parquet files on disk under kk_tune/events/data: 4760
+newer than 18:30: 368
+[run] maintenance-20261213T183909-a318bb RUNNING scope=events,order_lines
+[run] maintenance-20261213T183909-a318bb FAILED: IllegalArgumentException: Cannot remove orphan files with an interval less than 24 hours. Executing this procedure with a short interval may corrupt the table if other operations are happening at the same time. If you are absolutely confident that no concurrent operations will be affected by removing orphan files with such a short interval, you can use the Action API to remove orphan files with an arbitrary interval.
+[run] maintenance-20261213T183957-30de44 RUNNING scope=events,order_lines,daily_category_metrics,promo_performance
+[maint] events                   files    732->732    small      4->4      snapshots    1->1    disk   1100->1100   files 2,433->2,433 MiB; orphans 0
+[maint] order_lines              files     24->24     small      0->0      snapshots    6->1    disk    144->24     files 646->108 MiB; orphans 0
+[maint] daily_category_metrics   files     26->26     small     26->26     snapshots    6->1    disk    156->26     files 1->0 MiB; orphans 0
+[maint] promo_performance        files      1->1      small      1->1      snapshots    6->1    disk      6->1      files 0->0 MiB; orphans 0
+[run] maintenance-20261213T183957-30de44 SUCCEEDED in 18.5s
