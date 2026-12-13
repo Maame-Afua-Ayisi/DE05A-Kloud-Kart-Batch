@@ -54,7 +54,9 @@ def preflight_events(raw: DataFrame, products: DataFrame, late_days: int) -> dic
         F.sum((F.col("event_id").isNull() | F.col("event_ts").isNull()).cast("long")).alias("missing_key"),
         F.sum((F.col("product_id").isNotNull() & F.col("list_price_ghs").isNull()).cast("long")).alias("unknown_product"),
         F.sum(too_late.cast("long")).alias("too_late"),
-        F.expr("percentile_approx(price_ghs / list_price_ghs, 0.5)").alias("price_ratio_p50"))
+        # mean, in double: a cedis/pesewas mix-up moves it 100x, discounts only a few %
+        # (cheaper than percentile_approx over a decimal ratio: runtime_report T3)
+        F.avg(F.col("price_ghs").cast("double") / F.col("list_price_ghs").cast("double")).alias("price_ratio_p50"))
         .collect())
     bad = []
     for r in per_folder:
@@ -68,7 +70,7 @@ def preflight_events(raw: DataFrame, products: DataFrame, late_days: int) -> dic
             bad.append(f"{r.folder}: {r.too_late} events arrived later than the {late_days}-day late window; "
                        "a single-month reprocess would miss them - raise KK_LATE_DAYS")
         if r.price_ratio_p50 is not None and not (0.5 <= r.price_ratio_p50 <= 1.05):
-            bad.append(f"{r.folder}: median shown-price / list-price is {r.price_ratio_p50:.3f} "
+            bad.append(f"{r.folder}: mean shown-price / list-price is {r.price_ratio_p50:.3f} "
                        "(expected 0.5-1.05): price unit or meaning changed?")
     if bad:
         raise PreflightFailure("EVENTS PREFLIGHT FAILED - nothing was written:\n  " + "\n  ".join(bad[:30]))
@@ -88,7 +90,7 @@ def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
               .cast("long")).alias("missing_key"),
         F.sum(((F.col("discount_ghs") < 0) | (F.col("discount_ghs") > F.col("quantity") * F.col("unit_price_ghs"))
                | (F.col("quantity") <= 0)).cast("long")).alias("bad_amount"),
-        F.expr("percentile_approx(unit_price_ghs / list_price_ghs, 0.5)").alias("price_ratio_p50"))
+        F.avg(F.col("unit_price_ghs").cast("double") / F.col("list_price_ghs").cast("double")).alias("price_ratio_p50"))
         .collect())
     bad = []
     for r in per:
@@ -96,7 +98,7 @@ def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
             if r[k]:
                 bad.append(f"{r.folder}: {r[k]} lines with {k.replace('_', ' ')}")
         if r.price_ratio_p50 is not None and not (0.9 <= r.price_ratio_p50 <= 1.1):
-            bad.append(f"{r.folder}: median unit price / list price is {r.price_ratio_p50:.3f}")
+            bad.append(f"{r.folder}: mean unit price / list price is {r.price_ratio_p50:.3f}")
     if bad:
         raise PreflightFailure("ORDERS PREFLIGHT FAILED - nothing was written:\n  " + "\n  ".join(bad[:30]))
     return {"folders": len(per), "rows": sum(r.rows for r in per)}
