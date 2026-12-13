@@ -1,4 +1,4 @@
-Application `local-1797185446277` (kk-rebuild-full), wall 0.0 s, 66 stages; local mode, 4 CPUs / 6 GB container.
+Application `local-1797185446277` (kk-rebuild-full), wall 573.1 s, 66 stages; local mode, 4 CPUs / 6 GB container.
 
 | stage | what | wall s | tasks | input MiB | shuffle read MiB | shuffle write MiB | spill mem MiB | spill disk MiB | task p50 s | task max s | max/p50 | % of executor time |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

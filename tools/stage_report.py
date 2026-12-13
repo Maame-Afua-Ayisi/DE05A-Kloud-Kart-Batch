@@ -39,6 +39,8 @@ def main():
         app = cands[a.nth]
     aid = app["id"]
     att = app["attempts"][0]
+    if not att.get("completed"):
+        raise SystemExit(f"{aid} is not complete in the history server yet; retry")
     stages = [s for s in get(f"/applications/{aid}/stages?status=complete")]
     for s in stages:
         s["_dur"] = ((_t(s.get("completionTime")) - _t(s.get("firstTaskLaunchedTime") or s.get("submissionTime")))

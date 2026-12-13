@@ -33,7 +33,15 @@ TUNED = {
     "spark.sql.adaptive.coalescePartitions.enabled": "true",
     "spark.sql.adaptive.skewJoin.enabled": "true",
     "spark.sql.shuffle.partitions": "64",
-    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "128m",
+    # T4/T7: 128m let AQE squeeze the summary count-distinct into 6 tasks that
+    # spilled 4-6 GB; with zstd shuffle (smaller bytes per row) 32m gives the
+    # same task sizes as 64m did with lz4.
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes": "32m",
+    # T6: zstd halves shuffle files (17.3 -> 8.7 GB at 1x) for ~8% CPU; chosen
+    # because the 3x run would not fit on disk with lz4 (postmortem 2026-12-13).
+    "spark.io.compression.codec": "zstd",
+    # T5: list the 9,199 raw paths on the driver instead of a 9,199-task job (-29 s).
+    "spark.sql.sources.parallelPartitionDiscovery.threshold": "100000",
     "spark.sql.files.maxPartitionBytes": "128m",
     "spark.sql.parquet.enableVectorizedReader": "true",
     "spark.sql.iceberg.check-ordering": "true",

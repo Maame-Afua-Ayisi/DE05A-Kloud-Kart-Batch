@@ -1,0 +1,77 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/13 18:30:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/13 18:30:42 INFO SparkContext: Running Spark version 4.1.2
+26/12/13 18:30:42 INFO SparkContext: OS info Linux, 6.18.44-fc-v1607, amd64
+26/12/13 18:30:42 INFO SparkContext: Java version 21.0.13.1+2-LTS
+26/12/13 18:30:42 INFO ResourceUtils: ==============================================================
+26/12/13 18:30:42 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 18:30:42 INFO ResourceUtils: ==============================================================
+26/12/13 18:30:42 INFO SparkContext: Submitted application: kk-rebuild-full
+26/12/13 18:30:42 INFO SecurityManager: Changing view acls to: jovyan
+26/12/13 18:30:42 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/13 18:30:42 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/13 18:30:42 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/13 18:30:42 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/13 18:30:43 INFO Utils: Successfully started service 'sparkDriver' on port 37383.
+26/12/13 18:30:43 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 18:30:43 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 18:30:43 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 18:30:43 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 18:30:43 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 18:30:43 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d699ba94-5964-489b-832d-3a812acdf53e
+26/12/13 18:30:43 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 18:30:43 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/13 18:30:43 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 18:30:43 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://ea19eedb130d:37383/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797186642758
+26/12/13 18:30:43 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 18:30:43 INFO ResourceProfile: Limiting resource is cpu
+26/12/13 18:30:43 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 18:30:43 INFO SecurityManager: Changing view acls to: jovyan
+26/12/13 18:30:43 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/13 18:30:43 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/13 18:30:43 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/13 18:30:43 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/13 18:30:43 INFO Executor: Starting executor ID driver on host ea19eedb130d
+26/12/13 18:30:43 INFO Executor: OS info Linux, 6.18.44-fc-v1607, amd64
+26/12/13 18:30:43 INFO Executor: Java version 21.0.13.1+2-LTS
+26/12/13 18:30:43 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/13 18:30:43 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@31aaf0d1 for default.
+26/12/13 18:30:43 INFO Executor: Fetching spark://ea19eedb130d:37383/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797186642758
+26/12/13 18:30:43 INFO TransportClientFactory: Successfully created connection to ea19eedb130d/172.18.0.2:37383 after 32 ms (0 ms spent in bootstraps)
+26/12/13 18:30:43 INFO Utils: Fetching spark://ea19eedb130d:37383/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-94f2ceb0-98a2-4252-96de-bc700ac30d7a/userFiles-9792f9d4-497a-4b4a-916d-d1c939497298/fetchFileTemp15451351401946249549.tmp
+26/12/13 18:30:44 INFO Executor: Adding file:/tmp/spark-94f2ceb0-98a2-4252-96de-bc700ac30d7a/userFiles-9792f9d4-497a-4b4a-916d-d1c939497298/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/13 18:30:44 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45475.
+26/12/13 18:30:44 INFO NettyBlockTransferService: Server created on ea19eedb130d:45475
+26/12/13 18:30:44 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 18:30:44 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, ea19eedb130d, 45475, None)
+26/12/13 18:30:44 INFO BlockManagerMasterEndpoint: Registering block manager ea19eedb130d:45475 with 2.2 GiB RAM, BlockManagerId(driver, ea19eedb130d, 45475, None)
+26/12/13 18:30:44 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, ea19eedb130d, 45475, None)
+26/12/13 18:30:44 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, ea19eedb130d, 45475, None)
+26/12/13 18:30:44 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797186643689/events_1_local-1797186643689.zstd
+26/12/13 18:30:48 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[run] rebuild-20261213T183049-afb87b RUNNING scope=full
+26/12/13 18:37:30 ERROR Utils: Aborting task
+org.apache.hadoop.fs.FSError: java.io.IOException: No space left on device
+	at org.apache.hadoop.fs.RawLocalFileSystem$LocalFSFileOutputStream.write(RawLocalFileSystem.java:549)
+	at java.base/java.io.BufferedOutputStream.flushBuffer(Unknown Source)
+	at java.base/java.io.BufferedOutputStream.implWrite(Unknown Source)
+	at java.base/java.io.BufferedOutputStream.write(Unknown Source)
+	at org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)
+	at java.base/java.io.DataOutputStream.write(Unknown Source)
+	at org.apache.hadoop.fs.ChecksumFileSystem$ChecksumFSOutputSummer.writeChunk(ChecksumFileSystem.java:718)
+	at org.apache.hadoop.fs.FSOutputSummer.writeChecksumChunks(FSOutputSummer.java:220)
+	at org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:165)
+	at org.apache.hadoop.fs.FSOutputSummer.flushBuffer(FSOutputSummer.java:146)
+	at org.apache.hadoop.fs.FSOutputSummer.write1(FSOutputSummer.java:137)
+	at org.apache.hadoop.fs.FSOutputSummer.write(FSOutputSummer.java:112)
+	at org.apache.hadoop.fs.FSDataOutputStream$PositionCache.write(FSDataOutputStream.java:62)
+	at java.base/java.io.DataOutputStream.write(Unknown Source)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.util.HadoopPositionOutputStream.write(HadoopPositionOutputStream.java:52)
+	at java.base/java.nio.channels.Channels$WritableByteChannelImpl.write(Unknown Source)
+	at org.apache.iceberg.shaded.org.apache.parquet.bytes.ConcatenatingByteBufferCollector.writeAllTo(ConcatenatingByteBufferCollector.java:77)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.lambda$writeColumnChunk$8(ParquetFileWriter.java:1547)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.withAbortOnFailure(ParquetFileWriter.java:360)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.writeColumnChunk(ParquetFileWriter.java:1509)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ParquetFileWriter.writeColumnChunk(ParquetFileWriter.java:1464)
+	at org.apache.iceberg.shaded.org.apache.parquet.hadoop.ColumnChunkPageWriteStore$ColumnChunkPageWriter.writeToFileWriter(ColumnChunkPa
