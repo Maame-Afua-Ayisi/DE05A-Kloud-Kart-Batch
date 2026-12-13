@@ -17,7 +17,7 @@ class Settings:
     namespace: str = os.environ.get("KK_NAMESPACE", "kk")
     # how many days after a month ends a late event can still arrive; the
     # reconciliation proves nothing arrives later than this (data_findings F7)
-    late_arrival_days: int = int(os.environ.get("KK_LATE_DAYS", "7"))
+    late_days: int = int(os.environ.get("KK_LATE_DAYS", "7"))
 
     def t(self, name: str) -> str:
         return f"{CATALOG}.{self.namespace}.{name}"
