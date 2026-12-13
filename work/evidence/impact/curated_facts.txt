@@ -1,0 +1,22 @@
+|status   |lines  |net          |
+|cancelled|272342 |350866649.98 |
+|delivered|4104608|5123983770.54|
+|pending  |554092 |698419786.24 |
+|returned |158437 |185621555.41 |
+|bulk        |net         |gifts|gift_value|
+|156973078.45|447717219.07|9861 |739557.25 |
+|v     |discount_ghs|net_revenue_ghs|base_net_revenue_ghs|incremental_net_revenue_ghs|pays_for_itself|
+|before|306360.49   |2574131.01     |107852.96           |2466278.06                 |true           |
+|after |613486.30   |2267005.20     |107852.96           |2159152.25                 |true           |
+|now   |613486.30   |2267005.20     |107852.96           |2159152.25                 |true           |
+|promos|pays|beats_all|fewer_than_4_cmp|
+|74    |74  |74       |4               |
+|promo_code|net|base|incr|gift|pays_for_itself|n  |
+|bulk_pct_all_sales|bulk_pct_promo_coded|
+|35.4              |34.9                |
+|promo_code|bulk_pct|
+|FS2602A   |56.6    |
+|FS2605B   |52.0    |
+|FS2411B   |51.8    |
+|FS2504A   |51.6    |
+|FS2510C   |51.3    |

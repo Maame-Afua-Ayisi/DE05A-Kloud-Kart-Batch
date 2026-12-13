@@ -96,11 +96,12 @@ def scan_metrics(app_id, before_ids):
     return m
 
 
-def query(spark):
+def query(spark, only=None, out="queries.json"):
     app = spark.sparkContext.applicationId
     res = []
     plan = [(n, q) for n in LAYOUTS if n.startswith("ev_") for q in EV_QUERIES.items()] + \
            [(n, q) for n in LAYOUTS if n.startswith("ol_") for q in OL_QUERIES.items()]
+    plan = [x for x in plan if not only or x[0] in only]
     for name, (qname, sql) in plan:
         t = f"{NS}.{name}"
         times, metrics = [], None
@@ -118,7 +119,7 @@ def query(spark):
         print(json.dumps({k: v for k, v in r.items() if k != "scan"}),
               {k: v for k, v in metrics.items() if "file" in k.lower() or "size" in k.lower()}, flush=True)
         res.append(r)
-    json.dump(res, open(f"{OUT}/queries.json", "w"), indent=1)
+    json.dump(res, open(f"{OUT}/{out}", "w"), indent=1)
 
 
 if __name__ == "__main__":
@@ -126,5 +127,16 @@ if __name__ == "__main__":
     spark = config.spark_session("kk-layout-" + sys.argv[1])
     if sys.argv[1] == "build":
         build(spark, sys.argv[2:] or None)
+    elif sys.argv[1] == "compact":      # the maintenance job's binpack, on a copy
+        t = f"{NS}.{sys.argv[2]}"
+        before = table_stats(spark, t)
+        t0 = time.time()
+        r = spark.sql(f"CALL lake.system.rewrite_data_files(table => '{t}', strategy => 'binpack', "
+                      "options => map('min-input-files','2'))").first().asDict()
+        res = {"table": t, "seconds": round(time.time() - t0, 1), "result": r,
+               "before": before, "after": table_stats(spark, t)}
+        print(res)
+        json.dump(res, open(f"{OUT}/compact_{sys.argv[2]}.json", "w"), indent=1, default=str)
     else:
-        query(spark)
+        query(spark, sys.argv[2:] or None, "queries.json" if len(sys.argv) == 2 else
+              "queries_" + "_".join(sys.argv[2:]) + ".json")

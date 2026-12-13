@@ -23,13 +23,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kk import config  # noqa: E402
 from kk.runlog import RunLog  # noqa: E402
 
-SMALL = 32 * 1024 * 1024
+SMALL = 1024 * 1024    # the raw microbatch problem: files under 1 MiB
+# Compaction scope. Iceberg's rewrite_data_files also selects every file written
+# under an OLDER partition spec, so an unscoped run re-lays out the whole history
+# after a partition change (it did once: decisions/0006, "what went wrong").
+# By default only recent partitions of the time-partitioned tables are compacted;
+# a wider rewrite must be asked for with --where.
+TIME_COLUMN = {"events": "event_ts", "order_lines": "order_ts", "daily_category_metrics": "day"}
 
 
 def stats(spark, t):
     f = spark.sql(f"""SELECT count(*) files, coalesce(sum(file_size_in_bytes),0) bytes,
                       coalesce(sum(CASE WHEN file_size_in_bytes < {SMALL} THEN 1 ELSE 0 END),0) small_files,
-                      coalesce(sum(record_count),0) records FROM {t}.files""").first().asDict()
+                      coalesce(sum(record_count),0) records,
+                      coalesce(percentile(file_size_in_bytes, 0.5),0) median_file_bytes FROM {t}.files""").first().asDict()
     f["snapshots"] = spark.sql(f"SELECT count(*) FROM {t}.snapshots").first()[0]
     f["manifests"] = spark.sql(f"SELECT count(*) FROM {t}.manifests").first()[0]
     f["all_data_files_any_snapshot"] = spark.sql(f"SELECT count(DISTINCT file_path) FROM {t}.all_data_files").first()[0]
@@ -48,13 +55,19 @@ def stats(spark, t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", default="events,order_lines,daily_category_metrics,promo_performance,"
-                                        "pipeline_runs,reconciliation,finance_corrections")
-    ap.add_argument("--where", help="compact only rows matching this predicate (e.g. one month)")
+                                        "pipeline_runs,reconciliation,finance_corrections,products,promotions")
+    ap.add_argument("--where", help="compact only rows matching this predicate (e.g. one month); "
+                                    "overrides --since-days")
+    ap.add_argument("--since-days", type=int, default=35,
+                    help="time-partitioned tables: compact only the last N days of data (default 35)")
     ap.add_argument("--expire-older-than-days", type=float, default=7)
     ap.add_argument("--retain-last", type=int, default=10)
     ap.add_argument("--orphan-older-than-hours", type=float, default=72)
     ap.add_argument("--dry-run", action="store_true", help="report what would be removed, change nothing")
     ap.add_argument("--skip-compaction", action="store_true")
+    ap.add_argument("--rewrite-all", action="store_true",
+                    help="rewrite every file matching --where, e.g. to move old-spec files to the current "
+                         "partition spec (decisions/0006)")
     a = ap.parse_args()
     s = config.Settings()
     spark = config.spark_session("kk-maintenance")
@@ -67,14 +80,22 @@ def main():
         others = [r.run_id for r in running if r.run_id != run.run_id]
         if others and a.orphan_older_than_hours < 6 and not a.dry_run:
             raise RuntimeError(f"runs still RUNNING {others}: refusing a short orphan cut-off")
-        now = dt.datetime.utcnow()
+        now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
         for name in a.tables.split(","):
             t = s.t(name)
-            ident = f"{s.namespace}.{name}"
+            ident = t   # fully qualified: lake.<ns>.<table>
             r = {"before": stats(spark, t)}
             if not a.skip_compaction and not a.dry_run:
-                opts = "map('min-input-files','2','partial-progress.enabled','true')"
-                where = f", where => '{a.where}'" if a.where else ""
+                opts = ("map('rewrite-all','true')" if a.rewrite_all
+                        else "map('min-input-files','2','partial-progress.enabled','true')")
+                pred = a.where
+                if pred is None and name in TIME_COLUMN:
+                    hi = spark.sql(f"SELECT max({TIME_COLUMN[name]}) FROM {t}").first()[0]
+                    if hi is not None:
+                        lo = hi - dt.timedelta(days=a.since_days)
+                        pred = f"{TIME_COLUMN[name]} >= TIMESTAMP '{lo:%Y-%m-%d} 00:00:00'"
+                r["compaction_scope"] = pred or "whole table"
+                where = ", where => '" + pred.replace("'", "''") + "'" if pred else ""
                 r["rewrite_data_files"] = spark.sql(
                     f"CALL lake.system.rewrite_data_files(table => '{ident}', strategy => 'binpack', "
                     f"options => {opts}{where})").first().asDict()

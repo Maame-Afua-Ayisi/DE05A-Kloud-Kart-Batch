@@ -1,0 +1,5 @@
+|spec_id|files|rows     |first_partition   |last_partition    |
+|0      |34   |102064609|{656, NULL}       |{681, NULL}       |
+|1      |30   |5429284  |{NULL, 2026-09-01}|{NULL, 2026-09-30}|
+|count(1)|
+|16035231|
