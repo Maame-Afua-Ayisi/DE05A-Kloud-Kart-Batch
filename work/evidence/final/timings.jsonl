@@ -12,3 +12,9 @@
 {"label": "full_after_reorder_warm2", "status": "ok", "wall_seconds": 518.311249422, "git": "b11f357"}
 {"label": "full_after_reorder_warm3", "status": "ok", "wall_seconds": 529.113298391, "git": "b11f357"}
 {"label": "note_after_reorder", "note": "The first full_after_reorder_cold entry (failed, 75.7 s) is not a measurement: the run stopped on the schema contract because the drill-B script had written a file into the raw history (postmortem 2026-12-14-drill-file-written-into-raw-history). Its log was overwritten by the valid cold run of the same label; its error is in kk.pipeline_runs (rebuild-20261214T074406-a3c444). Valid set: cold 633.0 s, warm 521.2 / 518.3 / 529.1 s; host freshly rebooted that morning, so not directly comparable with the 12-13 set (stages untouched by the code change are 13-26% faster too)."}
+{"label": "month_2025-12_after_reorder_cold", "status": "ok", "wall_seconds": 215.933202955, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm1", "status": "ok", "wall_seconds": 123.139590292, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm2", "status": "ok", "wall_seconds": 105.361120571, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm3", "status": "ok", "wall_seconds": 101.016795752, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_rerun_cold", "status": "ok", "wall_seconds": 118.685678451, "git": "26b6dd9"}
+{"label": "note_month_after_reorder", "note": "month_2025-12_after_reorder_cold (215.9 s) was the first run after a host restart: the curated table files are read at 20 MiB/s on first touch after a restart vs 209 MiB/s for a later cold read (disk_first_touch_2026-12-14.md). The cold run under the method's conditions is month_2025-12_after_reorder_rerun_cold (118.7 s). Warm: 123.1 / 105.4 / 101.0 s, median 105.4 s."}

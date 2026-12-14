@@ -26,7 +26,7 @@
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
 | Spark full rebuild | 521 s median warm on the current code (593 s in an earlier set; target 1,200 s) at 1×; **1,762 s at 3× (misses)** |
-| Spark one month | 95.9 s median warm (target 180 s) at 1×; **220.8 s at 3× (misses)** |
+| Spark one month | 105.4 s median warm on current code (95.9 s earlier; target 180 s) at 1×, but 215.9 s on the first run after a machine restart; **220.8 s at 3× (misses)** |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
 | Incidents | 3 real (disk full; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 

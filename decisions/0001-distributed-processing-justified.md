@@ -51,7 +51,7 @@ measurably misses the targets.
    machine, and again at that machine's memory limit. Its memory grows with the events inside promotion windows,
    and nothing in its design can spill. Spark on the same 6 GiB finishes the whole pipeline, correct and reconciled,
    because it spills (65 GiB through memory, 8.4 GiB to disk) instead of dying.
-4. **The targets hold with margin today.** Full rebuild 8.7–9.9 min against 20; one month 1.6 min against 3 (§3 of
+4. **The targets hold with margin today.** Full rebuild 8.7–9.9 min against 20; one month 1.6–1.8 min against 3 (3.6 min on the first run after a machine restart, runtime report §3) (§3 of
    the runtime report). **At 3× they do not** on this one container: 29.4 min and 3.7 min. So the justification
    at 3× is "it still works and stays correct", not "it is fast enough". Fast enough at 3× needs about 1.5× the
    compute for the rebuild, plus one code change for the month (runtime report §6.3).

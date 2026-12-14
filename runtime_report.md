@@ -111,7 +111,12 @@ The full rebuild covers:
 |---|---|---|---|---|---|---|
 | `./kk rebuild --full` (12-13, before the drill-B fix) | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
 | `./kk rebuild --full` (12-14, **current code**, after the fix) | 4 / 6 GiB | 633.0 s | 521.2 s, 518.3 s, 529.1 s | **521.2 s (8.7 min)** | < 20 min | ✅ |
-| `./kk rebuild --month 2025-12` (largest month, 6.79M events) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
+| `./kk rebuild --month 2025-12` (largest month, 6.79M events; 12-13, before the fix) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
+| `./kk rebuild --month 2025-12` (12-14, **current code**) | 4 / 6 GiB | 118.7 s‡ | 123.1 s, 105.4 s, 101.0 s | **105.4 s (1.8 min)** | < 3 min | ✅ |
+| … first run after a **host restart** (first read of the table files since the restart) | 4 / 6 GiB | 215.9 s | | | < 3 min | ❌ |
+
+‡ Cold under the method's conditions (container restarted, page cache dropped), taken after the table files had been
+read once since the host restart. See the first-touch note below.
 
 **Re-measured after the last code change.** After drill B, `rebuild.py` was reordered so that all contracts and
 both preflights run before the first write (postmortem 2026-12-13-drill-b). The full rebuild was then re-timed with
@@ -125,8 +130,18 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
   and the run takes **8.7–9.9 min depending on the machine's state**, about half the target either way.
 - The first cold attempt of the new set failed after 75.7 s on the schema contract: the drill-B script had put a
   test file into the raw history (postmortem 2026-12-14-drill-file-written-into-raw-history). It is not counted.
-- The month reprocess was not re-timed as a full set: one Dec 2025 run after the change took **98.2 s** (inside the
-  94.6–103.3 s spread above) and was verified identical.
+- **The month reprocess was re-timed too** (`TAG=after_reorder`, `work/evidence/final/month_2025-12_after_reorder*`):
+  - median warm **105.4 s**, cold **118.7 s**, both inside the 3-minute target;
+  - about 10% slower than the 12-13 set (95.9 / 103.3 s). The cause is not established: the same work was done
+    (shuffle 564 MiB, no spill), and the host had just been restarted again;
+  - **first run after a host restart: 215.9 s, over the target.** One stage explains it: the promotion-table scan
+    over the whole curated history took 108.4 s instead of 12.7 s. Measured outside Spark, the table files read at
+    **20 MiB/s on the first read after the restart, and 209 MiB/s on a later cold read** (raw files: 242 MiB/s).
+    Dropping the page cache does not reproduce this; it is a property of the machine's storage after a restart
+    (`work/evidence/final/disk_first_touch_2026-12-14.md`);
+  - why it matters: the month job reads the *whole* curated history to refresh the promotion table, so its time
+    depends on how fast the whole table can be read. This is the same weakness that makes it miss the target at 3×
+    (§6.3), and it has the same fix: refresh only the promotions near the changed month.
 - **The 3× comparisons in §6 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
   3× runs.
 
@@ -297,12 +312,13 @@ grows with the whole history, not with the month.
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
 | Full rebuild < 20 min | ✅ 521 s median warm on current code (12-14), 593 s on 12-13; cold 633 / 655 s | ❌ 1,762 s (29.4 min), single run |
-| One-month reprocess < 3 min | ✅ 95.9 s median warm, cold 103.3 s | ❌ 220.8 s (3.7 min), single run |
+| One-month reprocess < 3 min | ✅ 105.4 s median warm, cold 118.7 s on current code (95.9 / 103.3 s on 12-13); ⚠️ 215.9 s on the first run after a host restart | ❌ 220.8 s (3.7 min), single run |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
 | Single-machine alternative inside 2 GiB | ✅ at the limit (54.8 s) | ❌ OOM; ✅ in 6 GiB (158 s) |
 
-**Today, both targets hold with margin** (rebuild at half the budget, month at just over half). **At 3× on the same
+**Today, both targets hold with margin** (rebuild at about half the budget, month at about 60%), except the month's
+first run after a machine restart (215.9 s), when the storage is slow to read the table for the first time. **At 3× on the same
 container, neither holds.** The month target is recoverable with one known code change (§6.3). The rebuild target
 needs more compute. Both conclusions rest on single 3× runs and on the stage-level estimates in §6.3, which are
 labelled as estimates.
