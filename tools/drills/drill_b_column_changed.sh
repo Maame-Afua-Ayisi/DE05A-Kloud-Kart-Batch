@@ -21,8 +21,16 @@ for d in glob.glob(f"{src}/clickstream/*"):
 f = sorted(glob.glob(f"{src}/clickstream/ingest_date=2026-09-30/*.parquet"))[0]
 t = pq.ParquetFile(f).read()   # the file only: read_table would add the ingest_date folder column
 t = t.rename_columns(["event_name" if c == "event_type" else c for c in t.column_names])
-os.makedirs(f"{dst}/clickstream/ingest_date=2026-10-03", exist_ok=True)
-pq.write_table(t, f"{dst}/clickstream/ingest_date=2026-10-03/part-00000-v2.parquet")
+# The new arrival gets a folder the generator did NOT write (2026-10-01..03 exist in the history; a folder
+# of the same name here would be a symlink, and writing into it would write into the raw exports:
+# incident 2026-12-14). 2026-10-06 is still inside September's 7-day late window.
+new_dir = f"{dst}/clickstream/ingest_date=2026-10-06"
+assert not os.path.exists(f"{src}/clickstream/ingest_date=2026-10-06"), "drill folder name exists in the raw history"
+assert not os.path.lexists(new_dir), "drill folder already exists: remove /home/jovyan/data/drill_b first"
+os.makedirs(new_dir)
+out = f"{new_dir}/part-00000-v2.parquet"
+assert os.path.realpath(out).startswith(os.path.realpath(dst) + "/"), f"refusing to write outside {dst}: {out}"
+pq.write_table(t, out)
 print("drill file from", f, "rows", t.num_rows, "columns", t.column_names)
 PY
 q() { ./kk sql "$@" 2>/dev/null | grep "|"; }

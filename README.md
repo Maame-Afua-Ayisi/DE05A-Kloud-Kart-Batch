@@ -25,10 +25,10 @@
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
-| Spark full rebuild | 593 s median warm (target 1,200 s) at 1×; **1,762 s at 3× (misses)** |
+| Spark full rebuild | 521 s median warm on the current code (593 s in an earlier set; target 1,200 s) at 1×; **1,762 s at 3× (misses)** |
 | Spark one month | 95.9 s median warm (target 180 s) at 1×; **220.8 s at 3× (misses)** |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
-| Incidents | 2 real (disk full; OOM kill at 3×), 2 drill rehearsals; every one led to a code or runbook change |
+| Incidents | 3 real (disk full; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 
 ## Environment
 
@@ -102,7 +102,9 @@ work/evidence/          every measurement and log quoted in the documents
 ## Rules this project keeps
 
 - The raw exports are read-only evidence. Nothing under `data/` written by the generator is modified, moved or
-  deleted. Everything produced lives in the `lake` catalog or in `work/`.
+  deleted. Everything produced lives in the `lake` catalog or in `work/`. One breach of the spirit of this rule:
+  a drill script added a test file *into* a generator folder through a symlink (12-13 21:40 to 12-14 07:46). No
+  generator file was changed; see postmortem 2026-12-14.
 - Every source is read with an explicit schema. Footer contract checks and data preflights all run before the
   first write of any table (since drill B).
 - No Python UDFs on the hot path.
@@ -118,9 +120,8 @@ work/evidence/          every measurement and log quoted in the documents
 - The original pinned image could not be pulled (see Environment). The Pandas and numpy versions in that image are
   therefore unknown. Ours: pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5, Spark 4.1.2. The learning path mentions Spark
   4.1.3; the compose file pins 4.1.2.
-- The instructor's unannounced drills had not happened at the time of writing. `postmortems/` holds two real
+- The instructor's unannounced drills had not happened at the time of writing. `postmortems/` holds three real
   incidents and rehearsals of both drills, each marked as such.
 - The 3× results are single runs (each takes about 30 minutes and up to 29 GB of disk), not median-of-3.
-- The full rebuild was not re-timed after the final change to `rebuild.py` (checks moved before writes). A month
-  reprocess was, and stayed inside the earlier spread.
+- The two 1× full-rebuild sets (593 s and 521 s median warm) differ by machine state, not code (`runtime_report.md` §3).
 - 3 orphan data files from drill A remain under `kk/events/data` until a maintenance run after 2026-12-16.

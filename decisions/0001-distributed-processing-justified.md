@@ -17,7 +17,7 @@ container limits.
 | A. The pandas script, unchanged, on the 2 GiB laptop | `measure_container.py` | ❌ OOM after 27 s (largest surviving scale 0.04) | not run: fails at 1× |
 | A′. The same script on a "bigger laptop", 4 CPU / 6 GiB | same | ❌ OOM (largest surviving scale 0.1) | not run |
 | B. A careful single-machine rewrite (pyarrow + numpy, column pruning, window filtering) on 2 CPU / 2 GiB | `work/alternative/promo_report_lowmem.py` | ✅ 54.8 s, peak cgroup 2.00 GiB (at the limit) | ❌ OOM-killed after 131 s on 2 GiB; ✅ 158.3 s on 4 CPU / 6 GiB, again at the memory limit |
-| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kk rebuild --full` | ✅ 593 s median warm, 655 s cold | ✅ correct and reconciled, but 1,762 s: **misses the 20-min target**; month 220.8 s misses 3 min |
+| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kk rebuild --full` | ✅ 521–593 s median warm (two sets, runtime report §3), 633–655 s cold | ✅ correct and reconciled, but 1,762 s: **misses the 20-min target**; month 220.8 s misses 3 min |
 
 Measured memory slope of A: 0.31–0.32 GiB per million events. Extrapolated (not measured): about 35 GiB at 1× and
 100 GiB at 3×.
@@ -51,7 +51,7 @@ measurably misses the targets.
    machine, and again at that machine's memory limit. Its memory grows with the events inside promotion windows,
    and nothing in its design can spill. Spark on the same 6 GiB finishes the whole pipeline, correct and reconciled,
    because it spills (65 GiB through memory, 8.4 GiB to disk) instead of dying.
-4. **The targets hold with margin today.** Full rebuild 9.9 min against 20; one month 1.6 min against 3 (§3 of
+4. **The targets hold with margin today.** Full rebuild 8.7–9.9 min against 20; one month 1.6 min against 3 (§3 of
    the runtime report). **At 3× they do not** on this one container: 29.4 min and 3.7 min. So the justification
    at 3× is "it still works and stays correct", not "it is fast enough". Fast enough at 3× needs about 1.5× the
    compute for the rebuild, plus one code change for the month (runtime report §6.3).
@@ -65,7 +65,7 @@ measurably misses the targets.
   - Disk: the full rebuild's shuffle files peak at several GB per 100M events after zstd (a real disk-full incident
     happened before compression; see the postmortem). Measured at 3×: +29 GB at the peak of a full rebuild.
   - Time: the rebuild scales almost linearly with raw rows (2.97× time for 3× rows); only the de-duplication grew
-    faster (4.0×, spill). **At about 2× today's volume** (linear estimate: 2 × 593 s ≈ 20 min) a single 4-CPU
+    faster (4.0×, spill). **At about 2× today's volume** (linear estimate from the slower, same-day-as-3× set: 2 × 593 s ≈ 20 min) a single 4-CPU
     container reaches the 20-minute limit. From there the choice is a bigger machine or a cluster. The same program
     runs on either; only the launch settings change.
   - Memory: raising parallelism on the same 6 GiB container to remove the spill was tried and the process was
