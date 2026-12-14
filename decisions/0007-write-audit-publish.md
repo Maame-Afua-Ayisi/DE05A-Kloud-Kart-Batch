@@ -1,13 +1,19 @@
 # ADR 0007: Write, audit, then publish (no separate preflight scan)
 
-- **Status:** Accepted and in use (2026-12-14, commits 6017073 and 1489cab)
+- **Status:** Accepted and in use (2026-12-14, commits 6017073, 1489cab and e68783c)
 - **Code:** `work/jobs/rebuild.py` (`rebuild`, `staged_write`, `audit`, `publish`); `work/jobs/kk/curate.py`
   (audit section)
 - **Tests:** `test_rebuild_publishes_only_after_the_audit_passes`,
   `test_unmapped_event_type_is_explained_and_nothing_published`,
-  `test_late_arrival_fails_the_audit_and_nothing_published`, `test_arrival_window_rule_same_in_python_and_spark`
-- **Evidence:** `work/evidence/final/full_wap2_*`, `month_2025-12_wap*`, `work/evidence/wap/`,
-  `work/evidence/volume_3x/*wap*`
+  `test_late_arrival_fails_the_audit_and_nothing_published`, `test_unknown_product_fails_the_audit`,
+  `test_arrival_window_rule_same_in_python_and_spark`
+- **Evidence:**
+  - A/Bs, old and new code alternately, back to back: `work/evidence/wap/ab/` (`tools/ab_wap.sh`);
+  - identical output: `work/evidence/wap/full_identical_to_pre_wap.json`,
+    `work/evidence/wap/verify_3x_month_wap_vs_pre_wap.json`, `work/evidence/month_reprocess/rebuild_wap_check.log`;
+  - kill before publish: `work/evidence/wap/killed_before_publish.md`;
+  - timing sets: `work/evidence/final/full_wap2_*`, `month_2025-12_wap_*`,
+    `work/evidence/volume_3x/spark_month_2025-12_3x_wap_restart.*`
 
 ## Context
 
@@ -41,7 +47,19 @@ phase. Readers of the table (Nana's report, Adwoa's queries, the summaries) only
 
 ## Consequences
 
-- **Speed:** the preflight stage is gone. Measured results are in the runtime report (§3, §6).
+- **Speed**, measured as A/Bs, medians of 3 pairs (runtime report §3, §6):
+
+  | Job | Old code (preflight) | Write-audit-publish |
+  |---|---|---|
+  | Full rebuild, 1× | 617.0 s | **492.2 s** (−20%) |
+  | Month 2025-12, 1× | 82.4 s | **72.9 s** (−12%) |
+  | Month 2025-12, 3× | 169.7 s | **136.4 s** (−20%); 138.7 s straight after a container restart |
+
+  With this change the 3× month holds the 3-minute target with about 40 s of margin. The 3× full rebuild was not
+  re-measured (disk); about 1,510 s is estimated, still over 20 minutes.
+- **The audit's own cost** is one query of about 18 s per full rebuild at 1×. Two first attempts were slower, and
+  the stage reports showed why: per-row regular expressions inside the write (+40 s), then an extra Observation in
+  the de-duplication stage (7–24 s). Both checks now run per file on the branch.
 - **Safety improved in two ways:**
   - a run that fails or is killed before publishing leaves `main` untouched, where before a run killed between
     tables could leave new events with old order lines (checked by killing a real full run, `work/evidence/wap/`);

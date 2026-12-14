@@ -4,3 +4,4 @@
 {"label": "spark_month_2025-12_3x_partial_promo_warm1", "status": "ok", "wall_seconds": 159.667022919, "git": "394f5dc"}
 {"label": "spark_month_2025-12_3x_partial_promo_warm2", "status": "ok", "wall_seconds": 160.283070499, "git": "394f5dc"}
 {"label": "spark_month_2025-12_3x_partial_promo_warm3", "status": "ok", "wall_seconds": 169.998718531, "git": "394f5dc"}
+{"label": "spark_month_2025-12_3x_wap_restart", "status": "ok", "wall_seconds": 138.748952705, "git": "03d55e9", "note": "Spark container restarted just before, page cache not dropped (same as the earlier 3x month runs)"}
