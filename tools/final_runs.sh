@@ -11,6 +11,8 @@ KIND=$1; M=""; [[ $KIND == month ]] && { M=$2; shift; }; shift
 RUNS=${*:-cold warm1 warm2 warm3}
 OUT=work/evidence/final; mkdir -p $OUT && chown -R 1000:100 work/evidence
 for i in $RUNS; do
+  free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)   # each full run keeps a ~2 GB snapshot and needs ~10 GB of shuffle
+  if (( free < ${MIN_FREE_GB:-15} )); then echo "only ${free} GB free (< ${MIN_FREE_GB:-15}): expire old benchmark snapshots first (runbook §0)"; exit 1; fi
   if [[ $i == cold ]]; then
     docker compose restart spark >/dev/null 2>&1
     until docker compose exec -T spark true 2>/dev/null; do sleep 2; done
