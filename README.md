@@ -10,7 +10,7 @@
 |---|---|
 | Data findings, ranked; full reconciliation; decoys | [`data_findings.md`](data_findings.md) |
 | Pipeline: full rebuild, single month, promotion-performance table, maintenance job | `./kk rebuild --full`, `./kk rebuild --month YYYY-MM`, `kk.promo_performance`, `./kk maintenance` (see below) |
-| 4–6 ADRs | [`decisions/`](decisions/) |
+| 4–6 ADRs (7 written) | [`decisions/`](decisions/) |
 | Runtime report | [`runtime_report.md`](runtime_report.md) |
 | One-page memo to Nana (business language) | [`memo_to_nana.md`](memo_to_nana.md) |
 | One improvement beyond the brief | [`improvement.md`](improvement.md) |
@@ -25,10 +25,10 @@
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
-| Spark full rebuild | 521 s median warm on the current code (593 s in an earlier set; target 1,200 s) at 1×; **1,762 s at 3× (misses)** |
-| Spark one month | **80.3 s** median warm, 85.6 s cold at 1× (target 180 s), after the promotion table was changed to refresh only affected promotions (105.4 s before; 215.9 s once on the first run after a machine restart, not re-measured since); at 3×: **160.3 s** median warm, **188.9 s after a container restart (misses by 9 s)**; 220.8 s before the change |
+| Spark full rebuild | **492 s** median warm with write-audit-publish (A/B against the old code's 617 s, back to back; 521–593 s in earlier sets; target 1,200 s) at 1×; **1,762 s at 3× (misses; measured before write-audit-publish)** |
+| Spark one month | **72.9 s** median warm at 1× with write-audit-publish (A/B; 80–81 s median in the timing sets, 85–88 s cold; target 180 s); 215.9 s once on the first run after a machine restart, before the partial promotion refresh, not re-measured since. At 3×: **136.4 s** median warm, **138.7 s after a container restart (holds)**; 220.8 s before the partial promotion refresh and write-audit-publish |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
-| Incidents | 3 real (disk full; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
+| Incidents | 4 real (disk full twice; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 
 ## Environment
 
@@ -56,7 +56,7 @@ Every job runs inside the Spark container through `./kk`:
 
 | Command | What it does |
 |---|---|
-| `./kk rebuild --full` | Whole curated history from the raw exports (about 10 min) |
+| `./kk rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR 0007) |
 | `./kk rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
 | `./kk corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
 | `./kk summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |

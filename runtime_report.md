@@ -101,7 +101,8 @@ And it sits right at the memory limit, so its peak is a fragile margin, not a co
 The full rebuild covers:
 
 - reference data;
-- contract and preflight checks over all raw rows;
+- contract checks on every raw file's footer; until 12-14 also a separate preflight pass over all raw rows, since
+  then an audit of the rows written to a branch before they are published (write-audit-publish, ADR 0007);
 - events curated and written (`days(event_ts)`, about 730 files);
 - order lines curated (latest export, gateway correction, Finance corrections) and written;
 - reconciliation;
@@ -111,10 +112,13 @@ The full rebuild covers:
 |---|---|---|---|---|---|---|
 | `./kk rebuild --full` (12-13, before the drill-B fix) | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
 | `./kk rebuild --full` (12-14, **current code**, after the fix) | 4 / 6 GiB | 633.0 s | 521.2 s, 518.3 s, 529.1 s | **521.2 s (8.7 min)** | < 20 min | ✅ |
+| `./kk rebuild --full` (12-14, **write-audit-publish**, e68783c), A/B against the old code, warm only | 4 / 6 GiB | — | 541.2 s, 492.2 s, 487.2 s (old code in between: 617.0, 610.8, 643.2 s) | **492.2 s (8.2 min)** | < 20 min | ✅ |
 | `./kk rebuild --month 2025-12` (largest month, 6.79M events; 12-13, before the fix) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
 | `./kk rebuild --month 2025-12` (12-14, **current code**) | 4 / 6 GiB | 118.7 s‡ | 123.1 s, 105.4 s, 101.0 s | **105.4 s (1.8 min)** | < 3 min | ✅ |
 | … first run after a **host restart** (first read of the table files since the restart) | 4 / 6 GiB | 215.9 s | | | < 3 min | ❌ |
 | `./kk rebuild --month 2025-12` (12-14, **partial promotion refresh**, commit 394f5dc) | 4 / 6 GiB | 85.6 s | 82.0 s, 80.3 s, 76.9 s | **80.3 s (1.3 min)** | < 3 min | ✅ |
+| `./kk rebuild --month 2025-12` (12-14, **write-audit-publish**, 03d55e9) | 4 / 6 GiB | 88.3 s | 82.2 s, 77.6 s, 81.0 s | **81.0 s (1.4 min)** | < 3 min | ✅ |
+| … A/B against the old code, warm, back to back | 4 / 6 GiB | — | 72.9 s, 76.9 s, 68.8 s (old code in between: 82.4, 83.3, 78.7 s) | **72.9 s** (old 82.4 s) | < 3 min | ✅ |
 
 ‡ Cold under the method's conditions (container restarted, page cache dropped), taken after the table files had been
 read once since the host restart. See the first-touch note below.
@@ -157,6 +161,46 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
   - not measured: a run after a host restart. The month job now reads only about 2 months of curated history
     besides its own month, so it should be far less exposed to the first-read slowness above, but that is an
     expectation, not a measurement.
+- **Write-audit-publish (commits 6017073, 1489cab, e68783c; ADR 0007).** The separate preflight pass over the raw
+  rows is gone. Events and order lines are written to an Iceberg branch, audited there, reconciled, and only then
+  published by moving `main`. The result is identical: after a full rebuild with the new code, `events` (107,493,893
+  rows) and `order_lines` (5,089,479) have 0 differences in either direction from the tables the old code built
+  (`work/evidence/wap/full_identical_to_pre_wap.json`). The month reprocess is likewise identical, with no file of
+  another month changed (`work/evidence/month_reprocess/rebuild_wap_check.log`).
+  - **How it was measured.** Timing sets taken hours apart differ by up to 20% for the same work (above). So the
+    effect was measured as an **A/B: old code (1a3ba1c) and new code alternately, back to back**, warm, 3 pairs
+    (`tools/ab_wap.sh`, `TAG=v3`, `work/evidence/wap/ab/full_*_v3_*`):
+
+    | Pair | Old (preflight) | New (WAP) | Saved |
+    |---|---|---|---|
+    | 1 | 617.0 s | 541.2 s | 75.9 s |
+    | 2 | 610.8 s | 492.2 s | 118.5 s |
+    | 3 | 643.2 s | 487.2 s | 156.0 s |
+    | **Median** | **617.0 s** | **492.2 s** | **125 s (20%)** |
+
+  - **Where the time went** (stage reports `full_pre_wap_v3_pair2.md`, `full_wap_v3_pair2.md`): the preflight `collect` stage (99.6 s) is gone. The new audit
+    query on the branch, per file and event month, costs 17.8 s. De-duplication and the write are unchanged within
+    noise (117.7 vs 123.7 s; 111.5 vs 124.1 s).
+  - **Two costs found on the way, and fixed.** Both were found by the stage reports, not guessed:
+    - the first version checked the arrival window inside the write, with four regular expressions on the file name
+      for every kept row. De-duplication went from 125.8 to 167.3 s (cold). The rule now runs on the audit query's
+      groups (a few thousand rows), and a unit test pins it to the Spark version;
+    - the second version still had an extra Observation (unknown products) in the de-duplication stage. In the first
+      A/B (`full_*_pair1..3`) that stage was 7–24 s slower than with the old code, and the saving was 61 s
+      (median 598.4 → 537.2 s). The check moved into the audit query; the second A/B above is the result.
+  - **Same-day timing set by the method** (`TAG=wap2`, `work/evidence/final/full_wap2_*`, the second version): cold
+    498.3 s, warm 541.7 / 519.2 / 535.8 s. Its warm median, 535.8 s, is *higher* than the 521.2 s set from the
+    morning, which ran on the old code. The A/B shows that this is machine state, not the change: in back-to-back
+    pairs the old code took 611–643 s at the same time of day.
+  - **A run killed before publishing leaves `main` untouched.** Checked on a real full run killed during its staged
+    write: `main` of both tables kept its snapshot and row counts; only the branch was left, and runbook §2 cleaned
+    it up (`work/evidence/wap/killed_before_publish.md`).
+  - **Incident on the way:** the A/B filled the disk with 16 snapshot copies of `events` (postmortem
+    2026-12-14-disk-full-benchmark-snapshots). One run failed and nothing was published; the benchmark snapshots
+    were expired and the A/B repeated.
+  - **Month at 1×:** the A/B saves 9.5 s (median 82.4 → 72.9 s, 12%; `work/evidence/wap/ab/month_2025-12_*_m_*`).
+    The same-day timing set by the method (`month_2025-12_wap_*`: cold 88.3 s, median warm 81.0 s) does not show
+    it against the morning's 80.3 s: a 10 s effect is inside the spread between sets taken hours apart.
 - **The 3× comparisons in §6 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
   3× runs.
 
@@ -243,11 +287,12 @@ Differences smaller than that are treated as "no change".
   at once, more than the free disk. That is exactly the failure that already happened once.
 - T7 halves that, and keeps a run at 10 minutes, half the target.
 
-**Considered and not done:**
+**Considered and not done** (the first was done later, on 12-14):
 
 - **Removing the separate preflight scan.** This could be done with an Iceberg write-audit-publish branch: write to a
   branch, check, then publish. It would save about 100 s, at the cost of a more complex commit path. It is not needed
-  for the targets.
+  for the targets. **Done on 12-14 (ADR 0007, §3 "Write-audit-publish"): it saves about 125 s per full rebuild in a
+  back-to-back A/B.**
 - **One shuffle instead of two**, by de-duplicating within the write's day partitioning. Rejected: a re-sent event
   with a different timestamp across midnight would survive as a duplicate. Correctness wins over 2 minutes.
 
@@ -277,6 +322,8 @@ ids get a prefix (`r1-`) so the copies do not collide (`KK_DATA_ROOT=history,sca
 | Spark full rebuild, T8: 192 shuffle partitions instead of 64 | 4 / 6 GiB | ❌ **process killed by the kernel for memory** at 881 s, in the de-duplication | — | | (postmortem 2026-12-13-oom-kill-3x-tuning) |
 | Spark one month (2025-12, 20.3M events) | 4 / 6 GiB | ✅ reconciled | **220.8 s (3.7 min)**, single run after a container restart (page cache not dropped) | < 3 min | ❌ **missed by 41 s** |
 | Spark one month, **partial promotion refresh** (12-14, commit 394f5dc) | 4 / 6 GiB | ✅ reconciled; promotion table 0 differences from a full build | **188.9 s** after a container restart (page cache not dropped, as above); warm 159.7, 160.3, 170.0 s, **median 160.3 s** | < 3 min | ⚠️ **warm holds (20 s margin); the restart run misses by 9 s** |
+| Spark one month, **partial promotion refresh + write-audit-publish** (12-14, 03d55e9) | 4 / 6 GiB | ✅ reconciled; identical to the old code's month (0 differences, no other month's file changed) | **138.7 s** after a container restart (as above); A/B warm 138.2, 134.3, 136.4 s, **median 136.4 s**, old code in between 185.5, 169.7, 164.6 s (median 169.7 s) | < 3 min | ✅ **holds: 41 s of margin after a restart** |
+| Spark full rebuild with write-audit-publish | | not measured at 3×: it needs about 29 GB of disk at peak and 20 GB was free | estimate in §6.3 | < 20 min | — |
 | Single-machine alternative (report only) | 2 CPU / 2 GiB | ❌ OOM-killed in pass 2 | 131.0 s | | |
 | Single-machine alternative (report only) | 4 CPU / 6 GiB | ✅ 0 differences from `kk_3x.promo_performance` | 158.3 s, peak at the 6 GiB limit | | |
 
@@ -286,7 +333,8 @@ Evidence: `work/evidence/volume_3x/` (logs, `timings.jsonl`, stage reports `spar
 `work/evidence/alternative/compare_3x.json`. Partial-refresh month runs: `work/evidence/volume_3x/spark_month_2025-12_3x_partial_promo_*`
 (logs, stage reports, `timings.jsonl`), the full refresh that preceded them (`summaries_full_refresh_3x.log`, 454 s),
 and `work/evidence/promo_refresh/verify_kk_3x_2025-12.json` (74 rows, 0 differences from a full build and from the
-table before the four month runs).
+table before the four month runs). Write-audit-publish month runs: `work/evidence/wap/ab/month_2025-12_*_m3x_*` (A/B),
+`work/evidence/volume_3x/spark_month_2025-12_3x_wap_restart.*`, and `work/evidence/wap/verify_3x_month_wap_vs_pre_wap.json`.
 
 The 3× runs are single runs, not median-of-3. Each full run takes 30 minutes and up to 29 GB of disk, and the
 second attempt was the T8 experiment. The 1× noise band (±20–30 s) cannot turn a 9-minute miss into a pass; for the
@@ -318,6 +366,9 @@ grows with the whole history, not with the month.
   about 1,762 − 124 = **about 1,640 s (27 min)**. That is still over 20 minutes: the linear stages alone (two raw scans,
   the write) take about 880 s. Removing the separate preflight scan (write-audit-publish, §4) would save about
   300 s more: **about 1,340 s**, still over. The attempt to remove the spill (T8) was killed for memory.
+  *Update 12-14:* write-audit-publish is now done, but not re-measured at 3× for lack of disk (§6.1). At 1× it removed
+  the preflight stage and added an audit query of about 18 s. Scaled to 3× (preflight 307 s, audit about 54 s), the
+  3× rebuild would take **about 1,510 s (25 min)**, still over 20 minutes: an estimate, not a measurement.
   **Conclusion: on one 4-CPU / 6 GiB container, the full rebuild does not fit in 20 minutes at 3×.** It needs about
   1.5× more compute (more cores, or a second machine), which is where a real cluster begins to pay off (ADR 0001).
 - **Month.** The estimate was: without the two full-history summary stages (64 s), about 155 s. **This change is now
@@ -325,25 +376,27 @@ grows with the whole history, not with the month.
   the run straight after a container restart took **188.9 s** (application 185.6 s; the raw scan and preflight
   stages were 6.4 s and 5.0 s slower than warm). So at 3× the month is now *at* the target rather than inside it:
   20 s of margin warm, 9 s over after a restart. The remaining time is the month's own work (de-duplication 24.8 s,
-  write 22.7 s, raw scans and preflight about 48 s in stages 2, 6 and 12), which grows with the month, not the history. The next steps
-  would be write-audit-publish to drop the separate preflight scan (§4), or more cores; neither is done.
+  write 22.7 s, raw scans and preflight about 48 s in stages 2, 6 and 12), which grows with the month, not the history.
+  **Write-audit-publish, done next, closed the gap** (§6.1): in a back-to-back A/B the month took 136.4 s against
+  169.7 s for the old code, and **138.7 s straight after a container restart**, against 188.9 s. The preflight
+  stages (`collect`, 23.7 s and 7.8 s in the old code's pair 2) are gone.
 
 
 ## 7. Did the targets hold?
 
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
-| Full rebuild < 20 min | ✅ 521 s median warm on current code (12-14), 593 s on 12-13; cold 633 / 655 s | ❌ 1,762 s (29.4 min), single run |
-| One-month reprocess < 3 min | ✅ **80.3 s median warm, cold 85.6 s with the partial promotion refresh**; before it 105.4 / 118.7 s (95.9 / 103.3 s on 12-13), and ⚠️ 215.9 s on the first run after a host restart | ⚠️ **160.3 s median warm (holds); 188.9 s after a container restart (misses by 9 s)**; before the change 220.8 s |
+| Full rebuild < 20 min | ✅ **492 s median warm with write-audit-publish** (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ 1,762 s (29.4 min), single run, before write-audit-publish; about 1,510 s estimated with it (§6.3) |
+| One-month reprocess < 3 min | ✅ **72.9 s median warm with write-audit-publish** (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; ⚠️ 215.9 s once on the first run after a host restart, before the partial promotion refresh, not re-measured since | ✅ **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
 | Single-machine alternative inside 2 GiB | ✅ at the limit (54.8 s) | ❌ OOM; ✅ in 6 GiB (158 s) |
 
-**Today, both targets hold with margin** (rebuild at about half the budget, month at about 45% with the partial
-promotion refresh). Before that change the month's first run after a machine restart took 215.9 s, because the storage
-is slow to read the whole table for the first time; the month job no longer reads the whole table, but that case has
-not been re-measured. **At 3× on the same container, the rebuild misses and the month is on the edge:** with the
-partial promotion refresh (§6.3, now done) the month holds warm (160.3 s median) and misses by 9 s straight after a
-container restart (188.9 s). The rebuild target needs more compute. The 3× rebuild figure is a single run and its §6.3 projections are labelled
-as estimates; the 3× month figures with the partial refresh are one restart run plus three warm runs.
+**Today, both targets hold with margin** (rebuild at about 40% of the budget, month at about 40%). Before the partial
+promotion refresh, the month's first run after a machine restart took 215.9 s, because the storage is slow to read
+the whole table for the first time; the month job no longer reads the whole table, but that case has not been
+re-measured. **At 3× on the same container, the month now holds and the rebuild still misses.** The partial promotion
+refresh and write-audit-publish together brought the 3× month from 220.8 s to 136–139 s, including straight after a
+container restart. The rebuild target needs more compute: the 3× rebuild was measured once (1,762 s) before
+write-audit-publish, and the 1,510 s with it is an estimate (§6.3).
 

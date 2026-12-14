@@ -30,6 +30,9 @@
 
   At 3× the measured peak was **+29 GB** during the run (5.4 GB of new data files, the rest shuffle and spill).
   Old data files stay on disk until snapshot expiry. See postmortem 2026-12-13-disk-full.
+  **Each full rebuild also keeps its predecessor as a snapshot (about 2 GB at 1×) for 7 days.** Many rebuilds in
+  a few days (benchmarks, repeated recoveries) add up: 16 copies filled the disk on 12-14
+  (postmortem 2026-12-14-disk-full-benchmark-snapshots). The benchmark scripts refuse to start below 15 GB free.
 - **No leaked scratch files** from an earlier killed run (§2 step 3).
 - **Nothing else writing:** step 1 of §1 shows no `spark-submit` process.
 

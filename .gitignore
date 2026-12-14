@@ -5,3 +5,5 @@ work/evidence/tmp/
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
+# export of commit 1a3ba1c for tools/ab_wap.sh (git archive)
+work/experiments/pre_wap_jobs/

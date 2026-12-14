@@ -27,3 +27,7 @@
 {"label": "full_wap2_warm1", "status": "ok", "wall_seconds": 541.694011683, "git": "1489cab"}
 {"label": "full_wap2_warm2", "status": "ok", "wall_seconds": 519.246185038, "git": "1489cab"}
 {"label": "full_wap2_warm3", "status": "ok", "wall_seconds": 535.794380506, "git": "1489cab"}
+{"label": "month_2025-12_wap_cold", "status": "ok", "wall_seconds": 88.339433274, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm1", "status": "ok", "wall_seconds": 82.244026383, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm2", "status": "ok", "wall_seconds": 77.634718515, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm3", "status": "ok", "wall_seconds": 81.016936588, "git": "03d55e9"}
