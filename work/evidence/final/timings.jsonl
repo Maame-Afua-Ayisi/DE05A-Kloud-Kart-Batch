@@ -6,3 +6,9 @@
 {"label": "month_2025-12_warm1", "status": "ok", "wall_seconds": 97.929997849, "git": "000645b"}
 {"label": "month_2025-12_warm2", "status": "ok", "wall_seconds": 95.861237204, "git": "000645b"}
 {"label": "month_2025-12_warm3", "status": "ok", "wall_seconds": 94.606812999, "git": "000645b"}
+{"label": "full_after_reorder_cold", "status": "failed", "wall_seconds": 75.663343486, "git": "b11f357"}
+{"label": "full_after_reorder_cold", "status": "ok", "wall_seconds": 633.027955114, "git": "b11f357"}
+{"label": "full_after_reorder_warm1", "status": "ok", "wall_seconds": 521.177532861, "git": "b11f357"}
+{"label": "full_after_reorder_warm2", "status": "ok", "wall_seconds": 518.311249422, "git": "b11f357"}
+{"label": "full_after_reorder_warm3", "status": "ok", "wall_seconds": 529.113298391, "git": "b11f357"}
+{"label": "note_after_reorder", "note": "The first full_after_reorder_cold entry (failed, 75.7 s) is not a measurement: the run stopped on the schema contract because the drill-B script had written a file into the raw history (postmortem 2026-12-14-drill-file-written-into-raw-history). Its log was overwritten by the valid cold run of the same label; its error is in kk.pipeline_runs (rebuild-20261214T074406-a3c444). Valid set: cold 633.0 s, warm 521.2 / 518.3 / 529.1 s; host freshly rebooted that morning, so not directly comparable with the 12-13 set (stages untouched by the code change are 13-26% faster too)."}

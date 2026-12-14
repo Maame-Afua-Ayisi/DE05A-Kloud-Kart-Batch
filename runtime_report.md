@@ -109,13 +109,26 @@ The full rebuild covers:
 
 | Job | Limits | Cold (container restarted, page cache dropped) | Warm runs | **Median warm** | Target | Held? |
 |---|---|---|---|---|---|---|
-| `./kk rebuild --full` | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
+| `./kk rebuild --full` (12-13, before the drill-B fix) | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
+| `./kk rebuild --full` (12-14, **current code**, after the fix) | 4 / 6 GiB | 633.0 s | 521.2 s, 518.3 s, 529.1 s | **521.2 s (8.7 min)** | < 20 min | ✅ |
 | `./kk rebuild --month 2025-12` (largest month, 6.79M events) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
 
-**Code change after these measurements.** After drill B, `rebuild.py` was reordered so that all contracts and
-both preflights run before the first write (postmortem 2026-12-13-drill-b). The work done is the same, only its
-order changed. A Dec 2025 reprocess after the change took **98.2 s** (inside the 94.6–103.3 s spread above) and was
-verified identical. The full rebuild was not re-measured after the change.
+**Re-measured after the last code change.** After drill B, `rebuild.py` was reordered so that all contracts and
+both preflights run before the first write (postmortem 2026-12-13-drill-b). The full rebuild was then re-timed with
+the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `work/evidence/final/full_after_reorder_*`):
+
+- **Same work:** shuffle 8,705 MiB, spill 1,344 / 51 MiB, and all 13 reconciliation lines identical to the 12-13 set.
+- **Faster, but not because of the code:** 521.2 s median against 593.0 s. Stages the change did not touch are 13–26%
+  faster too (de-duplication 126.0 → 106.2 s, event write 114.7 → 99.1 s, order-line window 16.9 → 12.5 s). The
+  host had been restarted that morning; the 12-13 set ran after many hours of experiments. So the difference is the
+  machine's state, which is not controlled here. The fair conclusion is that the reorder costs nothing measurable,
+  and the run takes **8.7–9.9 min depending on the machine's state**, about half the target either way.
+- The first cold attempt of the new set failed after 75.7 s on the schema contract: the drill-B script had put a
+  test file into the raw history (postmortem 2026-12-14-drill-file-written-into-raw-history). It is not counted.
+- The month reprocess was not re-timed as a full set: one Dec 2025 run after the change took **98.2 s** (inside the
+  94.6–103.3 s spread above) and was verified identical.
+- **The 3× comparisons in §6 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
+  3× runs.
 
 \* The wrapper's timing for warm2 was lost: the measuring shell hit a 30-minute background limit while the run was in
 progress. The job completed, and the duration shown is the application duration from the history server (job:
@@ -283,7 +296,7 @@ grows with the whole history, not with the month.
 
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
-| Full rebuild < 20 min | ✅ 593 s median warm (9.9 min), cold 655 s | ❌ 1,762 s (29.4 min), single run |
+| Full rebuild < 20 min | ✅ 521 s median warm on current code (12-14), 593 s on 12-13; cold 633 / 655 s | ❌ 1,762 s (29.4 min), single run |
 | One-month reprocess < 3 min | ✅ 95.9 s median warm, cold 103.3 s | ❌ 220.8 s (3.7 min), single run |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |

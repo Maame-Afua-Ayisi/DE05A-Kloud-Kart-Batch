@@ -14,8 +14,8 @@
 The raw exports are evidence and must not be changed. So the drill built its own data root,
 `/home/jovyan/data/drill_b`:
 
-- symlinks to the generator's folders, used read-only;
-- plus one **new arrival folder**, `clickstream/ingest_date=2026-10-03/`, holding a copy of a real platform file
+- symlinks to the generator's folders, meant to be used read-only (one was not: see the correction in the timeline);
+- plus one **new arrival folder**, `clickstream/ingest_date=2026-10-03/` (since 2026-12-14: `2026-10-06`, a name the history does not have), holding a copy of a real platform file
   (`ingest_date=2026-09-30/part-00000.parquet`, 164,764 rows) with **`event_type` renamed to `event_name`**.
 
 It then ran `./kk rebuild --month 2026-09` against that root. The 2026-10-03 folder is inside the 7-day late-arrival
@@ -34,7 +34,7 @@ window for September, so the month picks it up.
 | 21:41 | Run stops with the same message, now naming only `event_name`. **All tables, reference data included, on their previous snapshots** |
 | 21:41 | Runbook §5 step 2: the file's footer, compared with a current file: the only difference is `event_type` → `event_name` |
 | 21:41:39 | Regression check of the reordered job: Dec 2025 reprocess on the real data, verified identical, no other month's files changed; 98.2 s (1× month spread 94.6–103.3 s) |
-| 21:44 | Drill folder removed (symlinks and the one copied file). The generator's history folder had 9,258 files before and after |
+| 21:44 | Drill folder removed. **Correction (2026-12-14):** the test file had in fact been written *through a symlink into the generator's folder* `history/clickstream/ingest_date=2026-10-03/`, so removing the drill folder did not remove it, and the "9,258 files before and after" count taken here already included it. Found and fixed next morning: postmortem `2026-12-14-drill-file-written-into-raw-history.md` |
 
 ## What the drill found
 

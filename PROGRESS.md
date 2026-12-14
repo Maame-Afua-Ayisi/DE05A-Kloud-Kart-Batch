@@ -16,11 +16,11 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 10 | Change requests CR-1 (reason) and CR-2 (partition evolution), no history rewrite | ✅ | ADR 0006; one maintenance mistake documented there |
 | 11 | Layout experiments (partitioning, codec, small files, compaction) | ✅ | ADR 0002, `work/evidence/layout/` |
 | 12 | Tuning loop, one change at a time, with stage reports | ✅ | `work/evidence/tuning/` (T0–T7, including failed attempts) |
-| 13 | Final measurements: full and month, 1 cold + 3 warm | ✅ | `work/evidence/final/`: full 593 s median warm, month 95.9 s |
+| 13 | Final measurements: full and month, 1 cold + 3 warm | ✅ | `work/evidence/final/`: full 593 s median warm, month 95.9 s; full re-timed on current code 12-14: 521.2 s median warm, cold 633.0 s |
 | 14 | 3× volume: Spark and the single-machine alternative | ⚠️ | Measured; **targets missed at 3×**: rebuild 1,762 s, month 220.8 s (single runs). Alternative OOM at 2 GiB, 158 s at 6 GiB, 0 differences. T8 tuning attempt OOM-killed (real incident) |
 | 15 | Skew evidence and ADR 0004 | ✅ | `work/evidence/skew/` (3 runs); AQE cannot see the hot-key skew in compressed bytes; broadcast 2.5–3.7× faster |
 | 16 | Maintenance job run, with before/after effect | ✅ | `work/evidence/maintenance/` |
-| 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 2 real incidents (disk full, OOM kill). The instructor's unannounced drills have not happened |
+| 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 3 real incidents (disk full; OOM kill; the drill-B script wrote a test file into the raw history through a symlink, found 12-14 by the contract, removed, script fixed). The instructor's unannounced drills have not happened |
 | 18 | ADRs 0001–0006 | ✅ | `decisions/` |
 | 19 | `runtime_report.md` | ✅ | |
 | 20 | Memo to Nana | ✅ | `memo_to_nana.md` (one page, no tool names; includes the 3× outlook) |
@@ -31,4 +31,3 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 
 - The instructor's unannounced drills: not yet happened; the runbook and rehearsals are ready for them.
 - 3 orphan files from drill A: removed by a maintenance run after 2026-12-16 21:28 UTC.
-- Full rebuild not re-timed after the final `rebuild.py` reorder (a month reprocess was: 98.2 s, identical).
