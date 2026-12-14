@@ -426,3 +426,29 @@ def test_unmapped_event_type_is_explained_and_nothing_published(spark, tmp_path)
         rebuild.rebuild(spark, s, None, skip_summaries=True)
     assert "main" not in _refs(spark, s, "events")   # the table never had anything published
     assert spark.table(s.t("products")).count() == 0
+
+
+def test_arrival_window_rule_same_in_python_and_spark(spark):
+    cases = [("/d/clickstream/ingest_date=2026-03-08/p.parquet", "2026-02-28 23:00:00"),   # 8 days after: late
+             ("/d/clickstream/ingest_date=2026-03-07/p.parquet", "2026-02-01 00:00:00"),   # 7 days: in window
+             ("/d/clickstream/ingest_date=2026-01-02/p.parquet", "2025-12-31 10:00:00"),   # across a year
+             ("/d/clickstream/year=2025/month=03/p.parquet", "2025-02-10 10:00:00"),       # next month: ok
+             ("/d/clickstream/year=2025/month=03/p.parquet", "2025-01-10 10:00:00"),       # two months: late
+             ("/d/clickstream/year=2025/month=01/p.parquet", "2024-11-30 10:00:00"),       # across a year: late
+             ("/d/clickstream/year=2025/month=03/p.parquet", "2025-03-10 10:00:00")]
+    df = spark.createDataFrame([(f, ts(t)) for f, t in cases], "source_file string, event_ts timestamp")
+    got = df.select("source_file", F.trunc("event_ts", "MM").alias("m"),
+                    curate._too_late(7).alias("late")).collect()
+    assert [r.late for r in got] == [curate.arrived_too_late(r.source_file, r.m, 7) for r in got]
+    assert [r.late for r in got] == [True, False, False, False, True, True, False]
+
+
+def test_late_arrival_fails_the_audit_and_nothing_published(spark, tmp_path):
+    import rebuild
+    r = _wap_root(str(tmp_path / "late"))
+    write(f"{r}/clickstream/ingest_date=2026-03-20/part-00000.parquet", platform_events([
+        ("w9", 9, 2, "view", "2026-02-27 08:00:00", 4250)]))      # 20 days after February ended
+    s = _wap_settings(spark, r)
+    with pytest.raises(rebuild.AuditFailure, match="ingest_date=2026-03-20: 1 events arrived later"):
+        rebuild.rebuild(spark, s, None, skip_summaries=True)
+    assert "main" not in _refs(spark, s, "events")
