@@ -5,6 +5,8 @@ the reconciliation can prove raw = curated + removed-with-reason.
 """
 from __future__ import annotations
 
+import re
+
 from pyspark.sql import DataFrame, Observation, Window
 from pyspark.sql import functions as F
 
@@ -30,22 +32,75 @@ class PreflightFailure(RuntimeError):
     ignored, would silently change Nana's numbers. The run stops."""
 
 
-# ------------------------------------------------------------------ preflight
-def preflight_events(raw: DataFrame, products: DataFrame, late_days: int) -> dict:
-    """One cheap pass over the raw events (a handful of columns) before
-    anything is written: vocabulary, required fields, and the price unit per
-    arrival folder (a pesewas/cedis mix-up shows as a 100x ratio)."""
-    folder = F.regexp_extract("source_file", r"(clickstream/[^/]+(?:/month=\d+)?)/", 1)
-    # An event must arrive in a folder a single-month reprocess will read:
-    # platform day folders up to `late_days` after its month ends, legacy month
-    # folders at most one month later (data_findings F7).
+# ------------------------------------------------------- audit (write-audit-publish)
+# The rebuild writes each table to an audit branch, checks what it wrote, and
+# only then publishes the branch to `main` (rebuild.py). The value checks below
+# run inside the write itself (Observations) or as a small query on the branch,
+# so no separate pass over the raw data is needed. The preflight_* functions
+# further down are the original pre-write checks over the raw rows: they now
+# run only to explain a failed write, and in the unit tests.
+EVENT_FOLDER = r"(clickstream/[^/]+(?:/month=\d+)?)/"
+ORDER_FOLDER = r"(orders/export_date=[^/]+)/"
+EVENT_PRICE_RATIO = (0.5, 1.05)   # mean shown / list price per arrival folder
+ORDER_PRICE_RATIO = (0.9, 1.1)    # mean unit / list price per export folder
+
+
+def _too_late(late_days: int):
+    """An event must arrive in a folder a single-month reprocess will read:
+    platform day folders up to `late_days` after its month ends, legacy month
+    folders at most one month later (data_findings F7)."""
     ing = F.regexp_extract("source_file", r"ingest_date=(\d{4}-\d{2}-\d{2})", 1)
     ym = F.regexp_extract("source_file", r"year=(\d{4})/month=(\d{2})", 0)
-    too_late = F.when(ing != "", F.datediff(F.to_date(ing), F.last_day(F.to_date("event_ts"))) > late_days) \
+    return F.when(ing != "", F.datediff(F.to_date(ing), F.last_day(F.to_date("event_ts"))) > late_days) \
         .when(ym != "", F.months_between(
             F.to_date(F.concat(F.regexp_extract("source_file", r"year=(\d{4})", 1), F.lit("-"),
                                F.regexp_extract("source_file", r"month=(\d{2})", 1), F.lit("-01"))),
             F.trunc(F.to_date("event_ts"), "MM")) > 1).otherwise(F.lit(False))
+
+
+def event_audit_problems(m: dict, late_days: int) -> list[str]:
+    """Read the counters curate_events(audit=...) collected during the write."""
+    bad = []
+    if m["unknown_product"]:
+        bad.append(f"{m['unknown_product']} events for products not in the catalogue")
+    if m["too_late"]:
+        bad.append(f"{m['too_late']} events arrived later than the {late_days}-day late window; "
+                   "a single-month reprocess would miss them - raise KK_LATE_DAYS")
+    return bad
+
+
+def order_audit_problems(m: dict) -> list[str]:
+    return [f"{m[k]} lines with {k.replace('_', ' ')}"
+            for k in ("bad_customer", "bad_status", "bad_channel", "unknown_product", "bad_amount") if m[k]]
+
+
+def price_ratio_problems(written: DataFrame, products: DataFrame, price_col: str,
+                         folder_re: str, band: tuple[float, float], what: str) -> list[str]:
+    """Mean price / list price per arrival folder over the rows just written
+    (a pesewas/cedis mix-up shows as a 100x ratio). Aggregated per file in
+    Spark, then per folder here: a few thousand rows reach the driver."""
+    ratio = F.col(price_col).cast("double") / F.col("list_price_ghs").cast("double")
+    per_file = (written.select("source_file", "product_id", price_col)
+                .join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
+                .groupBy("source_file").agg(F.sum(ratio).alias("s"), F.count(ratio).alias("n")).collect())
+    folders: dict[str, list[float]] = {}
+    for r in per_file:
+        m = re.search(folder_re, r.source_file)
+        acc = folders.setdefault(m.group(1) if m else "", [0.0, 0])
+        acc[0] += r.s or 0.0
+        acc[1] += r.n
+    lo, hi = band
+    return [f"{f}: mean {what} / list price is {s / n:.3f} (expected {lo}-{hi}): price unit or meaning changed?"
+            for f, (s, n) in sorted(folders.items()) if n and not (lo <= s / n <= hi)]
+
+
+# ------------------------------------------------------------------ preflight
+def preflight_events(raw: DataFrame, products: DataFrame, late_days: int) -> dict:
+    """The original pre-write pass over the raw events: vocabulary, required
+    fields, and the price unit per arrival folder. Since write-audit-publish
+    it runs only to explain a failed write (rebuild.py), with per-folder detail."""
+    folder = F.regexp_extract("source_file", EVENT_FOLDER, 1)
+    too_late = _too_late(late_days)
     p = raw.join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
     per_folder = (p.groupBy(folder.alias("folder")).agg(
         F.count(F.lit(1)).alias("rows"),
@@ -73,12 +128,12 @@ def preflight_events(raw: DataFrame, products: DataFrame, late_days: int) -> dic
             bad.append(f"{r.folder}: mean shown-price / list-price is {r.price_ratio_p50:.3f} "
                        "(expected 0.5-1.05): price unit or meaning changed?")
     if bad:
-        raise PreflightFailure("EVENTS PREFLIGHT FAILED - nothing was written:\n  " + "\n  ".join(bad[:30]))
+        raise PreflightFailure("EVENTS PREFLIGHT FAILED - nothing was published:\n  " + "\n  ".join(bad[:30]))
     return {"folders": len(per_folder), "rows": sum(r.rows for r in per_folder)}
 
 
 def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
-    folder = F.regexp_extract("source_file", r"(orders/export_date=[^/]+)/", 1)
+    folder = F.regexp_extract("source_file", ORDER_FOLDER, 1)
     p = raw.join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
     per = (p.groupBy(folder.alias("folder")).agg(
         F.count(F.lit(1)).alias("rows"),
@@ -100,23 +155,32 @@ def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
         if r.price_ratio_p50 is not None and not (0.9 <= r.price_ratio_p50 <= 1.1):
             bad.append(f"{r.folder}: mean unit price / list price is {r.price_ratio_p50:.3f}")
     if bad:
-        raise PreflightFailure("ORDERS PREFLIGHT FAILED - nothing was written:\n  " + "\n  ".join(bad[:30]))
+        raise PreflightFailure("ORDERS PREFLIGHT FAILED - nothing was published:\n  " + "\n  ".join(bad[:30]))
     return {"folders": len(per), "rows": sum(r.rows for r in per)}
 
 
 # --------------------------------------------------------------------- events
-def curate_events(raw: DataFrame, products: DataFrame, obs: Observation) -> DataFrame:
+def curate_events(raw: DataFrame, products: DataFrame, obs: Observation,
+                  audit: Observation | None = None, late_days: int = 7) -> DataFrame:
     """Remove re-sent duplicates (same event_id), keeping the original
     delivery; add category. `obs` collects rows in / duplicates removed
-    during the write itself, with no extra pass over the data."""
+    during the write itself, with no extra pass over the data. `audit`
+    collects the value checks on the rows that are kept (event_audit_problems);
+    unmapped event types and missing keys cannot be kept at all: the tables'
+    NOT NULL columns reject them."""
     w = Window.partitionBy("event_id").orderBy(
         F.col("source_file").contains("-resend").asc(), F.col("source_file").asc())
     ranked = raw.withColumn("_rn", F.row_number().over(w))
     ranked = ranked.observe(obs, F.count(F.lit(1)).alias("rows_in"),
                             F.sum((F.col("source_system") == "legacy").cast("long")).alias("legacy_rows_in"),
                             F.sum((F.col("_rn") > 1).cast("long")).alias("duplicates_removed"))
-    cats = F.broadcast(products.select("product_id", "category"))
-    return (ranked.where("_rn = 1").join(cats, "product_id", "left")
+    cats = F.broadcast(products.select("product_id", "category", "list_price_ghs"))
+    kept = ranked.where("_rn = 1").join(cats, "product_id", "left")
+    if audit is not None:
+        kept = kept.observe(audit, F.sum((F.col("product_id").isNotNull() & F.col("list_price_ghs").isNull())
+                                         .cast("long")).alias("unknown_product"),
+                            F.sum(_too_late(late_days).cast("long")).alias("too_late"))
+    return (kept
             .select("event_id", "session_id", "customer_id", "product_id", "category", "event_type",
                     "event_ts", "price_ghs", "device", "city", "referrer", "order_id", "app_version",
                     "source_system", "source_file"))
@@ -130,7 +194,8 @@ def purchase_times(events: DataFrame) -> DataFrame:
 
 
 def curate_order_lines(raw: DataFrame, products: DataFrame, corrections: DataFrame,
-                       purchases: DataFrame, obs: Observation, month_filter=None) -> DataFrame:
+                       purchases: DataFrame, obs: Observation, month_filter=None,
+                       audit: Observation | None = None) -> DataFrame:
     """Correct the gateway lag, keep the latest export of every
     (order_id, line_no) (a re-export replaces the earlier copy: final
     statuses), and apply Finance corrections whose outcome is 'applied'."""
@@ -159,9 +224,18 @@ def curate_order_lines(raw: DataFrame, products: DataFrame, corrections: DataFra
             .select("order_id", "line_no", F.col("correct_discount_ghs").alias("_corr"),
                     F.col("raised_on").alias("correction_raised_on"),
                     F.col("reason").alias("correction_reason")))
-    cats = F.broadcast(products.select("product_id", "category"))
+    cats = F.broadcast(products.select("product_id", "category", "list_price_ghs"))
     df = (ranked.where("_rn = 1").join(cats, "product_id", "left")
           .join(F.broadcast(corr), ["order_id", "line_no"], "left"))
+    if audit is not None:   # value checks on the kept lines (order_audit_problems)
+        df = df.observe(
+            audit,
+            F.sum(F.col("customer_id").isNull().cast("long")).alias("bad_customer"),
+            F.sum((~F.col("status").isin(KNOWN_STATUSES) | F.col("status").isNull()).cast("long")).alias("bad_status"),
+            F.sum((~F.col("channel").isin(KNOWN_CHANNELS) | F.col("channel").isNull()).cast("long")).alias("bad_channel"),
+            F.sum(F.col("list_price_ghs").isNull().cast("long")).alias("unknown_product"),
+            F.sum(((F.col("discount_ghs") < 0) | (F.col("discount_ghs") > F.col("quantity") * F.col("unit_price_ghs"))
+                   | (F.col("quantity") <= 0)).cast("long")).alias("bad_amount"))
     gross = (F.col("quantity") * F.col("unit_price_ghs")).cast("decimal(14,2)")
     disc = F.coalesce(F.col("_corr"), F.col("discount_ghs"))
     return df.select(
