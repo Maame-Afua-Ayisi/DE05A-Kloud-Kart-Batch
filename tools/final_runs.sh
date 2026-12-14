@@ -4,6 +4,7 @@
 # warm runs back to back. Nothing else runs meanwhile.
 #   tools/final_runs.sh full [runs...]            # ./kk rebuild --full  (default: cold warm1 warm2 warm3)
 #   tools/final_runs.sh month 2025-12 [runs...]   # ./kk rebuild --month
+#   TAG=after_reorder tools/final_runs.sh full     # labels full_after_reorder_cold, ...
 set -euo pipefail
 cd "$(dirname "$0")/.."
 KIND=$1; M=""; [[ $KIND == month ]] && { M=$2; shift; }; shift
@@ -15,7 +16,7 @@ for i in $RUNS; do
     until docker compose exec -T spark true 2>/dev/null; do sleep 2; done
     sync; echo 3 > /proc/sys/vm/drop_caches
   fi
-  L="${KIND}${M:+_$M}_$i"
+  L="${KIND}${M:+_$M}${TAG:+_$TAG}_$i"   # TAG=... keeps an earlier set of runs from being overwritten
   if [[ $KIND == full ]]; then
     S=$(date +%s.%N); ./kk rebuild --full > $OUT/$L.log 2>&1 && st=ok || st=failed
   else
