@@ -26,7 +26,7 @@
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
 | Spark full rebuild | 521 s median warm on the current code (593 s in an earlier set; target 1,200 s) at 1×; **1,762 s at 3× (misses)** |
-| Spark one month | 105.4 s median warm on current code (95.9 s earlier; target 180 s) at 1×, but 215.9 s on the first run after a machine restart; **220.8 s at 3× (misses)** |
+| Spark one month | **80.3 s** median warm, 85.6 s cold at 1× (target 180 s), after the promotion table was changed to refresh only affected promotions (105.4 s before; 215.9 s once on the first run after a machine restart, not re-measured since); at 3×: **160.3 s** median warm, **188.9 s after a container restart (misses by 9 s)**; 220.8 s before the change |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
 | Incidents | 3 real (disk full; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 
@@ -57,9 +57,9 @@ Every job runs inside the Spark container through `./kk`:
 | Command | What it does |
 |---|---|
 | `./kk rebuild --full` | Whole curated history from the raw exports (about 10 min) |
-| `./kk rebuild --month 2025-11` | One month only, atomically; nothing else touched (about 1.5–2 min) |
+| `./kk rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
 | `./kk corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
-| `./kk summaries` | Recompute `promo_performance` and `daily_category_metrics` (after a rollback) |
+| `./kk summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |
 | `./kk maintenance [--dry-run]` | Compaction (recent partitions), manifest rewrite, snapshot expiry, orphan clean-up |
 | `./kk change-requests` | One-off: applied CR-1 and CR-2 to the existing tables, with evidence |
 | `./kk diagnose [--root R]` | Profile every raw row (data_findings evidence) |

@@ -18,3 +18,7 @@
 {"label": "month_2025-12_after_reorder_warm3", "status": "ok", "wall_seconds": 101.016795752, "git": "26b6dd9"}
 {"label": "month_2025-12_after_reorder_rerun_cold", "status": "ok", "wall_seconds": 118.685678451, "git": "26b6dd9"}
 {"label": "note_month_after_reorder", "note": "month_2025-12_after_reorder_cold (215.9 s) was the first run after a host restart: the curated table files are read at 20 MiB/s on first touch after a restart vs 209 MiB/s for a later cold read (disk_first_touch_2026-12-14.md). The cold run under the method's conditions is month_2025-12_after_reorder_rerun_cold (118.7 s). Warm: 123.1 / 105.4 / 101.0 s, median 105.4 s."}
+{"label": "month_2025-12_partial_promo_cold", "status": "ok", "wall_seconds": 85.567309356, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm1", "status": "ok", "wall_seconds": 82.045290233, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm2", "status": "ok", "wall_seconds": 80.277388922, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm3", "status": "ok", "wall_seconds": 76.945723494, "git": "394f5dc"}

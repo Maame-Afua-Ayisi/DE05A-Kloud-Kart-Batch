@@ -47,7 +47,7 @@ costs.
 
 ## What is now in place
 
-- The two-year history rebuilds from the original exports in about 10 minutes; one month re-runs in about 2,
+- The two-year history rebuilds from the original exports in about 10 minutes; one month re-runs in under 1½,
   without touching other months.
 - Every original record is either kept or set aside with a stated reason.
 - Corrections keep the original value, the corrected value and the reason. Any earlier version can be restored.
@@ -55,7 +55,8 @@ costs.
 - Adwoa has a ready-made day-by-category summary that answers her 90-day questions in under a tenth of a second.
 
 **If the business grows:** at three times today's data the figures stay correct, but the rebuild would take about
-30 minutes and a month nearly 4, beyond the agreed 20 and 3. Around twice today's volume we will need more
+30 minutes, beyond the agreed 20. A month would take just under 3 minutes, right at the agreed limit (just over it
+right after a restart). Around twice today's volume we will need more
 computing power. We will raise it before then.
 
 ## What we recommend

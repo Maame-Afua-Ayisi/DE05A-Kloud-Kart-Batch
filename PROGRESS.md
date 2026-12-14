@@ -16,8 +16,8 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 10 | Change requests CR-1 (reason) and CR-2 (partition evolution), no history rewrite | ✅ | ADR 0006; one maintenance mistake documented there |
 | 11 | Layout experiments (partitioning, codec, small files, compaction) | ✅ | ADR 0002, `work/evidence/layout/` |
 | 12 | Tuning loop, one change at a time, with stage reports | ✅ | `work/evidence/tuning/` (T0–T7, including failed attempts) |
-| 13 | Final measurements: full and month, 1 cold + 3 warm | ✅ | `work/evidence/final/`: full 593 s median warm, month 95.9 s; re-timed on current code 12-14: full 521.2 s median warm (cold 633.0 s), month 105.4 s median warm (cold 118.7 s; 215.9 s on the first run after a host restart) |
-| 14 | 3× volume: Spark and the single-machine alternative | ⚠️ | Measured; **targets missed at 3×**: rebuild 1,762 s, month 220.8 s (single runs). Alternative OOM at 2 GiB, 158 s at 6 GiB, 0 differences. T8 tuning attempt OOM-killed (real incident) |
+| 13 | Final measurements: full and month, 1 cold + 3 warm | ✅ | `work/evidence/final/`: full 593 s median warm, month 95.9 s; re-timed on current code 12-14: full 521.2 s median warm (cold 633.0 s), month 105.4 s median warm (cold 118.7 s; 215.9 s on the first run after a host restart); with the partial promotion refresh (394f5dc) month 80.3 s median warm, cold 85.6 s |
+| 14 | 3× volume: Spark and the single-machine alternative | ⚠️ | Measured; **rebuild misses at 3×** (1,762 s, single run); month missed at 220.8 s, then with the partial promotion refresh **160.3 s median warm, 188.9 s after a container restart (9 s over)**. Alternative OOM at 2 GiB, 158 s at 6 GiB, 0 differences. T8 tuning attempt OOM-killed (real incident) |
 | 15 | Skew evidence and ADR 0004 | ✅ | `work/evidence/skew/` (3 runs); AQE cannot see the hot-key skew in compressed bytes; broadcast 2.5–3.7× faster |
 | 16 | Maintenance job run, with before/after effect | ✅ | `work/evidence/maintenance/` |
 | 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 3 real incidents (disk full; OOM kill; the drill-B script wrote a test file into the raw history through a symlink, found 12-14 by the contract, removed, script fixed). The instructor's unannounced drills have not happened |
@@ -26,8 +26,10 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 20 | Memo to Nana | ✅ | `memo_to_nana.md` (one page, no tool names; includes the 3× outlook) |
 | 21 | Improvement beyond the brief | ✅ | `improvement.md`: 90-day query 1.517 s → 0.086 s, 244 MiB → 33 KiB, identical |
 | 22 | Runbook | ✅ | `runbooks/recovery.md`, corrected after the drills and the OOM incident (§0, §1, §2, §4) |
+| 23 | Month reprocess refreshes only affected promotions | ✅ | `promo.refresh` (MERGE of 8/74 rows for 2025-12, full-refresh fallbacks on reference or multi-commit changes); 0 differences from a full build at 1× and 3× (`work/evidence/promo_refresh/`); 16 unit tests pass; ADR 0005 addendum |
 
 ## Open items (outside this lab's time frame or not verifiable here)
 
 - The instructor's unannounced drills: not yet happened; the runbook and rehearsals are ready for them.
+- The month run after a *host* restart has not been re-measured with the partial promotion refresh (215.9 s before it).
 - 3 orphan files from drill A: removed by a maintenance run after 2026-12-16 21:28 UTC.
