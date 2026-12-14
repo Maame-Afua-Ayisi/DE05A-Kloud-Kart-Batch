@@ -47,7 +47,7 @@ costs.
 
 ## What is now in place
 
-- The two-year history rebuilds from the original exports in about 10 minutes; one month re-runs in under 2,
+- The two-year history rebuilds from the original exports in about 10 minutes; one month re-runs in about 2,
   without touching other months.
 - Every original record is either kept or set aside with a stated reason.
 - Corrections keep the original value, the corrected value and the reason. Any earlier version can be restored.
