@@ -4,8 +4,15 @@
     spark-submit work/jobs/rebuild.py --month 2025-11      # one month, nothing else touched
 
 Environment: KK_DATA_ROOT (raw exports), KK_NAMESPACE (catalog namespace),
-KK_LATE_DAYS. Each table is replaced in ONE Iceberg commit (atomic: a reader
-sees the old month or the new month, never half). Run status: kk.pipeline_runs.
+KK_LATE_DAYS. Run status: kk.pipeline_runs.
+
+Write-audit-publish (decisions/0007): events and order lines are written to an
+Iceberg branch `audit_<run id>`, never to `main` directly. The value checks run
+during that write (Observations) or on the branch, together with the
+reconciliation. Only if everything passes is the reference data replaced and
+`main` fast-forwarded to the branch, one commit per table; readers of `main`
+never see unaudited rows. A failed audit leaves the branch for inspection
+(runbooks/recovery.md#audit-branch).
 """
 import argparse
 import os
@@ -19,9 +26,15 @@ from pyspark.sql import functions as F  # noqa: E402
 from kk import config, contracts, curate, promo, sources, tables  # noqa: E402
 from kk.runlog import RunLog  # noqa: E402
 
+STAGED = ["events", "order_lines"]   # written through an audit branch
+
 
 class ReconciliationError(RuntimeError):
     pass
+
+
+class AuditFailure(curate.PreflightFailure):
+    """Values in the staged rows break an expectation. Nothing was published."""
 
 
 def month_cond(col: str, month: str | None):
@@ -35,6 +48,37 @@ def month_cond(col: str, month: str | None):
 def last_commit(spark, table):
     r = spark.sql(f"SELECT snapshot_id, summary FROM {table}.snapshots ORDER BY committed_at DESC LIMIT 1").first()
     return r.snapshot_id, {k: int(v) for k, v in r.summary.items() if k.endswith("records") and v.isdigit()}
+
+
+def staged_write(df, target, cond, explain):
+    """Write to the audit branch. A write can fail on the raw data itself
+    (a NOT NULL column gets a null: unmapped event type, missing key). Then
+    `explain` runs the old per-folder preflight over the raw rows, which
+    raises a PreflightFailure naming the folders; otherwise the original
+    error stands. `main` is untouched either way."""
+    try:
+        df.writeTo(target).overwrite(cond)
+    except Exception:
+        explain()
+        raise
+
+
+def audit(what, problems, branch):
+    if problems:
+        raise AuditFailure(
+            f"{what.upper()} AUDIT FAILED - nothing was published; the rows are staged on branch "
+            f"'{branch}' for inspection (runbooks/recovery.md#audit-branch):\n  " + "\n  ".join(problems[:30]))
+
+
+def publish(spark, s, branch, products_src, promotions_src):
+    """Reference data first (small, replaced whole), then fast-forward each
+    staged table's `main` to the audited branch. fast_forward refuses if
+    `main` moved since the branch was made (another writer)."""
+    products_src.writeTo(s.t("products")).overwrite(F.lit(True))
+    promotions_src.writeTo(s.t("promotions")).overwrite(F.lit(True))
+    for n in STAGED:
+        spark.sql(f"CALL {config.CATALOG}.system.fast_forward('{s.namespace}.{n}', 'main', '{branch}')")
+        spark.sql(f"ALTER TABLE {s.t(n)} DROP BRANCH `{branch}`")
 
 
 def mark_last_good(spark, s, names):
@@ -55,42 +99,48 @@ def main():
     if a.month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", a.month):
         ap.error("--month must be YYYY-MM")
     s = config.Settings()
-    month = a.month
+    spark = config.spark_session(f"kk-rebuild-{a.month or 'full'}")
+    rebuild(spark, s, a.month, a.skip_summaries)
+
+
+def rebuild(spark, s, month, skip_summaries=False):
     scope = month or "full"
-    spark = config.spark_session(f"kk-rebuild-{scope}")
     tables.create_all(spark, s)
     run = RunLog(spark, s, "rebuild", scope).start()
     recon = []
+    branch = "audit_" + re.sub(r"\W", "_", run.run_id)
 
     def rec(source, stage, reason, n):
         recon.append((run.run_id, scope, source, month or "all", stage, reason, int(n or 0)))
 
+    def on_branch(n):
+        return f"{s.t(n)}.branch_{branch}"
+
     try:
         root = s.data_root
         run.detail["data_root"] = root
-        # ------------------------------------------- checks first, writes after
-        # Every schema contract (raised while listing the files) and both
-        # preflights run before the first write, so a stop here really has
-        # written nothing (drill B, 2026-12-13: reference tables used to be
-        # rewritten before the events contract was checked).
+        # Every schema contract is checked on the file footers while listing
+        # the files, before any Spark job (contracts.py).
         products_src = sources.read_products(spark, root)
         promotions_src = sources.read_promotions(spark, root)
         raw_e, fam_e = sources.read_events(spark, root, month, s.late_days)
         raw_o, fam_o = sources.read_order_lines(spark, root, month)
-        run.detail["events_preflight"] = curate.preflight_events(raw_e, products_src, s.late_days)
-        run.detail["orders_preflight"] = curate.preflight_orders(raw_o, products_src)
-
-        # reference data: small, replaced whole every run
-        products_src.writeTo(s.t("products")).overwrite(F.lit(True))
-        promotions_src.writeTo(s.t("promotions")).overwrite(F.lit(True))
-        products = spark.table(s.t("products"))
+        run.detail["audit_branch"] = branch
+        for n in STAGED:
+            spark.sql(f"ALTER TABLE {s.t(n)} CREATE BRANCH `{branch}`")
 
         # ---------------------------------------------------------- events
-        obs_e = Observation("events")
-        curate.curate_events(raw_e, products, obs_e).writeTo(s.t("events")).overwrite(month_cond("event_ts", month))
+        obs_e, aud_e = Observation("events"), Observation("events_audit")
+        staged_write(curate.curate_events(raw_e, products_src, obs_e, aud_e, s.late_days),
+                     on_branch("events"), month_cond("event_ts", month),
+                     lambda: curate.preflight_events(raw_e, products_src, s.late_days))
         snap_e, sum_e = last_commit(spark, s.t("events"))
         m_e = obs_e.get
         run.detail["events"] = {"snapshot": snap_e, **m_e, **sum_e}
+        ev_t = spark.table(on_branch("events"))
+        audit("events", curate.event_audit_problems(aud_e.get, s.late_days) + curate.price_ratio_problems(
+            ev_t.where(month_cond("event_ts", month)), products_src, "price_ghs",
+            curate.EVENT_FOLDER, curate.EVENT_PRICE_RATIO, "shown price"), branch)
         if month is None:
             footer = contracts.footer_rows(fam_e["click_legacy"] + fam_e["click_platform"])
             rec("clickstream", "raw", "rows in export files (footers)", footer)
@@ -104,9 +154,9 @@ def main():
             raise ReconciliationError(f"events do not balance: {m_e} vs {sum_e}")
 
         # ------------------------------------------------------ order lines
-        obs_o = Observation("orders")
+        obs_o, aud_o = Observation("orders"), Observation("orders_audit")
         corr = spark.table(s.t("finance_corrections"))
-        ev_t = spark.table(s.t("events"))
+        raw_all_o = raw_o
         if month:   # purchases for orders recorded up to a day either side of the month
             lo, hi = sources._month_bounds(month)
             ev_t = ev_t.where((F.col("event_ts") >= F.lit(f"{lo} 00:00:00").cast("timestamp") - F.expr("INTERVAL 1 DAY"))
@@ -114,12 +164,16 @@ def main():
             raw_o = raw_o.where(
                 (F.col("order_ts_recorded") >= F.lit(f"{lo} 00:00:00").cast("timestamp") - F.expr("INTERVAL 2 HOURS"))
                 & (F.col("order_ts_recorded") < F.lit(f"{hi} 00:00:00").cast("timestamp") + F.expr("INTERVAL 2 HOURS")))
-        curate.curate_order_lines(raw_o, products, corr, curate.purchase_times(ev_t), obs_o,
-                                  None if month is None else month_cond("order_ts", month)
-                                  ).writeTo(s.t("order_lines")).overwrite(month_cond("order_ts", month))
+        staged_write(curate.curate_order_lines(raw_o, products_src, corr, curate.purchase_times(ev_t), obs_o,
+                                               None if month is None else month_cond("order_ts", month), aud_o),
+                     on_branch("order_lines"), month_cond("order_ts", month),
+                     lambda: curate.preflight_orders(raw_all_o, products_src))
         snap_o, sum_o = last_commit(spark, s.t("order_lines"))
         m_o = obs_o.get
         run.detail["order_lines"] = {"snapshot": snap_o, **m_o, **sum_o}
+        ol_t = spark.table(on_branch("order_lines")).where(month_cond("order_ts", month))
+        audit("order lines", curate.order_audit_problems(aud_o.get) + curate.price_ratio_problems(
+            ol_t, products_src, "unit_price_ghs", curate.ORDER_FOLDER, curate.ORDER_PRICE_RATIO, "unit price"), branch)
         if month is None:
             footer = contracts.footer_rows(fam_o["orders_legacy"] + fam_o["orders_platform"])
             rec("orders", "raw", "rows in export files (footers)", footer)
@@ -136,17 +190,18 @@ def main():
                                       "to their purchase event: a new timing problem; investigate before publishing")
         if m_o["rows_in"] - m_o["superseded_removed"] != sum_o.get("added-records", 0):
             raise ReconciliationError(f"order lines do not balance: {m_o} vs {sum_o}")
-        applied = spark.table(s.t("order_lines")).where(month_cond("order_ts", month)).where(
-            "correction_raised_on IS NOT NULL").count()
+        applied = ol_t.where("correction_raised_on IS NOT NULL").count()
         rec("orders", "changed", "Finance correction applied, kept", applied)
-        no_reason = spark.table(s.t("order_lines")).where(month_cond("order_ts", month)).where(
-            "correction_raised_on IS NOT NULL AND correction_reason IS NULL").count()
+        no_reason = ol_t.where("correction_raised_on IS NOT NULL AND correction_reason IS NULL").count()
         if no_reason:
             raise ReconciliationError(f"{no_reason} corrected lines have no correction_reason")
 
+        # --------------------------------------------- publish (audit passed)
+        publish(spark, s, branch, products_src, promotions_src)
+        run.detail["published"] = {n: last_commit(spark, s.t(n))[0] for n in STAGED}
         spark.createDataFrame(recon, spark.table(s.t("reconciliation")).schema).writeTo(
             s.t("reconciliation")).append()
-        if not a.skip_summaries:
+        if not skip_summaries:
             promo.refresh_daily(spark, s, month)
             run.detail["promo_refresh"] = promo.refresh(spark, s, month)
             print(f"[promo] {run.detail['promo_refresh']['mode']} refresh: "
@@ -154,13 +209,14 @@ def main():
             run.detail["promo_performance_snapshot"] = last_commit(spark, s.t("promo_performance"))[0]
         for r in recon:
             print(f"[recon] {r[2]:<12} {r[4]:<8} {r[5]:<45} {r[6]:>14,}")
-        mark_last_good(spark, s, ["events", "order_lines"] +
-                       ([] if a.skip_summaries else ["daily_category_metrics", "promo_performance"]))
+        mark_last_good(spark, s, STAGED + ([] if skip_summaries else ["daily_category_metrics", "promo_performance"]))
         run.succeed()
     except BaseException as e:
+        if "audit_branch" in run.detail and "published" not in run.detail:
+            print(f"[audit] nothing published; branch '{branch}' left on {', '.join(STAGED)} "
+                  "(runbooks/recovery.md#audit-branch)", flush=True)
         run.fail(e)
         raise
-
 
 if __name__ == "__main__":
     main()

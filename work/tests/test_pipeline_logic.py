@@ -357,3 +357,72 @@ def test_month_refresh_falls_back_to_full_when_inputs_are_not_one_step(spark):
     assert info == {"mode": "full", "reason": "fact tables changed outside this run"}
     t = spark.table(s.t("promo_performance"))
     assert _rows(t) == _rows(promo.build(spark, s), t)
+
+
+# ------------------------------------------------------- write-audit-publish
+WAP_NS = "kk_unit_wap"
+
+
+def _wap_root(r, price_pesewas=4250, event_type="view"):
+    """A complete tiny raw root: reference data, one platform event folder,
+    one order export."""
+    os.makedirs(f"{r}/reference", exist_ok=True)
+    pq.write_table(pa.table({
+        "product_id": pa.array([1, 2], pa.int32()), "product_name": ["Phone", "Rice"],
+        "category": ["Phones and Accessories", "Groceries"], "subcategory": ["x", "y"], "brand": ["a", "b"],
+        "list_price_ghs": pa.array([Decimal("100.00"), Decimal("50.00")], pa.decimal128(12, 2)),
+        "launched_on": pa.array([dt.date(2024, 1, 1)] * 2, pa.date32())}), f"{r}/reference/products.parquet")
+    with open(f"{r}/reference/promotions.csv", "w") as f:
+        f.write("promo_code,promo_name,category,hero_product_id,discount_pct,starts_at_local,ends_at_local\n"
+                "FS1,Flash,Groceries,2,10,2026-03-04 20:00,2026-03-04 22:00\n")
+    write(f"{r}/clickstream/ingest_date=2026-03-02/part-00000.parquet", platform_events([
+        ("w1", 9, 2, event_type, "2026-03-01 08:00:00", price_pesewas),
+        ("w2", 9, 2, "view", "2026-03-01 08:05:00", price_pesewas)]))
+    write(f"{r}/orders/export_date=2026-03-03/part-00000.parquet", order_table([
+        ("KK-1", 1, 5, "0.00", "2026-03-01 10:00:00", "web", "delivered", "2026-03-03 02:15:00")], True))
+    return r
+
+
+def _wap_settings(spark, root):
+    from kk.config import Settings
+    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS lake.{WAP_NS}")
+    for t in spark.sql(f"SHOW TABLES IN lake.{WAP_NS}").collect():
+        spark.sql(f"DROP TABLE lake.{WAP_NS}.{t.tableName} PURGE")
+    return Settings(data_root=root, namespace=WAP_NS, late_days=7)
+
+
+def _refs(spark, s, n):
+    return {r.name: r.snapshot_id for r in spark.sql(f"SELECT name, snapshot_id FROM {s.t(n)}.refs").collect()}
+
+
+def test_rebuild_publishes_only_after_the_audit_passes(spark, tmp_path):
+    import rebuild
+    s = _wap_settings(spark, _wap_root(str(tmp_path / "good")))
+    rebuild.rebuild(spark, s, None, skip_summaries=True)
+    assert spark.table(s.t("events")).count() == 2 and spark.table(s.t("order_lines")).count() == 1
+    assert spark.table(s.t("products")).count() == 2
+    for n in rebuild.STAGED:   # published and the audit branch dropped
+        assert set(_refs(spark, s, n)) == {"main", "last-good"}
+    good = {n: _refs(spark, s, n)["main"] for n in rebuild.STAGED}
+
+    # Same column, same type, but cedis written where pesewas were expected:
+    # only the value audit can see it. Nothing reaches main.
+    from kk.config import Settings
+    bad = Settings(data_root=_wap_root(str(tmp_path / "cedis"), price_pesewas=50), namespace=WAP_NS, late_days=7)
+    with pytest.raises(rebuild.AuditFailure, match="shown price / list price is 0.010"):
+        rebuild.rebuild(spark, bad, None, skip_summaries=True)
+    refs = _refs(spark, s, "events")
+    assert refs["main"] == good["events"] and _refs(spark, s, "order_lines")["main"] == good["order_lines"]
+    staged = [b for b in refs if b.startswith("audit_")]
+    assert len(staged) == 1   # kept for inspection
+    assert {r.price_ghs for r in spark.table(f"{s.t('events')}.branch_{staged[0]}").collect()} == {Decimal("0.50")}
+    assert {r.price_ghs for r in spark.table(s.t("events")).collect()} == {Decimal("42.50")}
+
+
+def test_unmapped_event_type_is_explained_and_nothing_published(spark, tmp_path):
+    import rebuild
+    s = _wap_settings(spark, _wap_root(str(tmp_path / "x"), event_type="add_to_basket"))
+    with pytest.raises(curate.PreflightFailure, match="add_to_basket"):
+        rebuild.rebuild(spark, s, None, skip_summaries=True)
+    assert "main" not in _refs(spark, s, "events")   # the table never had anything published
+    assert spark.table(s.t("products")).count() == 0

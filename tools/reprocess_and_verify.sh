@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 M=$1; L=${2:-$1}; NS=${KK_NAMESPACE:-kk}
-snap() { ./kk sql "SELECT snapshot_id FROM lake.$NS.$1.snapshots ORDER BY committed_at DESC LIMIT 1" 2>/dev/null \
+snap() { ./kk sql "SELECT snapshot_id FROM lake.$NS.$1.refs WHERE name = 'main'" 2>/dev/null \
          | grep -E '^\|[0-9]' | tr -d '| '; }
 ES=$(snap events); OS=$(snap order_lines)
 mkdir -p work/evidence/month_reprocess && chown -R 1000:100 work/evidence
