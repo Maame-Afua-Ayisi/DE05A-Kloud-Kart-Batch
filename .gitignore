@@ -1,0 +1,4 @@
+.env
+__pycache__/
+work/.batch-lock
+work/evidence/*.inprogress
