@@ -74,21 +74,24 @@ def arrived_too_late(source_file: str, event_month: dt.date, late_days: int) -> 
     return False
 
 
-def event_audit_problems(m: dict) -> list[str]:
-    """Read the counters curate_events(audit=...) collected during the write."""
-    return [f"{m['unknown_product']} events for products not in the catalogue"] if m["unknown_product"] else []
+def unknown_product_problems(stats: list, what: str) -> list[str]:
+    n = sum(r.unknown_product for r in stats)
+    return [f"{n} {what} for products not in the catalogue"] if n else []
 
 
 def file_stats(written: DataFrame, products: DataFrame, price_col: str, month_col: str | None = None) -> list:
     """One small query on the rows just written (the audit branch): per file
-    (and event month), the sum and count of price / list price. Hash
-    aggregation in Spark; a few thousand rows reach the driver."""
+    (and event month), the sum and count of price / list price and the rows
+    whose product is not in the catalogue. Hash aggregation in Spark; a few
+    thousand rows reach the driver."""
     ratio = F.col(price_col).cast("double") / F.col("list_price_ghs").cast("double")
     keys = [F.col("source_file")] + ([F.trunc(month_col, "MM").alias("month")] if month_col else [])
     return (written.select("source_file", "product_id", price_col, *([month_col] if month_col else []))
             .join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
             .groupBy(*keys).agg(F.sum(ratio).alias("s"), F.count(ratio).alias("n"),
-                                F.count(F.lit(1)).alias("rows")).collect())
+                                F.count(F.lit(1)).alias("rows"),
+                                F.sum((F.col("product_id").isNotNull() & F.col("list_price_ghs").isNull())
+                                      .cast("long")).alias("unknown_product")).collect())
 
 
 def too_late_problems(stats: list, folder_re: str, late_days: int) -> list[str]:
@@ -186,28 +189,24 @@ def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
 
 
 # --------------------------------------------------------------------- events
-def curate_events(raw: DataFrame, products: DataFrame, obs: Observation,
-                  audit: Observation | None = None) -> DataFrame:
+def curate_events(raw: DataFrame, products: DataFrame, obs: Observation) -> DataFrame:
     """Remove re-sent duplicates (same event_id), keeping the original
     delivery; add category. `obs` collects rows in / duplicates removed
-    during the write itself, with no extra pass over the data. `audit`
-    collects the value checks on the rows that are kept (event_audit_problems);
-    unmapped event types and missing keys cannot be kept at all: the tables'
-    NOT NULL columns reject them."""
+    during the write itself, with no extra pass over the data. The value
+    checks on the kept rows run on the audit branch (file_stats); unmapped
+    event types and missing keys cannot be kept at all: the tables' NOT NULL
+    columns reject them."""
     w = Window.partitionBy("event_id").orderBy(
         F.col("source_file").contains("-resend").asc(), F.col("source_file").asc())
     ranked = raw.withColumn("_rn", F.row_number().over(w))
     ranked = ranked.observe(obs, F.count(F.lit(1)).alias("rows_in"),
                             F.sum((F.col("source_system") == "legacy").cast("long")).alias("legacy_rows_in"),
                             F.sum((F.col("_rn") > 1).cast("long")).alias("duplicates_removed"))
-    cats = F.broadcast(products.select("product_id", "category", "list_price_ghs"))
-    kept = ranked.where("_rn = 1").join(cats, "product_id", "left")
-    if audit is not None:
-        # null checks only: per-row string work here costs ~40 s at 1x (the
-        # arrival-window rule needs the file name; it runs per file in too_late_problems)
-        kept = kept.observe(audit, F.sum((F.col("product_id").isNotNull() & F.col("list_price_ghs").isNull())
-                                         .cast("long")).alias("unknown_product"))
-    return (kept
+    # No audit Observation here: a second metrics node over the 107M kept rows
+    # cost 7-24 s per full run in the A/B (work/evidence/wap/ab); per-row string
+    # work cost about 40 s. Both checks run per file on the branch instead.
+    cats = F.broadcast(products.select("product_id", "category"))
+    return (ranked.where("_rn = 1").join(cats, "product_id", "left")
             .select("event_id", "session_id", "customer_id", "product_id", "category", "event_type",
                     "event_ts", "price_ghs", "device", "city", "referrer", "order_id", "app_version",
                     "source_system", "source_file"))

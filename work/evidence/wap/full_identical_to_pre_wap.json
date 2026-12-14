@@ -1,0 +1,21 @@
+{
+ "namespace": "kk",
+ "events": {
+  "earlier_snapshot": 4609647008323450592,
+  "main_snapshot": 4847566502904737169,
+  "rows_now": 107493893,
+  "rows_then": 107493893,
+  "only_now": 0,
+  "only_then": 0,
+  "identical": true
+ },
+ "order_lines": {
+  "earlier_snapshot": 5431809201453817725,
+  "main_snapshot": 8194939621816116069,
+  "rows_now": 5089479,
+  "rows_then": 5089479,
+  "only_now": 0,
+  "only_then": 0,
+  "identical": true
+ }
+}

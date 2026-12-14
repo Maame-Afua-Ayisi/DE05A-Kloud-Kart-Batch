@@ -452,3 +452,13 @@ def test_late_arrival_fails_the_audit_and_nothing_published(spark, tmp_path):
     with pytest.raises(rebuild.AuditFailure, match="ingest_date=2026-03-20: 1 events arrived later"):
         rebuild.rebuild(spark, s, None, skip_summaries=True)
     assert "main" not in _refs(spark, s, "events")
+
+
+def test_unknown_product_fails_the_audit(spark, tmp_path):
+    import rebuild
+    r = _wap_root(str(tmp_path / "p"))
+    write(f"{r}/clickstream/ingest_date=2026-03-03/part-00000.parquet", platform_events([
+        ("w7", 9, 3, "view", "2026-03-02 08:00:00", 4250)]))      # product 3 is not in the catalogue
+    s = _wap_settings(spark, r)
+    with pytest.raises(rebuild.AuditFailure, match="1 events for products not in the catalogue"):
+        rebuild.rebuild(spark, s, None, skip_summaries=True)
