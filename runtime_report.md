@@ -114,6 +114,7 @@ The full rebuild covers:
 | `./kk rebuild --month 2025-12` (largest month, 6.79M events; 12-13, before the fix) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
 | `./kk rebuild --month 2025-12` (12-14, **current code**) | 4 / 6 GiB | 118.7 s‡ | 123.1 s, 105.4 s, 101.0 s | **105.4 s (1.8 min)** | < 3 min | ✅ |
 | … first run after a **host restart** (first read of the table files since the restart) | 4 / 6 GiB | 215.9 s | | | < 3 min | ❌ |
+| `./kk rebuild --month 2025-12` (12-14, **partial promotion refresh**, commit 394f5dc) | 4 / 6 GiB | 85.6 s | 82.0 s, 80.3 s, 76.9 s | **80.3 s (1.3 min)** | < 3 min | ✅ |
 
 ‡ Cold under the method's conditions (container restarted, page cache dropped), taken after the table files had been
 read once since the host restart. See the first-touch note below.
@@ -142,6 +143,20 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
   - why it matters: the month job reads the *whole* curated history to refresh the promotion table, so its time
     depends on how fast the whole table can be read. This is the same weakness that makes it miss the target at 3×
     (§6.3), and it has the same fix: refresh only the promotions near the changed month.
+- **Partial promotion refresh (commit 394f5dc).** The month job no longer recomputes the promotion table from the
+  whole curated history. It recomputes only the promotions whose window or comparison days touch the reprocessed
+  month (8 of 74 for 2025-12), reads only those days, and MERGEs the rows. It falls back to a full refresh when it
+  cannot prove that is safe: the table is empty, the promotions or products changed (a stored fingerprint), or the
+  fact tables moved by more than this one commit since the last refresh (stored snapshot ids). Results
+  (`TAG=partial_promo`, `work/evidence/final/month_2025-12_partial_promo_*`):
+  - median warm **80.3 s** against 105.4 s, cold **85.6 s** against 118.7 s;
+  - the two 123-task full-history promotion stages (10.6 s + 8.1 s in the 105.4 s set) are gone from the stage report;
+  - correctness: after the refresh the table equals a fresh full build in all 74 rows and every column except
+    `computed_at`, and equals the table before the reprocess (`work/evidence/promo_refresh/verify_kk_2025-12.json`);
+    unit tests cover the partial path, both fallbacks, and equality with a full build;
+  - not measured: a run after a host restart. The month job now reads only about 2 months of curated history
+    besides its own month, so it should be far less exposed to the first-read slowness above, but that is an
+    expectation, not a measurement.
 - **The 3× comparisons in §6 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
   3× runs.
 
@@ -261,13 +276,17 @@ ids get a prefix (`r1-`) so the copies do not collide (`KK_DATA_ROOT=history,sca
 | Spark full rebuild, final settings (T7) | 4 CPU / 6 GiB | ✅ reconciled: 323,925,352 raw = 322,632,715 curated + 1,292,637 duplicates; 15,931,445 order lines = 15,270,191 + 661,254 superseded; all checks 0 | **1,762.0 s (29.4 min)**, single run (job 1,752.7 s) | < 20 min | ❌ **missed by 9.4 min** |
 | Spark full rebuild, T8: 192 shuffle partitions instead of 64 | 4 / 6 GiB | ❌ **process killed by the kernel for memory** at 881 s, in the de-duplication | — | | (postmortem 2026-12-13-oom-kill-3x-tuning) |
 | Spark one month (2025-12, 20.3M events) | 4 / 6 GiB | ✅ reconciled | **220.8 s (3.7 min)**, single run after a container restart (page cache not dropped) | < 3 min | ❌ **missed by 41 s** |
+| Spark one month, **partial promotion refresh** (12-14, commit 394f5dc) | 4 / 6 GiB | ✅ reconciled; promotion table 0 differences from a full build | **188.9 s** after a container restart (page cache not dropped, as above); warm 159.7, 160.3, 170.0 s, **median 160.3 s** | < 3 min | ⚠️ **warm holds (20 s margin); the restart run misses by 9 s** |
 | Single-machine alternative (report only) | 2 CPU / 2 GiB | ❌ OOM-killed in pass 2 | 131.0 s | | |
 | Single-machine alternative (report only) | 4 CPU / 6 GiB | ✅ 0 differences from `kk_3x.promo_performance` | 158.3 s, peak at the 6 GiB limit | | |
 
 Evidence: `work/evidence/volume_3x/` (logs, `timings.jsonl`, stage reports `spark_full_3x.md`,
 `spark_month_2025-12_3x.md`, `disk_used_mib.txt`), `work/evidence/tuning/T8_*`,
 `work/evidence/incidents/2026-12-13_oom_t8_3x.txt`, `work/evidence/measurements.jsonl`,
-`work/evidence/alternative/compare_3x.json`.
+`work/evidence/alternative/compare_3x.json`. Partial-refresh month runs: `work/evidence/volume_3x/spark_month_2025-12_3x_partial_promo_*`
+(logs, stage reports, `timings.jsonl`), the full refresh that preceded them (`summaries_full_refresh_3x.log`, 454 s),
+and `work/evidence/promo_refresh/verify_kk_3x_2025-12.json` (74 rows, 0 differences from a full build and from the
+table before the four month runs).
 
 The 3× runs are single runs, not median-of-3. Each full run takes 30 minutes and up to 29 GB of disk, and the
 second attempt was the T8 experiment. The 1× noise band (±20–30 s) cannot turn a 9-minute miss into a pass; for the
@@ -301,10 +320,13 @@ grows with the whole history, not with the month.
   300 s more: **about 1,340 s**, still over. The attempt to remove the spill (T8) was killed for memory.
   **Conclusion: on one 4-CPU / 6 GiB container, the full rebuild does not fit in 20 minutes at 3×.** It needs about
   1.5× more compute (more cores, or a second machine), which is where a real cluster begins to pay off (ADR 0001).
-- **Month.** Without the two full-history summary stages (64 s), the month would take about 155 s: under 3 minutes.
-  Refreshing only the promotions whose window or comparison days fall in or next to the month would remove most of
-  them. This is a code change, not done, because at 1× the whole refresh takes about 20 s. **It is the first change
-  to make if volume grows.**
+- **Month.** The estimate was: without the two full-history summary stages (64 s), about 155 s. **This change is now
+  made and measured** (partial promotion refresh, §3 and §6.1): median warm **160.3 s**, close to the estimate, but
+  the run straight after a container restart took **188.9 s** (application 185.6 s; the raw scan and preflight
+  stages were 6.4 s and 5.0 s slower than warm). So at 3× the month is now *at* the target rather than inside it:
+  20 s of margin warm, 9 s over after a restart. The remaining time is the month's own work (de-duplication 24.8 s,
+  write 22.7 s, raw scans and preflight about 48 s in stages 2, 6 and 12), which grows with the month, not the history. The next steps
+  would be write-audit-publish to drop the separate preflight scan (§4), or more cores; neither is done.
 
 
 ## 7. Did the targets hold?
@@ -312,14 +334,16 @@ grows with the whole history, not with the month.
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
 | Full rebuild < 20 min | ✅ 521 s median warm on current code (12-14), 593 s on 12-13; cold 633 / 655 s | ❌ 1,762 s (29.4 min), single run |
-| One-month reprocess < 3 min | ✅ 105.4 s median warm, cold 118.7 s on current code (95.9 / 103.3 s on 12-13); ⚠️ 215.9 s on the first run after a host restart | ❌ 220.8 s (3.7 min), single run |
+| One-month reprocess < 3 min | ✅ **80.3 s median warm, cold 85.6 s with the partial promotion refresh**; before it 105.4 / 118.7 s (95.9 / 103.3 s on 12-13), and ⚠️ 215.9 s on the first run after a host restart | ⚠️ **160.3 s median warm (holds); 188.9 s after a container restart (misses by 9 s)**; before the change 220.8 s |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
 | Single-machine alternative inside 2 GiB | ✅ at the limit (54.8 s) | ❌ OOM; ✅ in 6 GiB (158 s) |
 
-**Today, both targets hold with margin** (rebuild at about half the budget, month at about 60%), except the month's
-first run after a machine restart (215.9 s), when the storage is slow to read the table for the first time. **At 3× on the same
-container, neither holds.** The month target is recoverable with one known code change (§6.3). The rebuild target
-needs more compute. Both conclusions rest on single 3× runs and on the stage-level estimates in §6.3, which are
-labelled as estimates.
+**Today, both targets hold with margin** (rebuild at about half the budget, month at about 45% with the partial
+promotion refresh). Before that change the month's first run after a machine restart took 215.9 s, because the storage
+is slow to read the whole table for the first time; the month job no longer reads the whole table, but that case has
+not been re-measured. **At 3× on the same container, the rebuild misses and the month is on the edge:** with the
+partial promotion refresh (§6.3, now done) the month holds warm (160.3 s median) and misses by 9 s straight after a
+container restart (188.9 s). The rebuild target needs more compute. The 3× rebuild figure is a single run and its §6.3 projections are labelled
+as estimates; the 3× month figures with the partial refresh are one restart run plus three warm runs.
 

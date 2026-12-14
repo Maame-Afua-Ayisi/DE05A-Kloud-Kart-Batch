@@ -1,2 +1,6 @@
 {"label": "spark_full_3x", "status": "ok", "wall_seconds": 1761.954156064, "git": "000645b"}
 {"label": "spark_month_2025-12_3x", "status": "ok", "wall_seconds": 220.771833839, "note": "single run; Spark container restarted just before, page cache not dropped", "git": "000645b"}
+{"label": "spark_month_2025-12_3x_partial_promo_restart", "status": "ok", "wall_seconds": 188.874500811, "git": "394f5dc", "note": "Spark container restarted just before, page cache not dropped (same as the earlier 3x month run)"}
+{"label": "spark_month_2025-12_3x_partial_promo_warm1", "status": "ok", "wall_seconds": 159.667022919, "git": "394f5dc"}
+{"label": "spark_month_2025-12_3x_partial_promo_warm2", "status": "ok", "wall_seconds": 160.283070499, "git": "394f5dc"}
+{"label": "spark_month_2025-12_3x_partial_promo_warm3", "status": "ok", "wall_seconds": 169.998718531, "git": "394f5dc"}

@@ -132,7 +132,11 @@ What a month run does:
   export dated after the month began, for re-exports.
 - It replaces only that month's rows, in one commit per table. Other months' files are untouched.
 - It re-applies Finance corrections from `kk.finance_corrections`.
-- It recomputes the daily metrics for the month and the whole promotion table.
+- It recomputes the daily metrics for the month. In the promotion table it recomputes only the promotions whose
+  window or comparison days touch the month; the log line `[promo] partial refresh: N promotions` says how many.
+  It does a full refresh instead (log: `[promo] full refresh: all promotions`, with the reason in the run log's
+  `promo_refresh` detail) when the table is empty, `promotions` or `products` changed, or `events` / `order_lines`
+  moved by more than this run's own commit since the last refresh, for example after a rollback or a correction.
 - It stops before writing if any raw file breaks its contract or preflight (§5).
 
 To prove that a re-run changed only what it should:
@@ -182,7 +186,8 @@ The script records the snapshot ids, re-runs the month, then compares the month 
    ```
 
    This refreshes `daily_category_metrics` and `promo_performance` from the rolled-back tables (about 80 s at
-   today's volume). Check that the procedure's output shows `current_snapshot_id` = the target, and confirm with
+   today's volume). It always rebuilds the whole promotion table and records the input snapshots, so the next
+   month run can go back to refreshing only the promotions it touches. Check that the procedure's output shows `current_snapshot_id` = the target, and confirm with
    the `main` query in §1 step 4: `.snapshots` ordered by time will still show the newer, no-longer-live snapshot
    first.
 

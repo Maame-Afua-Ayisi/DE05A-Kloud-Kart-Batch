@@ -1,0 +1,17 @@
+{
+ "namespace": "kk_3x",
+ "rows": 74,
+ "vs_full_rebuild": {
+  "only_in_table": 0,
+  "only_in_full": 0
+ },
+ "vs_snapshot": {
+  "snapshot": 668983811016245477,
+  "only_now": 0,
+  "only_then": 0
+ },
+ "properties": {
+  "kk.input-snapshots": "events:5616667184837444647;order_lines:4568876887415873914",
+  "kk.reference-fingerprint": "promotions:74:-2602348652682980031;products:1200:-5142039522106191703"
+ }
+}

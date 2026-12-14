@@ -86,3 +86,30 @@ The scope is:
     misstated for that promotion.
   - The published comparison days and min/max let anyone check. A holiday calendar would be the next improvement;
     none was provided.
+
+## Addendum 2026-12-14: refreshing only the promotions a month can change
+
+A promotion's row depends only on its window days and its comparison days, and the comparison days depend only on
+the promotion list and the outage days. So a month reprocess can change only the promotions whose window or
+comparison days fall in that month. `promo.refresh` now recomputes just those, reading only their days, and MERGEs
+the rows into `promo_performance` (8 of 74 promotions for 2025-12). Comparison days are still chosen against all
+promotions, so the method above is unchanged.
+
+It falls back to a full refresh unless it can show the shortcut is safe. Two table properties make that check
+possible:
+
+- `kk.reference-fingerprint`: a row count and hash of `promotions` and `products`. If either changed, the refresh
+  is full.
+- `kk.input-snapshots`: the `events` and `order_lines` snapshots of the last refresh. If either table moved by more
+  than the one commit this month run made (for example a correction or a rollback in between), the refresh is full.
+
+`./kk summaries` and `./kk corrections` always refresh in full.
+
+- **Evidence:**
+  - 1× and 3×: the table after a partial refresh equals a fresh full build in all 74 rows and every column except
+    `computed_at`, and equals the table before the reprocess (`work/evidence/promo_refresh/`).
+  - Unit tests cover the partial path, both fallbacks, and equality with a full build.
+- **Effect:** month reprocess 105.4 → 80.3 s at 1×; at 3×, 220.8 s → 160.3 s warm median (188.9 s after a
+  container restart). See runtime report §3 and §6.
+- **Cost if wrong:** if a change outside the month could move a promotion's row and the check above did not catch
+  it, that row would be stale until the next full refresh. `./kk summaries` repairs that in one run.
