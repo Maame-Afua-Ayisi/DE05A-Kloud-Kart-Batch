@@ -48,6 +48,56 @@ def comparison_days(promos, active_days: set[dt.date]) -> dict[str, list[dt.date
     return out
 
 
+def window_days(promos, comp: dict) -> dict[str, set[dt.date]]:
+    """Every day a promotion's row reads: its own window and its comparison-day windows."""
+    out = {}
+    for p in promos:
+        length = p.ends_at - p.starts_at
+        offset = p.starts_at - dt.datetime.combine(p.starts_at.date(), dt.time())
+        days = _days_touched(p.starts_at, p.ends_at)
+        for d in comp[p.promo_code]:
+            st = dt.datetime.combine(d, dt.time()) + offset
+            days |= _days_touched(st, st + length)
+        out[p.promo_code] = days
+    return out
+
+
+def affected_promos(promos, comp: dict, stored_comp: dict, lo: dt.date, hi: dt.date) -> dict[str, str]:
+    """Promotions whose row can change when only the days [lo, hi) changed:
+    a window day falls in that range, or the comparison days moved (the
+    range's daily counts feed the choice), or the promotion has no stored row.
+    Returns {promo_code: reason}."""
+    out = {}
+    for code, days in window_days(promos, comp).items():
+        if code not in stored_comp:
+            out[code] = "no stored row"
+        elif sorted(stored_comp[code] or []) != comp[code]:
+            out[code] = "comparison days changed"
+        elif any(lo <= d < hi for d in days):
+            out[code] = "a window day is in the reprocessed month"
+    return out
+
+
+def _day_ranges(days) -> list[tuple[dt.date, dt.date]]:
+    """Sorted days collapsed into [start, end) ranges of consecutive days."""
+    out = []
+    for d in sorted(days):
+        if out and out[-1][1] == d:
+            out[-1] = (out[-1][0], d + dt.timedelta(days=1))
+        else:
+            out.append((d, d + dt.timedelta(days=1)))
+    return out
+
+
+def _in_days(col: str, days):
+    """A plain range predicate on the timestamp, so Iceberg can skip files by partition and column stats."""
+    cond = F.lit(False)
+    for a, b in _day_ranges(days):
+        cond = cond | ((F.col(col) >= F.lit(f"{a} 00:00:00").cast("timestamp"))
+                       & (F.col(col) < F.lit(f"{b} 00:00:00").cast("timestamp")))
+    return cond
+
+
 def trading_days(spark: SparkSession, s: Settings) -> set[dt.date]:
     """Days the storefront traded normally. The cut-over days 2025-07-12/13
     are not empty (258 and 87 events from sessions spanning midnight), so
@@ -73,16 +123,30 @@ def _windows(spark: SparkSession, promos, comp: dict) -> DataFrame:
         rows, "promo_code string, role string, day date, win_start timestamp, win_end timestamp, category string")
 
 
-def build(spark: SparkSession, s: Settings) -> DataFrame:
-    promos = spark.table(s.t("promotions")).orderBy("starts_at").collect()
-    active = trading_days(spark, s)
-    comp = comparison_days(promos, active)
+def build(spark: SparkSession, s: Settings, only: set[str] | None = None,
+          promos=None, comp: dict | None = None) -> DataFrame:
+    """The promotion table; with `only`, just those promotions' rows, reading
+    only the days their windows touch. Comparison days are always chosen
+    against ALL promotions (a promotion day is never a comparison day)."""
+    if promos is None:
+        promos = spark.table(s.t("promotions")).orderBy("starts_at").collect()
+    if comp is None:
+        comp = comparison_days(promos, trading_days(spark, s))
+    ev_all = spark.table(s.t("events"))
+    ol_all = spark.table(s.t("order_lines"))
+    p = spark.table(s.t("promotions"))
+    if only is not None:
+        promos = [x for x in promos if x.promo_code in only]
+        days = set().union(*window_days(promos, comp).values()) if promos else set()
+        ev_all = ev_all.where(_in_days("event_ts", days))
+        ol_all = ol_all.where(_in_days("order_ts", days))
+        p = p.where(F.col("promo_code").isin(sorted(only)))
     win = F.broadcast(_windows(spark, promos, comp))
     # a window never spans midnight except Black Friday's, which is exactly one
     # day, so (day = date of the instant) is an equi-join key for the range join
     in_cat = (F.col("w.category") == "ALL") | (F.col("e.category") == F.col("w.category"))
 
-    ev = spark.table(s.t("events")).alias("e")
+    ev = ev_all.alias("e")
     e = (ev.join(win.alias("w"), F.to_date("e.event_ts") == F.col("w.day"))
          .where((F.col("e.event_ts") >= F.col("w.win_start")) & (F.col("e.event_ts") < F.col("w.win_end")) & in_cat)
          .groupBy("w.promo_code", "w.role", "w.day").agg(
@@ -91,7 +155,7 @@ def build(spark: SparkSession, s: Settings) -> DataFrame:
              F.sum((F.col("e.event_type") == "purchase").cast("long")).alias("purchases"),
              F.countDistinct("e.session_id").alias("sessions")))
 
-    ol = spark.table(s.t("order_lines")).where("counts_as_sale").alias("e")
+    ol = ol_all.where("counts_as_sale").alias("e")
     ow = (ol.join(win.alias("w"), F.to_date("e.order_ts") == F.col("w.day"))
           .where((F.col("e.order_ts") >= F.col("w.win_start")) & (F.col("e.order_ts") < F.col("w.win_end"))))
     sale = ~F.col("e.is_free_gift")
@@ -108,7 +172,7 @@ def build(spark: SparkSession, s: Settings) -> DataFrame:
     gifts = (ow.where("e.is_free_gift").join(spark.table(s.t("products")).alias("p"), "product_id")
              .groupBy("w.promo_code", "w.role", "w.day")
              .agg(F.sum(F.col("p.list_price_ghs") * F.col("e.quantity")).alias("free_gift_value_ghs")))
-    dayrev = (spark.table(s.t("order_lines")).where("counts_as_sale")
+    dayrev = (ol_all.where("counts_as_sale")
               .groupBy(F.to_date("order_ts").alias("day")).agg(F.sum("net_revenue_ghs").alias("day_net_revenue_ghs")))
 
     keys = _windows(spark, promos, comp).select("promo_code", "role", "day")
@@ -124,7 +188,6 @@ def build(spark: SparkSession, s: Settings) -> DataFrame:
         *[F.avg(m).alias(f"base_{m}") for m in metrics],
         F.min("net_revenue_ghs").alias("base_net_revenue_min_ghs"),
         F.max("net_revenue_ghs").alias("base_net_revenue_max_ghs"))
-    p = spark.table(s.t("promotions"))
     r = p.join(promo, "promo_code", "left").join(base, "promo_code", "left")
 
     def lift(a, b):
@@ -177,9 +240,70 @@ PROMO_DDL = """CREATE TABLE IF NOT EXISTS {t} (
 USING iceberg TBLPROPERTIES ('format-version'='2')"""
 
 
-def refresh(spark: SparkSession, s: Settings):
-    spark.sql(PROMO_DDL.format(t=s.t("promo_performance")))
-    build(spark, s).writeTo(s.t("promo_performance")).overwrite(F.lit(True))
+FINGERPRINT = "kk.reference-fingerprint"
+
+
+def reference_fingerprint(spark: SparkSession, s: Settings) -> str:
+    """Order-independent content hash of the two reference tables the promotion
+    rows depend on (names, windows, categories; gift list prices)."""
+    parts = []
+    for name in ("promotions", "products"):
+        df = spark.table(s.t(name))
+        r = df.agg(F.count(F.lit(1)).alias("n"), F.bit_xor(F.xxhash64(*df.columns)).alias("h")).first()
+        parts.append(f"{name}:{r.n}:{r.h}")
+    return ";".join(parts)
+
+
+INPUTS = "kk.input-snapshots"
+
+
+def _main_and_parent(spark: SparkSession, t: str) -> tuple[str, str]:
+    r = spark.sql(f"SELECT r.snapshot_id id, s.parent_id parent FROM {t}.refs r JOIN {t}.snapshots s "
+                  "ON s.snapshot_id = r.snapshot_id WHERE r.name = 'main'").first()
+    return (str(r.id), str(r.parent)) if r else ("none", "none")
+
+
+def _prop(spark: SparkSession, t: str, key: str) -> str | None:
+    r = spark.sql(f"SHOW TBLPROPERTIES {t}").where(F.col("key") == key).first()
+    return r.value if r else None
+
+
+def refresh(spark: SparkSession, s: Settings, month: str | None = None) -> dict:
+    """Full refresh, or, for a month reprocess, only the promotions that month
+    can change (decisions/0005, runtime_report §6.3). Falls back to a full
+    refresh when the table is new or the reference data changed."""
+    t = s.t("promo_performance")
+    spark.sql(PROMO_DDL.format(t=t))
+    fp = reference_fingerprint(spark, s)
+    heads = {n: _main_and_parent(spark, s.t(n)) for n in ("events", "order_lines")}
+    inputs = ";".join(f"{n}:{heads[n][0]}" for n in heads)
+    stored_inputs = dict(x.split(":") for x in (_prop(spark, t, INPUTS) or "").split(";") if ":" in x)
+    # safe only if each fact table has at most this run's one commit since the table was last computed
+    one_step = all(stored_inputs.get(n) in heads[n] for n in heads)
+    stored = {r.promo_code: r.comparison_days for r in spark.table(t).select("promo_code", "comparison_days").collect()}
+    reason = ("full scope" if month is None else "table empty" if not stored
+              else "reference data changed" if _prop(spark, t, FINGERPRINT) != fp
+              else "fact tables changed outside this run" if not one_step else None)
+    if reason:
+        build(spark, s).writeTo(t).overwrite(F.lit(True))
+        info = {"mode": "full", "reason": reason}
+    else:
+        promos = spark.table(s.t("promotions")).orderBy("starts_at").collect()
+        comp = comparison_days(promos, trading_days(spark, s))
+        y, m = map(int, month.split("-"))
+        lo, hi = dt.date(y, m, 1), dt.date(y + (m == 12), m % 12 + 1, 1)
+        hit = affected_promos(promos, comp, stored, lo, hi)
+        if hit:
+            # row-level replace in one commit (overwrite-by-filter can only drop whole files, and all rows share one)
+            # at most one row per promotion: materialise it (MERGE from a view over Iceberg tables hits a Spark
+            # planner error, "No plan for TableReference")
+            new = build(spark, s, set(hit), promos, comp)
+            spark.createDataFrame(new.collect(), new.schema).createOrReplaceTempView("kk_promo_refreshed")
+            spark.sql(f"MERGE INTO {t} t USING kk_promo_refreshed n ON t.promo_code = n.promo_code "
+                      "WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *")
+        info = {"mode": "partial", "promotions": len(promos), "refreshed": len(hit), "affected": hit}
+    spark.sql(f"ALTER TABLE {t} SET TBLPROPERTIES ('{FINGERPRINT}'='{fp}', '{INPUTS}'='{inputs}')")
+    return info
 
 
 # ---------------------------------------------------------- daily summary

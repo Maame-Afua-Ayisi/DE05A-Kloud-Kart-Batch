@@ -258,3 +258,102 @@ def test_comparison_days_same_weekday_skip_promo_and_dark_days():
     assert all(d.weekday() == 2 for d in days)
     assert dt.date(2025, 6, 11) not in days and dt.date(2025, 6, 25) not in days
     assert days == [dt.date(2025, 5, 28), dt.date(2025, 6, 4), dt.date(2025, 7, 2), dt.date(2025, 7, 9)]
+
+
+# ------------------------------------------- promotion refresh after a month reprocess
+def test_affected_promos_and_day_ranges():
+    class P:
+        def __init__(self, code, s, e):
+            self.promo_code, self.starts_at, self.ends_at = code, s, e
+    a = P("A", dt.datetime(2025, 6, 18, 20), dt.datetime(2025, 6, 18, 22))
+    b = P("B", dt.datetime(2025, 8, 20, 20), dt.datetime(2025, 8, 20, 22))
+    c = P("C", dt.datetime(2025, 7, 30, 20), dt.datetime(2025, 7, 30, 22))      # comparison days reach into August
+    comp = {"A": [dt.date(2025, 6, 4), dt.date(2025, 6, 11), dt.date(2025, 6, 25), dt.date(2025, 7, 2)],
+            "B": [dt.date(2025, 8, 6), dt.date(2025, 8, 13), dt.date(2025, 8, 27), dt.date(2025, 9, 3)],
+            "C": [dt.date(2025, 7, 16), dt.date(2025, 7, 23), dt.date(2025, 8, 6), dt.date(2025, 8, 13)]}
+    stored = dict(comp)
+    june = promo.affected_promos([a, b, c], comp, stored, dt.date(2025, 6, 1), dt.date(2025, 7, 1))
+    assert set(june) == {"A"}
+    august = promo.affected_promos([a, b, c], comp, stored, dt.date(2025, 8, 1), dt.date(2025, 9, 1))
+    assert set(august) == {"B", "C"}                       # C: its comparison days are in August
+    moved = dict(stored, B=[dt.date(2025, 8, 6)])           # B's comparison days changed elsewhere
+    assert promo.affected_promos([a, b, c], comp, moved, dt.date(2025, 6, 1), dt.date(2025, 7, 1)) == {
+        "A": "a window day is in the reprocessed month", "B": "comparison days changed"}
+    assert set(promo.affected_promos([a, b, c], comp, {"A": comp["A"]}, dt.date(2025, 1, 1),
+                                     dt.date(2025, 2, 1))) == {"B", "C"}   # no stored row
+    assert promo._day_ranges([dt.date(2025, 6, 3), dt.date(2025, 6, 1), dt.date(2025, 6, 2), dt.date(2025, 6, 9)]) == [
+        (dt.date(2025, 6, 1), dt.date(2025, 6, 4)), (dt.date(2025, 6, 9), dt.date(2025, 6, 10))]
+
+
+def _promo_fixture(spark, s):
+    from kk import tables
+    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS lake.{s.namespace}")
+    for r in spark.sql(f"SHOW TABLES IN lake.{s.namespace}").collect():   # the Hadoop catalog has no CASCADE
+        spark.sql(f"DROP TABLE lake.{s.namespace}.{r.tableName} PURGE")
+    for stmt in tables.ddl(s):
+        spark.sql(stmt)
+    tables.migrate(spark, s)
+    days = [dt.date(2025, 5, 1) + dt.timedelta(days=i) for i in range(153)]          # May to September
+    ev = [(f"e{d}", f"s{d}", 1, "Fashion", "view", dt.datetime.combine(d, dt.time(20, 30)), "platform", "f")
+          for d in days]
+    spark.createDataFrame(ev, "event_id string, session_id string, product_id int, category string, "
+                              "event_type string, event_ts timestamp, source_system string, source_file string"
+                          ).createOrReplaceTempView("ev_in")
+    spark.sql(f"INSERT INTO {s.t('events')} (event_id, session_id, product_id, category, event_type, event_ts, "
+              "source_system, source_file) SELECT * FROM ev_in")
+    ol = [(f"o{d}", 1, 1, "Fashion", 1, Decimal("100.00"), Decimal("0.00"), Decimal("100.00"), False, False, True,
+           dt.datetime.combine(d, dt.time(20, 45)), "f") for d in days]
+    spark.createDataFrame(ol, "order_id string, line_no int, product_id int, category string, quantity int, "
+                              "gross_ghs decimal(14,2), discount_ghs decimal(12,2), net_revenue_ghs decimal(14,2), "
+                              "is_free_gift boolean, is_bulk_buyer boolean, counts_as_sale boolean, "
+                              "order_ts timestamp, source_file string").createOrReplaceTempView("ol_in")
+    spark.sql(f"INSERT INTO {s.t('order_lines')} (order_id, line_no, product_id, category, quantity, gross_ghs, "
+              "discount_ghs, net_revenue_ghs, is_free_gift, is_bulk_buyer, counts_as_sale, order_ts, source_file) "
+              "SELECT * FROM ol_in")
+    spark.sql(f"INSERT INTO {s.t('products')} (product_id, category, list_price_ghs) VALUES (1, 'Fashion', 50.00)")
+    spark.sql(f"INSERT INTO {s.t('promotions')} (promo_code, promo_name, category, discount_pct, starts_at, ends_at) "
+              "VALUES ('A', 'a', 'Fashion', 20, TIMESTAMP '2025-06-18 20:00:00', TIMESTAMP '2025-06-18 22:00:00'), "
+              "('B', 'b', 'Fashion', 20, TIMESTAMP '2025-08-20 20:00:00', TIMESTAMP '2025-08-20 22:00:00')")
+    promo.refresh_daily(spark, s, None)
+
+
+def _rows(df, like=None):
+    """Rows without computed_at; with `like`, cast to that table's column types first (a fresh build has
+    decimal lifts that the table stores as double)."""
+    if like is not None:
+        df = df.select([F.col(f.name).cast(f.dataType) for f in like.schema.fields])
+    return sorted((r.asDict() for r in df.drop("computed_at").collect()), key=lambda r: r["promo_code"])
+
+
+def test_month_refresh_recomputes_only_affected_promos_and_equals_full(spark):
+    from kk.config import Settings
+    s = Settings(namespace="kk_unit_promo")
+    _promo_fixture(spark, s)
+    t = s.t("promo_performance")
+    assert promo.refresh(spark, s)["mode"] == "full"
+    before = {r.promo_code: r for r in spark.table(t).collect()}
+    assert before["A"].comparison_days == [dt.date(2025, 6, 4), dt.date(2025, 6, 11), dt.date(2025, 6, 25),
+                                           dt.date(2025, 7, 2)]
+    # a June reprocess changes one line on one of A's comparison days (one commit, like the month job)
+    spark.sql(f"UPDATE {s.t('order_lines')} SET net_revenue_ghs = 500.00 WHERE order_id = 'o2025-06-25'")
+    info = promo.refresh(spark, s, "2025-06")
+    assert info["mode"] == "partial" and set(info["affected"]) == {"A"}
+    after = {r.promo_code: r for r in spark.table(t).collect()}
+    assert after["B"].computed_at == before["B"].computed_at               # B was not recomputed
+    assert after["A"].base_net_revenue_ghs == Decimal("200.00")             # (100 + 100 + 500 + 100) / 4
+    assert _rows(spark.table(t)) == _rows(promo.build(spark, s), spark.table(t))   # identical to a full rebuild
+
+
+def test_month_refresh_falls_back_to_full_when_inputs_are_not_one_step(spark):
+    from kk.config import Settings
+    s = Settings(namespace="kk_unit_promo")
+    _promo_fixture(spark, s)
+    promo.refresh(spark, s)
+    spark.sql(f"UPDATE {s.t('products')} SET list_price_ghs = 60.00")          # reference data changed
+    assert promo.refresh(spark, s, "2025-06") == {"mode": "full", "reason": "reference data changed"}
+    spark.sql(f"UPDATE {s.t('order_lines')} SET net_revenue_ghs = 1.00 WHERE order_id = 'o2025-08-20'")
+    spark.sql(f"UPDATE {s.t('order_lines')} SET net_revenue_ghs = 2.00 WHERE order_id = 'o2025-08-21'")
+    info = promo.refresh(spark, s, "2025-06")                                 # two commits: not this run's alone
+    assert info == {"mode": "full", "reason": "fact tables changed outside this run"}
+    t = spark.table(s.t("promo_performance"))
+    assert _rows(t) == _rows(promo.build(spark, s), t)

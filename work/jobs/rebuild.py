@@ -148,7 +148,9 @@ def main():
             s.t("reconciliation")).append()
         if not a.skip_summaries:
             promo.refresh_daily(spark, s, month)
-            promo.refresh(spark, s)
+            run.detail["promo_refresh"] = promo.refresh(spark, s, month)
+            print(f"[promo] {run.detail['promo_refresh']['mode']} refresh: "
+                  f"{run.detail['promo_refresh'].get('refreshed', 'all')} promotions")
             run.detail["promo_performance_snapshot"] = last_commit(spark, s.t("promo_performance"))[0]
         for r in recon:
             print(f"[recon] {r[2]:<12} {r[4]:<8} {r[5]:<45} {r[6]:>14,}")
