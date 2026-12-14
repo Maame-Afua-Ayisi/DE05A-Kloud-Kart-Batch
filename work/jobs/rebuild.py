@@ -12,7 +12,7 @@ during that write (Observations) or on the branch, together with the
 reconciliation. Only if everything passes is the reference data replaced and
 `main` fast-forwarded to the branch, one commit per table; readers of `main`
 never see unaudited rows. A failed audit leaves the branch for inspection
-(runbooks/recovery.md#audit-branch).
+(runbooks/recovery.md §7).
 """
 import argparse
 import os
@@ -67,7 +67,7 @@ def audit(what, problems, branch):
     if problems:
         raise AuditFailure(
             f"{what.upper()} AUDIT FAILED - nothing was published; the rows are staged on branch "
-            f"'{branch}' for inspection (runbooks/recovery.md#audit-branch):\n  " + "\n  ".join(problems[:30]))
+            f"'{branch}' for inspection (runbooks/recovery.md §7):\n  " + "\n  ".join(problems[:30]))
 
 
 def publish(spark, s, branch, products_src, promotions_src):
@@ -131,16 +131,18 @@ def rebuild(spark, s, month, skip_summaries=False):
 
         # ---------------------------------------------------------- events
         obs_e, aud_e = Observation("events"), Observation("events_audit")
-        staged_write(curate.curate_events(raw_e, products_src, obs_e, aud_e, s.late_days),
+        staged_write(curate.curate_events(raw_e, products_src, obs_e, aud_e),
                      on_branch("events"), month_cond("event_ts", month),
                      lambda: curate.preflight_events(raw_e, products_src, s.late_days))
         snap_e, sum_e = last_commit(spark, s.t("events"))
         m_e = obs_e.get
         run.detail["events"] = {"snapshot": snap_e, **m_e, **sum_e}
         ev_t = spark.table(on_branch("events"))
-        audit("events", curate.event_audit_problems(aud_e.get, s.late_days) + curate.price_ratio_problems(
-            ev_t.where(month_cond("event_ts", month)), products_src, "price_ghs",
-            curate.EVENT_FOLDER, curate.EVENT_PRICE_RATIO, "shown price"), branch)
+        stats = curate.file_stats(ev_t.where(month_cond("event_ts", month)), products_src, "price_ghs", "event_ts")
+        audit("events", curate.event_audit_problems(aud_e.get)
+              + curate.too_late_problems(stats, curate.EVENT_FOLDER, s.late_days)
+              + curate.price_ratio_problems(stats, curate.EVENT_FOLDER, curate.EVENT_PRICE_RATIO, "shown price"),
+              branch)
         if month is None:
             footer = contracts.footer_rows(fam_e["click_legacy"] + fam_e["click_platform"])
             rec("clickstream", "raw", "rows in export files (footers)", footer)
@@ -173,7 +175,8 @@ def rebuild(spark, s, month, skip_summaries=False):
         run.detail["order_lines"] = {"snapshot": snap_o, **m_o, **sum_o}
         ol_t = spark.table(on_branch("order_lines")).where(month_cond("order_ts", month))
         audit("order lines", curate.order_audit_problems(aud_o.get) + curate.price_ratio_problems(
-            ol_t, products_src, "unit_price_ghs", curate.ORDER_FOLDER, curate.ORDER_PRICE_RATIO, "unit price"), branch)
+            curate.file_stats(ol_t, products_src, "unit_price_ghs"),
+            curate.ORDER_FOLDER, curate.ORDER_PRICE_RATIO, "unit price"), branch)
         if month is None:
             footer = contracts.footer_rows(fam_o["orders_legacy"] + fam_o["orders_platform"])
             rec("orders", "raw", "rows in export files (footers)", footer)
@@ -214,7 +217,7 @@ def rebuild(spark, s, month, skip_summaries=False):
     except BaseException as e:
         if "audit_branch" in run.detail and "published" not in run.detail:
             print(f"[audit] nothing published; branch '{branch}' left on {', '.join(STAGED)} "
-                  "(runbooks/recovery.md#audit-branch)", flush=True)
+                  "(runbooks/recovery.md §7)", flush=True)
         run.fail(e)
         raise
 

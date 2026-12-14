@@ -5,6 +5,8 @@ the reconciliation can prove raw = curated + removed-with-reason.
 """
 from __future__ import annotations
 
+import calendar
+import datetime as dt
 import re
 
 from pyspark.sql import DataFrame, Observation, Window
@@ -58,15 +60,45 @@ def _too_late(late_days: int):
             F.trunc(F.to_date("event_ts"), "MM")) > 1).otherwise(F.lit(False))
 
 
-def event_audit_problems(m: dict, late_days: int) -> list[str]:
+def arrived_too_late(source_file: str, event_month: dt.date, late_days: int) -> bool:
+    """The rule of _too_late, for one (file, event month) group: the audit
+    evaluates it on a few thousand groups instead of on every row."""
+    m = re.search(r"ingest_date=(\d{4})-(\d{2})-(\d{2})", source_file)
+    if m:
+        last = event_month.replace(day=calendar.monthrange(event_month.year, event_month.month)[1])
+        return (dt.date(*map(int, m.groups())) - last).days > late_days
+    m = re.search(r"year=(\d{4})/month=(\d{2})", source_file)
+    if m:
+        y, mo = map(int, m.groups())
+        return (y - event_month.year) * 12 + (mo - event_month.month) > 1
+    return False
+
+
+def event_audit_problems(m: dict) -> list[str]:
     """Read the counters curate_events(audit=...) collected during the write."""
-    bad = []
-    if m["unknown_product"]:
-        bad.append(f"{m['unknown_product']} events for products not in the catalogue")
-    if m["too_late"]:
-        bad.append(f"{m['too_late']} events arrived later than the {late_days}-day late window; "
-                   "a single-month reprocess would miss them - raise KK_LATE_DAYS")
-    return bad
+    return [f"{m['unknown_product']} events for products not in the catalogue"] if m["unknown_product"] else []
+
+
+def file_stats(written: DataFrame, products: DataFrame, price_col: str, month_col: str | None = None) -> list:
+    """One small query on the rows just written (the audit branch): per file
+    (and event month), the sum and count of price / list price. Hash
+    aggregation in Spark; a few thousand rows reach the driver."""
+    ratio = F.col(price_col).cast("double") / F.col("list_price_ghs").cast("double")
+    keys = [F.col("source_file")] + ([F.trunc(month_col, "MM").alias("month")] if month_col else [])
+    return (written.select("source_file", "product_id", price_col, *([month_col] if month_col else []))
+            .join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
+            .groupBy(*keys).agg(F.sum(ratio).alias("s"), F.count(ratio).alias("n"),
+                                F.count(F.lit(1)).alias("rows")).collect())
+
+
+def too_late_problems(stats: list, folder_re: str, late_days: int) -> list[str]:
+    late: dict[str, int] = {}
+    for r in stats:
+        if arrived_too_late(r.source_file, r.month, late_days):
+            m = re.search(folder_re, r.source_file)
+            late[m.group(1) if m else r.source_file] = late.get(m.group(1) if m else r.source_file, 0) + r.rows
+    return [f"{f}: {n} events arrived later than the {late_days}-day late window; "
+            "a single-month reprocess would miss them - raise KK_LATE_DAYS" for f, n in sorted(late.items())]
 
 
 def order_audit_problems(m: dict) -> list[str]:
@@ -74,15 +106,9 @@ def order_audit_problems(m: dict) -> list[str]:
             for k in ("bad_customer", "bad_status", "bad_channel", "unknown_product", "bad_amount") if m[k]]
 
 
-def price_ratio_problems(written: DataFrame, products: DataFrame, price_col: str,
-                         folder_re: str, band: tuple[float, float], what: str) -> list[str]:
+def price_ratio_problems(per_file: list, folder_re: str, band: tuple[float, float], what: str) -> list[str]:
     """Mean price / list price per arrival folder over the rows just written
-    (a pesewas/cedis mix-up shows as a 100x ratio). Aggregated per file in
-    Spark, then per folder here: a few thousand rows reach the driver."""
-    ratio = F.col(price_col).cast("double") / F.col("list_price_ghs").cast("double")
-    per_file = (written.select("source_file", "product_id", price_col)
-                .join(F.broadcast(products.select("product_id", "list_price_ghs")), "product_id", "left")
-                .groupBy("source_file").agg(F.sum(ratio).alias("s"), F.count(ratio).alias("n")).collect())
+    (a pesewas/cedis mix-up shows as a 100x ratio), from file_stats."""
     folders: dict[str, list[float]] = {}
     for r in per_file:
         m = re.search(folder_re, r.source_file)
@@ -161,7 +187,7 @@ def preflight_orders(raw: DataFrame, products: DataFrame) -> dict:
 
 # --------------------------------------------------------------------- events
 def curate_events(raw: DataFrame, products: DataFrame, obs: Observation,
-                  audit: Observation | None = None, late_days: int = 7) -> DataFrame:
+                  audit: Observation | None = None) -> DataFrame:
     """Remove re-sent duplicates (same event_id), keeping the original
     delivery; add category. `obs` collects rows in / duplicates removed
     during the write itself, with no extra pass over the data. `audit`
@@ -177,9 +203,10 @@ def curate_events(raw: DataFrame, products: DataFrame, obs: Observation,
     cats = F.broadcast(products.select("product_id", "category", "list_price_ghs"))
     kept = ranked.where("_rn = 1").join(cats, "product_id", "left")
     if audit is not None:
+        # null checks only: per-row string work here costs ~40 s at 1x (the
+        # arrival-window rule needs the file name; it runs per file in too_late_problems)
         kept = kept.observe(audit, F.sum((F.col("product_id").isNotNull() & F.col("list_price_ghs").isNull())
-                                         .cast("long")).alias("unknown_product"),
-                            F.sum(_too_late(late_days).cast("long")).alias("too_late"))
+                                         .cast("long")).alias("unknown_product"))
     return (kept
             .select("event_id", "session_id", "customer_id", "product_id", "category", "event_type",
                     "event_ts", "price_ghs", "device", "city", "referrer", "order_id", "app_version",
