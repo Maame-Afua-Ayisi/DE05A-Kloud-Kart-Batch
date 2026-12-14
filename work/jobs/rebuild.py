@@ -130,8 +130,8 @@ def rebuild(spark, s, month, skip_summaries=False):
             spark.sql(f"ALTER TABLE {s.t(n)} CREATE BRANCH `{branch}`")
 
         # ---------------------------------------------------------- events
-        obs_e, aud_e = Observation("events"), Observation("events_audit")
-        staged_write(curate.curate_events(raw_e, products_src, obs_e, aud_e),
+        obs_e = Observation("events")
+        staged_write(curate.curate_events(raw_e, products_src, obs_e),
                      on_branch("events"), month_cond("event_ts", month),
                      lambda: curate.preflight_events(raw_e, products_src, s.late_days))
         snap_e, sum_e = last_commit(spark, s.t("events"))
@@ -139,7 +139,7 @@ def rebuild(spark, s, month, skip_summaries=False):
         run.detail["events"] = {"snapshot": snap_e, **m_e, **sum_e}
         ev_t = spark.table(on_branch("events"))
         stats = curate.file_stats(ev_t.where(month_cond("event_ts", month)), products_src, "price_ghs", "event_ts")
-        audit("events", curate.event_audit_problems(aud_e.get)
+        audit("events", curate.unknown_product_problems(stats, "events")
               + curate.too_late_problems(stats, curate.EVENT_FOLDER, s.late_days)
               + curate.price_ratio_problems(stats, curate.EVENT_FOLDER, curate.EVENT_PRICE_RATIO, "shown price"),
               branch)
@@ -174,9 +174,9 @@ def rebuild(spark, s, month, skip_summaries=False):
         m_o = obs_o.get
         run.detail["order_lines"] = {"snapshot": snap_o, **m_o, **sum_o}
         ol_t = spark.table(on_branch("order_lines")).where(month_cond("order_ts", month))
+        stats = curate.file_stats(ol_t, products_src, "unit_price_ghs")
         audit("order lines", curate.order_audit_problems(aud_o.get) + curate.price_ratio_problems(
-            curate.file_stats(ol_t, products_src, "unit_price_ghs"),
-            curate.ORDER_FOLDER, curate.ORDER_PRICE_RATIO, "unit price"), branch)
+            stats, curate.ORDER_FOLDER, curate.ORDER_PRICE_RATIO, "unit price"), branch)
         if month is None:
             footer = contracts.footer_rows(fam_o["orders_legacy"] + fam_o["orders_platform"])
             rec("orders", "raw", "rows in export files (footers)", footer)

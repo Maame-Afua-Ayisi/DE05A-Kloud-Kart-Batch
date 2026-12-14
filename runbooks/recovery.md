@@ -8,15 +8,18 @@
 
 - **Each table is replaced in one atomic commit.** A reader sees the old version or the new version, never half.
   A killed or failed job therefore **never** leaves a table half-written.
-- **One run writes several tables, one after another**, in this order:
+- **A rebuild writes `events` and `order_lines` to a branch first, not to the live tables** (write-audit-publish,
+  ADR 0007). The branch is called `audit_<run id>`. The value checks and the reconciliation run against it. Only
+  when all of them pass does the run publish, one table after another:
   1. `products`, `promotions`;
-  2. `events`;
-  3. `order_lines`;
-  4. `reconciliation`;
-  5. `daily_category_metrics`, `promo_performance`.
+  2. `events`, `order_lines`: `main` is moved to the audited branch (a pointer move, seconds), and the branch is
+     dropped;
+  3. `reconciliation`;
+  4. `daily_category_metrics`, `promo_performance`.
 
-  A run that dies between two of these can leave **tables from different runs**: for example, new events with old
-  order lines. Recovery means: re-run the same scope (§3). Every run is safe to repeat.
+  A run that fails or is killed **before** publishing leaves every live table as it was; at most an `audit_*`
+  branch is left behind (§7). A run that dies **during** steps 1–4 can leave tables from different runs, for
+  example new events with old summaries. Recovery means: re-run the same scope (§3). Every run is safe to repeat.
 - **The raw exports are never written to.** Recovery never involves them.
 
 ## §0 Before a full rebuild
@@ -94,6 +97,9 @@
    ./kk sql "SELECT name, snapshot_id FROM lake.kk.events.refs WHERE name = 'main'"
    ```
 
+   The same applies to a failed audit: the newest snapshot then belongs to the `audit_*` branch the run left
+   behind, not to `main` (§7).
+
 ## §2 A run was killed
 
 1. Confirm that no `spark-submit` is alive (§1, step 1). **Never do step 2 while a job may still be writing.**
@@ -113,8 +119,10 @@
 
    A plain `docker compose restart spark` does **not** remove them (tested: /tmp survives a restart); recreating
    the container (`docker compose up -d --force-recreate spark`) does.
-4. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
-5. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
+4. **Drop the run's audit branch, if it left one** (§7, step 3). A killed rebuild leaves its `audit_*` branch on
+   `events` and `order_lines` with whatever it had written; the live tables were not touched.
+5. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
+6. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
    invisible to readers and harmless. The weekly `./kk maintenance` (§6; run by hand, there is no scheduler) deletes them once they are older than 72
    hours. Iceberg refuses to delete orphans younger than 24 hours, because a running write's files look exactly the
    same. Do not work around that.
@@ -137,7 +145,8 @@ What a month run does:
   It does a full refresh instead (log: `[promo] full refresh: all promotions`, with the reason in the run log's
   `promo_refresh` detail) when the table is empty, `promotions` or `products` changed, or `events` / `order_lines`
   moved by more than this run's own commit since the last refresh, for example after a rollback or a correction.
-- It stops before writing if any raw file breaks its contract or preflight (§5).
+- It stops before reading any data if a raw file breaks its contract (§5). It stops before *publishing* if the
+  rows it wrote fail the audit or the reconciliation; they stay on an `audit_*` branch (§7).
 
 To prove that a re-run changed only what it should:
 
@@ -223,8 +232,9 @@ The message names the files, the columns, and the closest known contract.
    - Or **wait for a corrected export**, if the change is a mistake by the producer.
 4. **Never** loosen the check, read with schema inference, or edit the raw file.
 
-The same applies to a `PREFLIGHT FAILED` error, such as an unknown event name, a price unit change, a late arrival
-beyond the window, or an unknown status.
+The same applies to a `PREFLIGHT FAILED` or `AUDIT FAILED` error, such as an unknown event name, a price unit
+change, a late arrival beyond the window, or an unknown status. For those, nothing was published, and the rows the
+run wrote are kept on its audit branch for inspection (§7).
 
 ## §6 Routine maintenance (weekly, or after many re-runs)
 
@@ -237,3 +247,28 @@ It writes a report to `work/evidence/maintenance/<run>.json`.
 
 - Do **not** compact a wider range without `--where`. After a partition change, an unscoped compaction rewrites the
   whole history (ADR 0006).
+
+## §7 An audit failed: inspect, then drop the audit branch
+
+**Symptom.** The run is `FAILED` with `AUDIT FAILED - nothing was published; the rows are staged on branch
+'audit_rebuild_...'`, or a reconciliation error, and the log ends with `[audit] nothing published; branch ... left`.
+
+1. **Nothing to roll back.** `main` of every table is as it was before the run (check with the `refs` query in §1).
+2. **Look at what the run would have published.** The branch is a full table version, readable like any other:
+
+   ```bash
+   ./kk sql "SELECT name, snapshot_id FROM lake.kk.events.refs"
+   ./kk sql "SELECT source_file, count(*), avg(price_ghs) FROM lake.kk.events.branch_<branch> WHERE event_ts >= '2025-12-01' GROUP BY 1 ORDER BY 3 DESC LIMIT 20"
+   ```
+
+   The error names the folders or files; the branch shows the rows exactly as they were curated from them.
+3. **Drop the branch** once it is understood (it pins its data files until then; nothing else uses it):
+
+   ```bash
+   ./kk sql "ALTER TABLE lake.kk.events DROP BRANCH \`<branch>\`"
+   ./kk sql "ALTER TABLE lake.kk.order_lines DROP BRANCH \`<branch>\`"
+   ```
+
+   A run that failed in the events audit created the branch on both tables; drop it from both. The next maintenance
+   run removes the branch's files once they are older than 72 hours.
+4. Fix the cause as in §5, then re-run the scope (§3).
