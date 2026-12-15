@@ -56,7 +56,9 @@ phase. Readers of the table (Nana's report, Adwoa's queries, the summaries) only
   | Month 2025-12, 3× | 169.7 s | **136.4 s** (−20%); 138.7 s straight after a container restart |
 
   With this change the 3× month holds the 3-minute target with about 40 s of margin. The 3× full rebuild was not
-  re-measured (disk); about 1,510 s is estimated, still over 20 minutes.
+  re-measured at first (disk); on 12-15, after expiring benchmark snapshots, it took 1,668.1 s cold (1,762 s
+  before): still over 20 minutes. Less gained than at 1×, because the raw scan now pays the first read of the raw
+  files that the preflight used to pay (runtime report §6.3).
 - **The audit's own cost** is one query of about 18 s per full rebuild at 1×. Two first attempts were slower, and
   the stage reports showed why: per-row regular expressions inside the write (+40 s), then an extra Observation in
   the de-duplication stage (7–24 s). Both checks now run per file on the branch.

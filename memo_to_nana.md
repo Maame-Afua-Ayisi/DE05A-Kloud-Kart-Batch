@@ -54,8 +54,8 @@ costs.
 - If an export arrives in a new shape, nothing is published until a person has looked at it.
 - Adwoa has a ready-made day-by-category summary that answers her 90-day questions in under a tenth of a second.
 
-**If the business grows:** at three times today's data the figures stay correct, but the rebuild would take about
-25 minutes, beyond the agreed 20 (measured at 30 before the latest change; 25 is our estimate). A month would take
+**If the business grows:** at three times today's data the figures stay correct, but the rebuild takes about
+28 minutes, beyond the agreed 20 (measured). A month would take
 about 2¼ minutes, inside the agreed 3, also right after a restart. Around twice today's volume we will need more
 computing power. We will raise it before then.
 
