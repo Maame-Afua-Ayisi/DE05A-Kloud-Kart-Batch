@@ -25,8 +25,8 @@
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
-| Spark full rebuild | **492 s** median warm with write-audit-publish (A/B against the old code's 617 s, back to back; 521–593 s in earlier sets; target 1,200 s) at 1×; **1,762 s at 3× (misses; measured before write-audit-publish)** |
-| Spark one month | **72.9 s** median warm at 1× with write-audit-publish (A/B; 80–81 s median in the timing sets, 85–88 s cold; target 180 s); 215.9 s once on the first run after a machine restart, before the partial promotion refresh, not re-measured since. At 3×: **136.4 s** median warm, **138.7 s after a container restart (holds)**; 220.8 s before the partial promotion refresh and write-audit-publish |
+| Spark full rebuild | **492 s** median warm with write-audit-publish (A/B against the old code's 617 s, back to back; 521–593 s in earlier sets; target 1,200 s) at 1×; **1,668 s at 3× (misses; single cold run; 1,762 s before write-audit-publish)** |
+| Spark one month | **72.9 s** median warm at 1× with write-audit-publish (A/B; 80–81 s median in the timing sets, 85–88 s cold; target 180 s); 163.8 s as the first run after a machine reboot (215.9 s before these changes). At 3×: **136.4 s** median warm, **138.7 s after a container restart (holds)**; 220.8 s before the partial promotion refresh and write-audit-publish |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
 | Incidents | 4 real (disk full twice; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 

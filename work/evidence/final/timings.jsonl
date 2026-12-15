@@ -31,3 +31,5 @@
 {"label": "month_2025-12_wap_warm1", "status": "ok", "wall_seconds": 82.244026383, "git": "03d55e9"}
 {"label": "month_2025-12_wap_warm2", "status": "ok", "wall_seconds": 77.634718515, "git": "03d55e9"}
 {"label": "month_2025-12_wap_warm3", "status": "ok", "wall_seconds": 81.016936588, "git": "03d55e9"}
+{"label": "month_2025-12_first_after_host_reboot_2026-12-15", "status": "ok", "wall_seconds": 163.815983750, "git": "7bec861", "note": "first job after a host reboot (uptime ~6 min); no earlier read of the table files"}
+{"label": "full_3x_wap_cold", "status": "ok", "wall_seconds": 1668.056187255, "git": "7bec861"}

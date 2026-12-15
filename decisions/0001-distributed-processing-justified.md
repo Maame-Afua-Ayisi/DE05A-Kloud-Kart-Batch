@@ -17,7 +17,7 @@ container limits.
 | A. The pandas script, unchanged, on the 2 GiB laptop | `measure_container.py` | ❌ OOM after 27 s (largest surviving scale 0.04) | not run: fails at 1× |
 | A′. The same script on a "bigger laptop", 4 CPU / 6 GiB | same | ❌ OOM (largest surviving scale 0.1) | not run |
 | B. A careful single-machine rewrite (pyarrow + numpy, column pruning, window filtering) on 2 CPU / 2 GiB | `work/alternative/promo_report_lowmem.py` | ✅ 54.8 s, peak cgroup 2.00 GiB (at the limit) | ❌ OOM-killed after 131 s on 2 GiB; ✅ 158.3 s on 4 CPU / 6 GiB, again at the memory limit |
-| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kk rebuild --full` | ✅ 521–593 s median warm (two sets, runtime report §3), 633–655 s cold; 492 s with write-audit-publish (A/B, ADR 0007) | ✅ correct and reconciled, but 1,762 s: **misses the 20-min target**; month 220.8 s missed 3 min; with the partial promotion refresh and write-audit-publish 136.4 s median warm, 138.7 s after a restart (holds) |
+| C. Spark local mode + Iceberg, 4 CPU / 6 GiB | `./kk rebuild --full` | ✅ 521–593 s median warm (two sets, runtime report §3), 633–655 s cold; 492 s with write-audit-publish (A/B, ADR 0007) | ✅ correct and reconciled, but 1,762 s (1,668 s with write-audit-publish): **misses the 20-min target**; month 220.8 s missed 3 min; with the partial promotion refresh and write-audit-publish 136.4 s median warm, 138.7 s after a restart (holds) |
 
 Measured memory slope of A: 0.31–0.32 GiB per million events. Extrapolated (not measured): about 35 GiB at 1× and
 100 GiB at 3×.
