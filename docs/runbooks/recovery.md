@@ -44,14 +44,14 @@
    docker compose exec spark pgrep -a -x java
    ```
 
-   No output means no job is running. (Every job, including `./kk sql`, is one Java process in the Spark
+   No output means no job is running. (Every job, including `./kloudkart sql`, is one Java process in the Spark
    container. Do not match on "SparkSubmit" with `pgrep -f` inside `bash -c`: it matches its own command line.)
 
 2. **What does the run log say?** Every job writes a `RUNNING` row when it starts, and a `SUCCEEDED` or `FAILED`
    row when it ends.
 
    ```bash
-   ./kk sql "SELECT run_id, job, scope, status, started_at, finished_at, seconds FROM lake.kk.pipeline_runs ORDER BY started_at DESC LIMIT 12"
+   ./kloudkart sql "SELECT run_id, job, scope, status, started_at, finished_at, seconds FROM lake.kk.pipeline_runs ORDER BY started_at DESC LIMIT 12"
    ```
 
    | What you see for a `run_id` | Process alive? | Meaning |
@@ -65,7 +65,7 @@
 3. **Why did it fail?**
 
    ```bash
-   ./kk sql "SELECT get_json_object(detail,'$.error') FROM lake.kk.pipeline_runs WHERE run_id='<run_id>' AND status='FAILED'"
+   ./kloudkart sql "SELECT get_json_object(detail,'$.error') FROM lake.kk.pipeline_runs WHERE run_id='<run_id>' AND status='FAILED'"
    ```
 
    - `SCHEMA CONTRACT BROKEN …` or `PREFLIGHT FAILED …`: a raw export changed shape or meaning. **Nothing was
@@ -87,7 +87,7 @@
 4. **What did each table last commit, and when?**
 
    ```bash
-   ./kk sql "SELECT committed_at, snapshot_id, operation, summary['added-records'] added, summary['deleted-records'] deleted FROM lake.kk.events.snapshots ORDER BY committed_at DESC LIMIT 5"
+   ./kloudkart sql "SELECT committed_at, snapshot_id, operation, summary['added-records'] added, summary['deleted-records'] deleted FROM lake.kk.events.snapshots ORDER BY committed_at DESC LIMIT 5"
    ```
 
    Repeat for `order_lines` and `promo_performance`. A table whose last commit is older than the run's start was
@@ -97,7 +97,7 @@
    snapshot). To see which version readers get, ask the `main` branch:
 
    ```bash
-   ./kk sql "SELECT name, snapshot_id FROM lake.kk.events.refs WHERE name = 'main'"
+   ./kloudkart sql "SELECT name, snapshot_id FROM lake.kk.events.refs WHERE name = 'main'"
    ```
 
    The same applies to a failed audit: the newest snapshot then belongs to the `audit_*` branch the run left
@@ -109,7 +109,7 @@
 2. Mark the run as handled, so the maintenance job's safety check does not block on it:
 
    ```bash
-   ./kk sql "INSERT INTO lake.kk.pipeline_runs SELECT run_id, job, scope, 'ABANDONED', started_at, current_timestamp(), NULL, '{\"note\": \"process gone; <why>\"}' FROM lake.kk.pipeline_runs WHERE run_id = '<run_id>' AND status = 'RUNNING'"
+   ./kloudkart sql "INSERT INTO lake.kk.pipeline_runs SELECT run_id, job, scope, 'ABANDONED', started_at, current_timestamp(), NULL, '{\"note\": \"process gone; <why>\"}' FROM lake.kk.pipeline_runs WHERE run_id = '<run_id>' AND status = 'RUNNING'"
    ```
 
 3. **Remove Spark's leaked scratch directory.** A killed process cannot clean up its shuffle and spill files. They
@@ -126,15 +126,15 @@
    `events` and `order_lines` with whatever it had written; the live tables were not touched.
 5. Re-run the same scope (§3): `--full` or `--month YYYY-MM`, as in the run's `scope` column.
 6. **Leave the orphan files alone.** A killed write leaves data files that no snapshot references. They are
-   invisible to readers and harmless. The weekly `./kk maintenance` (§6; run by hand, there is no scheduler) deletes them once they are older than 72
+   invisible to readers and harmless. The weekly `./kloudkart maintenance` (§6; run by hand, there is no scheduler) deletes them once they are older than 72
    hours. Iceberg refuses to delete orphans younger than 24 hours, because a running write's files look exactly the
    same. Do not work around that.
 
 ## §3 Re-run, or re-run one month safely
 
 ```bash
-./kk rebuild --month 2025-11     # one month: about 1.5-2 minutes
-./kk rebuild --full              # everything: about 10 minutes
+./kloudkart rebuild --month 2025-11     # one month: about 1.5-2 minutes
+./kloudkart rebuild --full              # everything: about 10 minutes
 ```
 
 What a month run does:
@@ -167,34 +167,34 @@ The script records the snapshot ids, re-runs the month, then compares the month 
    forward by every successful run anyway).
 
    ```bash
-   ./kk sql "SELECT name, type, snapshot_id FROM lake.kk.order_lines.refs"
-   ./kk sql "SELECT committed_at, snapshot_id, operation FROM lake.kk.order_lines.snapshots ORDER BY committed_at DESC"
+   ./kloudkart sql "SELECT name, type, snapshot_id FROM lake.kk.order_lines.refs"
+   ./kloudkart sql "SELECT committed_at, snapshot_id, operation FROM lake.kk.order_lines.snapshots ORDER BY committed_at DESC"
    ```
 
    | Tag | Set by | Points at |
    |---|---|---|
    | `last-good` | every successful rebuild, on `events`, `order_lines`, `daily_category_metrics`, `promo_performance` | the state right after the last reconciled run |
-   | `fc-<date>-before` / `fc-<date>-after` | `./kk corrections` | before and after each Finance list |
-   | `cr-2026-12-before` / `cr-2026-12-after` | `./kk change-requests` | before and after the mid-lab change requests |
+   | `fc-<date>-before` / `fc-<date>-after` | `./kloudkart corrections` | before and after each Finance list |
+   | `cr-2026-12-before` / `cr-2026-12-after` | `./kloudkart change-requests` | before and after the mid-lab change requests |
 
 2. **Look before you move.** Time travel reads an old version without changing anything:
 
    ```bash
-   ./kk sql "SELECT count(*), sum(net_revenue_ghs) FROM lake.kk.order_lines VERSION AS OF 'last-good'"
+   ./kloudkart sql "SELECT count(*), sum(net_revenue_ghs) FROM lake.kk.order_lines VERSION AS OF 'last-good'"
    ```
 
 3. **Roll back.** This is a metadata change: instant, and itself reversible.
 
    ```bash
-   ./kk sql "CALL lake.system.set_current_snapshot(table => 'lake.kk.order_lines', ref => 'last-good')"
+   ./kloudkart sql "CALL lake.system.set_current_snapshot(table => 'lake.kk.order_lines', ref => 'last-good')"
    # or, by id:
-   ./kk sql "CALL lake.system.rollback_to_snapshot('lake.kk.order_lines', <snapshot_id>)"
+   ./kloudkart sql "CALL lake.system.rollback_to_snapshot('lake.kk.order_lines', <snapshot_id>)"
    ```
 
 4. **Recompute what is derived from it:**
 
    ```bash
-   ./kk summaries
+   ./kloudkart summaries
    ```
 
    This refreshes `daily_category_metrics` and `promo_performance` from the rolled-back tables (about 80 s at
@@ -231,7 +231,7 @@ The message names the files, the columns, and the closest known contract.
 3. **Decide.**
    - **Teach the pipeline the new shape.** Add a contract family in `work/pipeline/kloudkart/ingest/contracts.py` and its schema in
      `work/pipeline/kloudkart/ingest/schemas.py`. Map it in `work/pipeline/kloudkart/ingest/sources.py` onto the curated columns. Add a unit test with a tiny file in the
-     new shape (see `tests/test_pipeline_logic.py`). Run `./kk test`, then re-run the affected scope.
+     new shape (see `tests/test_pipeline_logic.py`). Run `./kloudkart test`, then re-run the affected scope.
    - Or **wait for a corrected export**, if the change is a mistake by the producer.
 4. **Never** loosen the check, read with schema inference, or edit the raw file.
 
@@ -242,8 +242,8 @@ run wrote are kept on its audit branch for inspection (§7).
 ## §6 Routine maintenance (weekly, or after many re-runs)
 
 ```bash
-./kk maintenance               # compact the last 35 days, rewrite manifests, expire >7-day snapshots (keep 10 + tags), remove orphans >72 h
-./kk maintenance --dry-run     # report what orphan clean-up would delete
+./kloudkart maintenance               # compact the last 35 days, rewrite manifests, expire >7-day snapshots (keep 10 + tags), remove orphans >72 h
+./kloudkart maintenance --dry-run     # report what orphan clean-up would delete
 ```
 
 It writes a report to `work/evidence/maintenance/<run>.json`.
@@ -260,16 +260,16 @@ It writes a report to `work/evidence/maintenance/<run>.json`.
 2. **Look at what the run would have published.** The branch is a full table version, readable like any other:
 
    ```bash
-   ./kk sql "SELECT name, snapshot_id FROM lake.kk.events.refs"
-   ./kk sql "SELECT source_file, count(*), avg(price_ghs) FROM lake.kk.events.branch_<branch> WHERE event_ts >= '2025-12-01' GROUP BY 1 ORDER BY 3 DESC LIMIT 20"
+   ./kloudkart sql "SELECT name, snapshot_id FROM lake.kk.events.refs"
+   ./kloudkart sql "SELECT source_file, count(*), avg(price_ghs) FROM lake.kk.events.branch_<branch> WHERE event_ts >= '2025-12-01' GROUP BY 1 ORDER BY 3 DESC LIMIT 20"
    ```
 
    The error names the folders or files; the branch shows the rows exactly as they were curated from them.
 3. **Drop the branch** once it is understood (it pins its data files until then; nothing else uses it):
 
    ```bash
-   ./kk sql "ALTER TABLE lake.kk.events DROP BRANCH \`<branch>\`"
-   ./kk sql "ALTER TABLE lake.kk.order_lines DROP BRANCH \`<branch>\`"
+   ./kloudkart sql "ALTER TABLE lake.kk.events DROP BRANCH \`<branch>\`"
+   ./kloudkart sql "ALTER TABLE lake.kk.order_lines DROP BRANCH \`<branch>\`"
    ```
 
    A run that failed in the events audit created the branch on both tables; drop it from both. The next maintenance

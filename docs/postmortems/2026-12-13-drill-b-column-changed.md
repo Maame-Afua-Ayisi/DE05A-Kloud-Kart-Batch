@@ -18,7 +18,7 @@ The raw exports are evidence and must not be changed. So the drill built its own
 - plus one **new arrival folder**, `clickstream/ingest_date=2026-10-03/` (since 2026-12-14: `2026-10-06`, a name the history does not have), holding a copy of a real platform file
   (`ingest_date=2026-09-30/part-00000.parquet`, 164,764 rows) with **`event_type` renamed to `event_name`**.
 
-It then ran `./kk rebuild --month 2026-09` against that root. The 2026-10-03 folder is inside the 7-day late-arrival
+It then ran `./kloudkart rebuild --month 2026-09` against that root. The 2026-10-03 folder is inside the 7-day late-arrival
 window for September, so the month picks it up.
 
 ## Timeline (UTC)

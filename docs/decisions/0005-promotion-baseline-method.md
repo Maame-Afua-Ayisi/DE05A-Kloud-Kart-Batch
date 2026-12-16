@@ -103,7 +103,7 @@ possible:
 - `kk.input-snapshots`: the `events` and `order_lines` snapshots of the last refresh. If either table moved by more
   than the one commit this month run made (for example a correction or a rollback in between), the refresh is full.
 
-`./kk summaries` and `./kk corrections` always refresh in full.
+`./kloudkart summaries` and `./kloudkart corrections` always refresh in full.
 
 - **Evidence:**
   - 1× and 3×: the table after a partial refresh equals a fresh full build in all 74 rows and every column except
@@ -112,4 +112,4 @@ possible:
 - **Effect:** month reprocess 105.4 → 80.3 s at 1×; at 3×, 220.8 s → 160.3 s warm median (188.9 s after a
   container restart). See runtime report §3 and §6.
 - **Cost if wrong:** if a change outside the month could move a promotion's row and the check above did not catch
-  it, that row would be stale until the next full refresh. `./kk summaries` repairs that in one run.
+  it, that row would be stale until the next full refresh. `./kloudkart summaries` repairs that in one run.

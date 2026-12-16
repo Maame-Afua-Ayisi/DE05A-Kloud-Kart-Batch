@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 M=${1:-2025-12}; OUT=work/evidence/drills/a_kill_mid_write; mkdir -p $OUT && chown -R 1000:100 work/evidence
-q() { ./kk sql "$@" 2>/dev/null | grep "|"; }
+q() { ./kloudkart sql "$@" 2>/dev/null | grep "|"; }
 state() {
   echo "## $1 ($(date -u +%FT%TZ))"
   q "SELECT 'events' t, snapshot_id, committed_at FROM (SELECT * FROM lake.kk.events.snapshots ORDER BY committed_at DESC LIMIT 1) UNION ALL SELECT 'order_lines', snapshot_id, committed_at FROM (SELECT * FROM lake.kk.order_lines.snapshots ORDER BY committed_at DESC LIMIT 1)"
@@ -15,7 +15,7 @@ state() {
   echo "parquet files on disk under kk/events/data: $(docker compose exec -T spark bash -c 'find /home/jovyan/lake/warehouse/kk/events/data -name "*.parquet" | wc -l')"
 }
 state "BEFORE" | tee $OUT/state.md
-./kk rebuild --month "$M" > $OUT/killed_run.log 2>&1 &
+./kloudkart rebuild --month "$M" > $OUT/killed_run.log 2>&1 &
 # wait until the events overwrite is actually writing files (Spark UI job named overwrite, tasks done > 0)
 for i in $(seq 600); do
   r=$(curl -s localhost:4040/api/v1/applications 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)[0]['id'])" 2>/dev/null || true)

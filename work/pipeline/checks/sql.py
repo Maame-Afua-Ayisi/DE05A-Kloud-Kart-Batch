@@ -1,4 +1,4 @@
-"""Ad-hoc Spark SQL against the lake catalog: ./kk sql "SELECT ..." [--json out.json]"""
+"""Ad-hoc Spark SQL against the lake catalog: ./kloudkart sql "SELECT ..." [--json out.json]"""
 import argparse
 import json
 import os

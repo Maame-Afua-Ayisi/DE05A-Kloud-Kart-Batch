@@ -2,7 +2,7 @@
 from the curated tables as they are now. Use after rolling a curated table
 back (docs/runbooks/recovery.md); rebuild and corrections already call this logic.
 
-    ./kk summaries
+    ./kloudkart summaries
 """
 import os
 import sys

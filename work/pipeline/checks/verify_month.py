@@ -4,7 +4,7 @@ leaves every other month untouched.
     spark-submit verify_month.py --month 2025-11 --events-snap <id> --orders-snap <id>
 
 The snapshot ids are the tables' current snapshots taken *before* the month
-was reprocessed (./kk sql "SELECT snapshot_id FROM lake.kk.events.snapshots ...").
+was reprocessed (./kloudkart sql "SELECT snapshot_id FROM lake.kk.events.snapshots ...").
 Checks, per table:
   1. rows of the month at the old snapshot EXCEPT ALL rows now  = 0, and vice versa;
   2. data files of every other month are the very same files (no rewrite).

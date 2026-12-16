@@ -47,7 +47,7 @@ Applying a correction:
 
 The correction is applied in two places:
 
-- by an Iceberg `MERGE` when a new list arrives (`./kk corrections`);
+- by an Iceberg `MERGE` when a new list arrives (`./kloudkart corrections`);
 - inline by every rebuild, from `kk.finance_corrections`, so a rebuild cannot "forget" a correction.
 
 Before and after each list, the job tags `order_lines` and `promo_performance`, so the effect can be shown with

@@ -2,11 +2,11 @@
 # Final measurements of the published pipeline (namespace kk), per the learning
 # path's method: 1 cold run (container restarted, OS page cache dropped) then 3
 # warm runs back to back. Nothing else runs meanwhile.
-#   tools/final_runs.sh full [runs...]            # ./kk rebuild --full  (default: cold warm1 warm2 warm3)
-#   tools/final_runs.sh month 2025-12 [runs...]   # ./kk rebuild --month
+#   tools/final_runs.sh full [runs...]            # ./kloudkart rebuild --full  (default: cold warm1 warm2 warm3)
+#   tools/final_runs.sh month 2025-12 [runs...]   # ./kloudkart rebuild --month
 #   TAG=after_reorder tools/final_runs.sh full     # labels full_after_reorder_cold, ...
 #   OUT=work/evidence/local/final ...              # evidence folder (default work/evidence/final)
-#   KK_NAMESPACE / KK_DATA_ROOT are passed through ./kk (3x: kk_3x, history,scale_2.0).
+#   KK_NAMESPACE / KK_DATA_ROOT are passed through ./kloudkart (3x: kk_3x, history,scale_2.0).
 # Runs on a Linux host (as in the cloud session) and on Windows Git Bash + Docker Desktop:
 # - the page cache dropped is the one the containers read through: the host's on Linux,
 #   Docker Desktop's VM otherwise (from a privileged one-off container; it shares the VM's kernel);
@@ -47,9 +47,9 @@ for i in $RUNS; do
   fi
   L="${KIND}${M:+_$M}${TAG:+_$TAG}_$i"   # TAG=... keeps an earlier set of runs from being overwritten
   if [[ $KIND == full ]]; then
-    S=$(date +%s.%N); ./kk rebuild --full > "$OUT/$L.log" 2>&1 && st=ok || st=failed
+    S=$(date +%s.%N); ./kloudkart rebuild --full > "$OUT/$L.log" 2>&1 && st=ok || st=failed
   else
-    S=$(date +%s.%N); ./kk rebuild --month "$M" > "$OUT/$L.log" 2>&1 && st=ok || st=failed
+    S=$(date +%s.%N); ./kloudkart rebuild --month "$M" > "$OUT/$L.log" 2>&1 && st=ok || st=failed
   fi
   W=$(awk -v s="$S" -v e="$(date +%s.%N)" 'BEGIN{printf "%.3f", e-s}')
   echo "{\"label\": \"$L\", \"status\": \"$st\", \"wall_seconds\": $W, \"git\": \"$(git rev-parse --short HEAD)\", \"namespace\": \"${KK_NAMESPACE:-kk}\", \"cache_dropped\": \"$cache\", \"free_gb_before\": $free, \"finished_utc\": \"$(date -u +%FT%TZ)\"}" >> "$OUT/timings.jsonl"

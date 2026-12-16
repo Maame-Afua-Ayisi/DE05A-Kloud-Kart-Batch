@@ -2,7 +2,7 @@
 
 - **Scope:** every raw export the generator wrote for cohort `cohort_1` at scale 1.0. That is 9,229 clickstream files,
   25 order export files, 3 reference/correction files, covering Oct 2024 to Sep 2026.
-- **How it was found:** `./kk diagnose` profiled every raw row, so nothing here is sampled. The output is
+- **How it was found:** `./kloudkart diagnose` profiled every raw row, so nothing here is sampled. The output is
   `work/evidence/diagnosis/history.json` (634 s run).
 - **How the effect was measured:** `work/experiments/impact.py` is a replica of the analyst's report that matches
   the analyst's own CSV exactly (74/74 promotions, 0 differences at scale 0.1). It then fixes one problem at a

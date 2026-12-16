@@ -9,7 +9,7 @@
 | Brief asks for | Where |
 |---|---|
 | Data findings, ranked; full reconciliation; decoys | [`docs/data_findings.md`](docs/data_findings.md) |
-| Pipeline: full rebuild, single month, promotion-performance table, maintenance job | `./kk rebuild --full`, `./kk rebuild --month YYYY-MM`, `kk.promo_performance`, `./kk maintenance` (see below) |
+| Pipeline: full rebuild, single month, promotion-performance table, maintenance job | `./kloudkart rebuild --full`, `./kloudkart rebuild --month YYYY-MM`, `kk.promo_performance`, `./kloudkart maintenance` (see below) |
 | 4–6 ADRs (7 written) | [`docs/decisions/`](docs/decisions/) |
 | Runtime report | [`docs/runtime_report.md`](docs/runtime_report.md) |
 | One-page memo to Nana (business language) | [`docs/memo_to_nana.md`](docs/memo_to_nana.md) |
@@ -52,20 +52,20 @@ docker compose run --rm spark python /home/jovyan/tools/generate_history.py --co
 
 ## Commands
 
-Every job runs inside the Spark container through `./kk`:
+Every job runs inside the Spark container through `./kloudkart`:
 
 | Command | What it does |
 |---|---|
-| `./kk rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR 0007) |
-| `./kk rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
-| `./kk corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
-| `./kk summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |
-| `./kk maintenance [--dry-run]` | Compaction (recent partitions), manifest rewrite, snapshot expiry, orphan clean-up |
-| `./kk change-requests` | One-off: applied CR-1 and CR-2 to the existing tables, with evidence |
-| `./kk diagnose [--root R]` | Profile every raw row (data_findings evidence) |
-| `./kk verify-month --month M --events-snap ID --orders-snap ID` | Prove a month reprocess matches the full rebuild and left other months untouched |
-| `./kk sql "SELECT …" [--json f]` | Ad-hoc SQL on the `lake` catalog |
-| `./kk test` | Unit tests (13) |
+| `./kloudkart rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR 0007) |
+| `./kloudkart rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
+| `./kloudkart corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
+| `./kloudkart summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |
+| `./kloudkart maintenance [--dry-run]` | Compaction (recent partitions), manifest rewrite, snapshot expiry, orphan clean-up |
+| `./kloudkart change-requests` | One-off: applied CR-1 and CR-2 to the existing tables, with evidence |
+| `./kloudkart diagnose [--root R]` | Profile every raw row (data_findings evidence) |
+| `./kloudkart verify-month --month M --events-snap ID --orders-snap ID` | Prove a month reprocess matches the full rebuild and left other months untouched |
+| `./kloudkart sql "SELECT …" [--json f]` | Ad-hoc SQL on the `lake` catalog |
+| `./kloudkart test` | Unit tests (13) |
 
 Environment variables passed through:
 
@@ -88,13 +88,13 @@ Environment variables passed through:
 
 ## Where things are
 
-Three layers: **documents** (`docs/`, what gets read and graded), **code** (`kk` + `work/`), and **evidence**
+Three layers: **documents** (`docs/`, what gets read and graded), **code** (`kloudkart` + `work/`), and **evidence**
 (`work/evidence/`, every number the documents quote).
 
 ```
 lab05a/
 ├── README.md                    this file
-├── kk                           the one command: ./kk <job>  (runs work/pipeline/... inside the Spark container)
+├── kloudkart                    the one command: ./kloudkart <job>  (runs work/pipeline/... inside the Spark container)
 │
 ├── docs/                        DELIVERABLES
 │   ├── data_findings.md           ranked data problems, reconciliation, decoys
@@ -108,16 +108,16 @@ lab05a/
 │
 ├── work/
 │   ├── pipeline/                THE PIPELINE (Spark + Iceberg)
-│   │   ├── commands/              jobs that WRITE to the curated tables, one per ./kk command
-│   │   │   ├── rebuild.py           ./kk rebuild --full | --month YYYY-MM
-│   │   │   ├── apply_corrections.py ./kk corrections
-│   │   │   ├── change_requests.py   ./kk change-requests  (one-off CR-1 / CR-2)
-│   │   │   ├── maintenance.py       ./kk maintenance
-│   │   │   └── summaries.py         ./kk summaries
+│   │   ├── commands/              jobs that WRITE to the curated tables, one per ./kloudkart command
+│   │   │   ├── rebuild.py           ./kloudkart rebuild --full | --month YYYY-MM
+│   │   │   ├── apply_corrections.py ./kloudkart corrections
+│   │   │   ├── change_requests.py   ./kloudkart change-requests  (one-off CR-1 / CR-2)
+│   │   │   ├── maintenance.py       ./kloudkart maintenance
+│   │   │   └── summaries.py         ./kloudkart summaries
 │   │   ├── checks/                READ-ONLY jobs, never change a table
-│   │   │   ├── diagnose.py          ./kk diagnose
-│   │   │   ├── verify_month.py      ./kk verify-month
-│   │   │   └── sql.py               ./kk sql
+│   │   │   ├── diagnose.py          ./kloudkart diagnose
+│   │   │   ├── verify_month.py      ./kloudkart verify-month
+│   │   │   └── sql.py               ./kloudkart sql
 │   │   └── kloudkart/             shared code, in the order data flows through it
 │   │       ├── config.py            paths, table names, tuned Spark settings
 │   │       ├── runlog.py            pipeline_runs: did a run finish?
@@ -126,7 +126,7 @@ lab05a/
 │   │       ├── clean/               2. CLEAN  curate.py (dedupe, latest export, clock fix, row accounting)
 │   │       └── publish/             3. WRITE  tables.py (Iceberg DDL + evolution), promo.py (promotion
 │   │                                          and daily summary tables)
-│   ├── tests/                   unit tests (./kk test)
+│   ├── tests/                   unit tests (./kloudkart test)
 │   ├── alternative/             the single-machine (no Spark) version, for ADR 0001
 │   ├── experiments/             one script per measurement: impact, layout, skew, improvement, verifiers
 │   └── evidence/                logs and results, one folder per topic
@@ -137,19 +137,19 @@ lab05a/
                                  generate_history.py, analyst_promo_report.py, README.resources.md
 ```
 
-How a full rebuild flows: `./kk rebuild --full` → `commands/rebuild.py` → `ingest/` (check and read the exports)
+How a full rebuild flows: `./kloudkart rebuild --full` → `commands/rebuild.py` → `ingest/` (check and read the exports)
 → `clean/` (curate, count every dropped row) → `publish/` (write to an audit branch, check, publish, then refresh
 the promotion and daily tables) → `runlog.py` (record SUCCEEDED).
 
 | Document | Built from |
 |---|---|
-| `docs/data_findings.md` | `./kk diagnose` + `work/experiments/impact.py` |
+| `docs/data_findings.md` | `./kloudkart diagnose` + `work/experiments/impact.py` |
 | `docs/runtime_report.md` | `tools/measure_container.py`, `tools/final_runs.sh`, `tools/tune_run.sh`, `work/experiments/layout.py`, `skew.py` |
 | `docs/decisions/0001` | `work/alternative/` + `work/evidence/volume_3x/` |
 | `docs/improvement.md` | `work/experiments/improvement.py` |
 | `docs/postmortems/` | `tools/drills/` + `work/evidence/drills/`, `work/evidence/incidents/` |
 
-Evidence logs written before 2026-12-16 show the old code paths (`work/jobs/...`, package `kk`): the code was
+Evidence logs written before 2026-12-16 show the old code paths (`work/jobs/...`, package `kk`, and the `./kk` command, now `./kloudkart`): the code was
 reorganised into `work/pipeline/` on that date without changing its behaviour (all unit tests pass unchanged).
 
 ## Rules this project keeps
