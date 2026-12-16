@@ -8,7 +8,7 @@ Measurement method, from the learning path:
 - tuning changed one thing per run, and failed attempts are kept.
 
 Every number below links to a raw log, JSON file or history-server stage report in `work/evidence/`. Times are wall
-clock of `./kk …` (spark-submit start to exit) unless marked "job" (`pipeline_runs.seconds`, which excludes JVM
+clock of `./kloudkart …` (spark-submit start to exit) unless marked "job" (`pipeline_runs.seconds`, which excludes JVM
 start-up).
 
 The shared `templates.md` measurement template was not in the provided materials. This report uses the fields the
@@ -110,14 +110,14 @@ The full rebuild covers:
 
 | Job | Limits | Cold (container restarted, page cache dropped) | Warm runs | **Median warm** | Target | Held? |
 |---|---|---|---|---|---|---|
-| `./kk rebuild --full` (12-13, before the drill-B fix) | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
-| `./kk rebuild --full` (12-14, **current code**, after the fix) | 4 / 6 GiB | 633.0 s | 521.2 s, 518.3 s, 529.1 s | **521.2 s (8.7 min)** | < 20 min | ✅ |
-| `./kk rebuild --full` (12-14, **write-audit-publish**, e68783c), A/B against the old code, warm only | 4 / 6 GiB | — | 541.2 s, 492.2 s, 487.2 s (old code in between: 617.0, 610.8, 643.2 s) | **492.2 s (8.2 min)** | < 20 min | ✅ |
-| `./kk rebuild --month 2025-12` (largest month, 6.79M events; 12-13, before the fix) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
-| `./kk rebuild --month 2025-12` (12-14, **current code**) | 4 / 6 GiB | 118.7 s‡ | 123.1 s, 105.4 s, 101.0 s | **105.4 s (1.8 min)** | < 3 min | ✅ |
+| `./kloudkart rebuild --full` (12-13, before the drill-B fix) | 4 CPU / 6 GiB | 655.1 s | 593.0 s, 571.7 s\*, 599.4 s | **593.0 s (9.9 min)** | < 20 min (1,200 s) | ✅ |
+| `./kloudkart rebuild --full` (12-14, **current code**, after the fix) | 4 / 6 GiB | 633.0 s | 521.2 s, 518.3 s, 529.1 s | **521.2 s (8.7 min)** | < 20 min | ✅ |
+| `./kloudkart rebuild --full` (12-14, **write-audit-publish**, e68783c), A/B against the old code, warm only | 4 / 6 GiB | — | 541.2 s, 492.2 s, 487.2 s (old code in between: 617.0, 610.8, 643.2 s) | **492.2 s (8.2 min)** | < 20 min | ✅ |
+| `./kloudkart rebuild --month 2025-12` (largest month, 6.79M events; 12-13, before the fix) | 4 / 6 GiB | 103.3 s | 97.9 s, 95.9 s, 94.6 s | **95.9 s (1.6 min)** | < 3 min (180 s) | ✅ |
+| `./kloudkart rebuild --month 2025-12` (12-14, **current code**) | 4 / 6 GiB | 118.7 s‡ | 123.1 s, 105.4 s, 101.0 s | **105.4 s (1.8 min)** | < 3 min | ✅ |
 | … first run after a **host restart** (first read of the table files since the restart) | 4 / 6 GiB | 215.9 s | | | < 3 min | ❌ |
-| `./kk rebuild --month 2025-12` (12-14, **partial promotion refresh**, commit 394f5dc) | 4 / 6 GiB | 85.6 s | 82.0 s, 80.3 s, 76.9 s | **80.3 s (1.3 min)** | < 3 min | ✅ |
-| `./kk rebuild --month 2025-12` (12-14, **write-audit-publish**, 03d55e9) | 4 / 6 GiB | 88.3 s | 82.2 s, 77.6 s, 81.0 s | **81.0 s (1.4 min)** | < 3 min | ✅ |
+| `./kloudkart rebuild --month 2025-12` (12-14, **partial promotion refresh**, commit 394f5dc) | 4 / 6 GiB | 85.6 s | 82.0 s, 80.3 s, 76.9 s | **80.3 s (1.3 min)** | < 3 min | ✅ |
+| `./kloudkart rebuild --month 2025-12` (12-14, **write-audit-publish**, 03d55e9) | 4 / 6 GiB | 88.3 s | 82.2 s, 77.6 s, 81.0 s | **81.0 s (1.4 min)** | < 3 min | ✅ |
 | … A/B against the old code, warm, back to back | 4 / 6 GiB | — | 72.9 s, 76.9 s, 68.8 s (old code in between: 82.4, 83.3, 78.7 s) | **72.9 s** (old 82.4 s) | < 3 min | ✅ |
 
 ‡ Cold under the method's conditions (container restarted, page cache dropped), taken after the table files had been

@@ -30,7 +30,7 @@ The curated tables were not damaged: no commit had been attempted.
 | Time | Event |
 |---|---|
 | 20:25:53 | The 3× rebuild (T7 settings) commits `kk_3x.events`: the last good state |
-| 20:39:28 | `./kk corrections` commits `kk_3x.order_lines` |
+| 20:39:28 | `./kloudkart corrections` commits `kk_3x.order_lines` |
 | 20:44:47 | T8 starts (`rebuild-20261213T204447-5cd850`, RUNNING row written); disk 31.3 GB used |
 | 20:44:50 | Reference tables rewritten (same content), as every rebuild does first |
 | ~20:59:20 | Kernel OOM killer kills the Java process during the de-duplication stage (134 of 192 tasks done); disk 52.2 GB used |

@@ -9,7 +9,7 @@ The only data rewrite is the back-fill of the reason onto the lines that were
 already corrected, which touches only the files holding those lines.
 Evidence: work/evidence/change_requests/<run>.json. Safe to run twice.
 
-    ./kk change-requests
+    ./kloudkart change-requests
 """
 import json
 import os

@@ -23,7 +23,7 @@ were, and old data files must not be rewritten just to change a definition.
 Both changes are **idempotent migrations** in `work/pipeline/kloudkart/publish/tables.py`: `NEW_COLUMNS` and `PARTITION_EVOLUTION`.
 
 - Every job runs them after `CREATE TABLE IF NOT EXISTS`, so a brand-new lake and the evolved lake end up identical.
-- `./kk change-requests` applied them once to the live tables, with before/after evidence and checks.
+- `./kloudkart change-requests` applied them once to the live tables, with before/after evidence and checks.
 
 **CR-1: add `correction_reason` to `order_lines`.**
 
@@ -44,7 +44,7 @@ Both changes are **idempotent migrations** in `work/pipeline/kloudkart/publish/t
   category per row makes her queries read kilobytes.
 
 **Optional: rewrite only the hot 90 days into the new layout.** This was done once with
-`./kk maintenance --tables events --where "event_ts >= TIMESTAMP '2026-07-01 00:00:00'" --rewrite-all`.
+`./kloudkart maintenance --tables events --where "event_ts >= TIMESTAMP '2026-07-01 00:00:00'" --rewrite-all`.
 
 ## What the checks showed (from the evidence file)
 
@@ -65,7 +65,7 @@ Both changes are **idempotent migrations** in `work/pipeline/kloudkart/publish/t
 
 **What happened.**
 
-- The first general `./kk maintenance` run after CR-2 compacted with no row filter.
+- The first general `./kloudkart maintenance` run after CR-2 compacted with no row filter.
 - Iceberg's `rewrite_data_files` treats every file written under an **older partition spec** as a rewrite candidate.
 - So it rewrote all 31 remaining monthly event files (1.65 GB) into 639 daily files. That run took 211 s for all
   tables, and it silently did the history rewrite the change request said to avoid.

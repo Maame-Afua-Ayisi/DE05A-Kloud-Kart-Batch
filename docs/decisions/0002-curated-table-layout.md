@@ -81,7 +81,7 @@ partition is written by one task into as few files as possible.
 - The first compaction attempt halved the file count and changed nothing else. Compaction obeys the table's own
   target size, which was the misconfiguration. Fixing the target and compacting again gave 26 files and the original
   speed.
-- So `kk maintenance` compaction is a safety net. The target size is the fix.
+- So `./kloudkart maintenance` compaction is a safety net. The target size is the fix.
 
 ## Consequences
 

@@ -15,7 +15,7 @@
 
 ## What was done
 
-`./kk rebuild --month 2025-12` was started. The script watched the Spark UI until the events overwrite job had
+`./kloudkart rebuild --month 2025-12` was started. The script watched the Spark UI until the events overwrite job had
 finished at least one write task. Then it killed the Spark driver with `kill -9`: no shutdown hooks, no `finally`
 blocks, like a container restart or an out-of-memory kill.
 
@@ -33,7 +33,7 @@ blocks, like a container restart or an out-of-memory kill.
 | 21:29:56 | §2 step 3: Spark's leaked scratch directory removed (508 MB of shuffle files + 46 MB) |
 | 21:30:12 | §2 step 4 / §3: month re-run with `tools/reprocess_and_verify.sh` |
 | 21:33:03 | Re-run SUCCEEDED (85.3 s job, 93.8 s wall). Verification: events and order lines for Dec 2025 **identical row for row** to the state before the drill; **0 files of other months changed** (701 event files, 23 order-line files) |
-| 21:34–21:38 | Runbook §4 rehearsed on `kk.order_lines`: roll back to the previous snapshot, `./kk summaries`, undo, `./kk summaries` again. Figures unchanged throughout (the two snapshots hold the same data) |
+| 21:34–21:38 | Runbook §4 rehearsed on `kk.order_lines`: roll back to the previous snapshot, `./kloudkart summaries`, undo, `./kloudkart summaries` again. Figures unchanged throughout (the two snapshots hold the same data) |
 
 ## What happened to the data
 
@@ -41,7 +41,7 @@ blocks, like a container restart or an out-of-memory kill.
   the last step. The driver died before it, so the table kept pointing at the previous snapshot. The month's row
   count and uniqueness were checked before and after.
 - **3 orphan data files** (from the one finished write task) remain under `kk/events/data`. No snapshot references
-  them. They are deleted by the weekly `./kk maintenance` (runbook §6, run by hand) once they are older than its 72-hour cut-off (§2 step 5).
+  them. They are deleted by the weekly `./kloudkart maintenance` (runbook §6, run by hand) once they are older than its 72-hour cut-off (§2 step 5).
   Iceberg itself refuses a cut-off under 24 hours, because the files of a write still running look the same.
 - **One RUNNING row with no end row** in `pipeline_runs`, now followed by an `ABANDONED` row with a note. History is
   appended, never edited.

@@ -33,9 +33,9 @@ assert os.path.realpath(out).startswith(os.path.realpath(dst) + "/"), f"refusing
 pq.write_table(t, out)
 print("drill file from", f, "rows", t.num_rows, "columns", t.column_names)
 PY
-q() { ./kk sql "$@" 2>/dev/null | grep "|"; }
+q() { ./kloudkart sql "$@" 2>/dev/null | grep "|"; }
 snaps() { q "SELECT 'events' t, snapshot_id, committed_at FROM (SELECT * FROM lake.kk.events.snapshots ORDER BY committed_at DESC LIMIT 1) UNION ALL SELECT 'products', snapshot_id, committed_at FROM (SELECT * FROM lake.kk.products.snapshots ORDER BY committed_at DESC LIMIT 1) UNION ALL SELECT 'promotions', snapshot_id, committed_at FROM (SELECT * FROM lake.kk.promotions.snapshots ORDER BY committed_at DESC LIMIT 1)"; }
 { echo "## BEFORE"; snaps; } | tee $OUT/state.md
-KK_DATA_ROOT=/home/jovyan/data/drill_b ./kk rebuild --month 2026-09 > $OUT/run.log 2>&1 && echo "run: ok" || echo "run: FAILED (exit $?)" | tee -a $OUT/state.md
+KK_DATA_ROOT=/home/jovyan/data/drill_b ./kloudkart rebuild --month 2026-09 > $OUT/run.log 2>&1 && echo "run: ok" || echo "run: FAILED (exit $?)" | tee -a $OUT/state.md
 grep -A12 "SCHEMA CONTRACT\|PreflightFailure\|ContractViolation" $OUT/run.log | grep -v "^\s*at " | head -20 | tee -a $OUT/state.md
 { echo "## AFTER"; snaps; q "SELECT run_id, status, substr(get_json_object(detail,'$.error'),1,300) err FROM lake.kk.pipeline_runs ORDER BY started_at DESC LIMIT 2"; } | tee -a $OUT/state.md

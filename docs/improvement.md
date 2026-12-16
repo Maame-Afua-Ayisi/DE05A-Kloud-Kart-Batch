@@ -8,7 +8,7 @@
 - `promo_active`: whether a promotion touched the day.
 
 It is built from the curated tables by every rebuild, and refreshed for the month by every month reprocess
-(`work/pipeline/kloudkart/publish/promo.py`, `refresh_daily`). `./kk summaries` rebuilds it after a rollback.
+(`work/pipeline/kloudkart/publish/promo.py`, `refresh_daily`). `./kloudkart summaries` rebuilds it after a rollback.
 
 **Who it is for:** Adwoa. Her change request (CR-2) was "the last 90 days, by day and category". CR-2 changed the
 event table's partitioning so that such a query reads only 90 daily partitions (ADR 0006). This improvement goes one
@@ -39,7 +39,7 @@ matches in all four measures.
   rows are rewritten.
 - **Storage:** small: the 90 days above are 34 KB of files (about 11 KB a month).
 - **Consistency:** it is derived data. It is refreshed in the same run as the tables it comes from, and is tagged
-  `last-good` with them, so a rollback of the facts is followed by `./kk summaries` (runbook §4).
+  `last-good` with them, so a rollback of the facts is followed by `./kloudkart summaries` (runbook §4).
 - **Limits:** it answers day × category questions only. Anything finer (an hour, a product, a city) still goes to
   the event table, which CR-2 already made cheap for a 90-day window.
 
