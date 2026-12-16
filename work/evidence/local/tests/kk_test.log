@@ -1,0 +1,40 @@
+  WARNING: The scripts py.test and pytest are installed in '/home/jovyan/.local/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+../../../opt/conda/lib/python3.13/site-packages/anyio/pytest_plugin.py:14
+  /opt/conda/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+tests/test_pipeline_logic.py::test_unmapped_event_type_is_explained_and_nothing_published
+tests/test_pipeline_logic.py::test_late_arrival_fails_the_audit_and_nothing_published
+tests/test_pipeline_logic.py::test_unknown_product_fails_the_audit
+  /home/jovyan/work/tests/../jobs/kk/runlog.py:15: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    self.run_id = f"{job}-{dt.datetime.utcnow():%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:6]}"
+
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+tests/test_pipeline_logic.py::test_unmapped_event_type_is_explained_and_nothing_published
+tests/test_pipeline_logic.py::test_late_arrival_fails_the_audit_and_nothing_published
+tests/test_pipeline_logic.py::test_unknown_product_fails_the_audit
+  /home/jovyan/work/tests/../jobs/kk/runlog.py:17: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    self.started = dt.datetime.utcnow()
+
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+  /home/jovyan/work/tests/../jobs/kk/runlog.py:34: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    self._write("SUCCEEDED", dt.datetime.utcnow())
+
+tests/test_pipeline_logic.py::test_rebuild_publishes_only_after_the_audit_passes
+tests/test_pipeline_logic.py::test_unmapped_event_type_is_explained_and_nothing_published
+tests/test_pipeline_logic.py::test_late_arrival_fails_the_audit_and_nothing_published
+tests/test_pipeline_logic.py::test_unknown_product_fails_the_audit
+  /home/jovyan/work/tests/../jobs/kk/runlog.py:40: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    self._write("FAILED", dt.datetime.utcnow())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+21 passed, 16 warnings in 177.30s (0:02:57)
