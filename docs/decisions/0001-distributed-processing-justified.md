@@ -51,10 +51,12 @@ measurably misses the targets.
    machine, and again at that machine's memory limit. Its memory grows with the events inside promotion windows,
    and nothing in its design can spill. Spark on the same 6 GiB finishes the whole pipeline, correct and reconciled,
    because it spills (65 GiB through memory, 8.4 GiB to disk) instead of dying.
-4. **The targets hold with margin today.** Full rebuild 8.7–9.9 min against 20; one month 1.6–1.8 min against 3 (3.6 min on the first run after a machine restart, runtime report §3) (§3 of
-   the runtime report). **At 3× they do not** on this one container: 29.4 min and 3.7 min. So the justification
-   at 3× is "it still works and stays correct", not "it is fast enough". Fast enough at 3× needs about 1.5× the
-   compute for the rebuild, plus one code change for the month (runtime report §6.3).
+4. **The targets hold with margin today.** Full rebuild 8.2 min median warm with write-audit-publish (8.7–9.9 min
+   in the earlier timing sets) against 20; one month 1.2–1.5 min against 3, cold included (2.7 min on the first run after a
+   machine reboot). Runtime report §3 and §7. **At 3× on this one container, the month holds (136.4 s median warm,
+   138.7 s after a restart) and the rebuild does not (1,668 s = 27.8 min, one cold run).** So the justification at
+   3× is "it still works and stays correct, and the month target holds", not "it is fast enough". Fast enough at 3×
+   needs about 1.4× the compute for the rebuild (1,668 s / 1,200 s; runtime report §6.3 and §7).
 
 ## Where it flips
 
@@ -65,8 +67,9 @@ measurably misses the targets.
   - Disk: the full rebuild's shuffle files peak at several GB per 100M events after zstd (a real disk-full incident
     happened before compression; see the postmortem). Measured at 3×: +29 GB at the peak of a full rebuild.
   - Time: the rebuild scales almost linearly with raw rows (2.97× time for 3× rows); only the de-duplication grew
-    faster (4.0×, spill). **At about 2× today's volume** (linear estimate from the slower, same-day-as-3× set: 2 × 593 s ≈ 20 min) a single 4-CPU
-    container reaches the 20-minute limit. From there the choice is a bigger machine or a cluster. The same program
+    faster (4.0×, spill). **At about 2× today's volume** a single 4-CPU container reaches the 20-minute limit.
+    Two linear estimates agree: from the slower, same-day-as-3× set, 2 × 593 s ≈ 20 min; from the current code's
+    3× run, 1,200 s / (1,668 s / 3) ≈ 2.2× today's volume. From there the choice is a bigger machine or a cluster. The same program
     runs on either; only the launch settings change.
   - Memory: raising parallelism on the same 6 GiB container to remove the spill was tried and the process was
     killed (postmortem 2026-12-13-oom-kill-3x-tuning). More memory per core is part of the 3× answer, not only more
@@ -75,7 +78,7 @@ measurably misses the targets.
 ## Costs we accept
 
 - About 10 minutes of a 4-CPU machine for a full rebuild, against about 1 minute for B's report-only run.
-- A JVM, a container image and Iceberg metadata to operate: maintenance (`./kloudkart maintain`), snapshot expiry, a
+- A JVM, a container image and Iceberg metadata to operate: maintenance (`./kloudkart maintenance`), snapshot expiry, a
   runbook.
 - The engine's own overheads that do not shrink with the data: start-up (about 10 s), and until 12-14 a separate
   preflight scan of the raw data (about 100 s at 1×). It is now replaced by write-audit-publish (ADR 0007): rows go

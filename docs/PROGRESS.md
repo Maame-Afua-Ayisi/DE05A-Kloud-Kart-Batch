@@ -11,7 +11,7 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 5 | `data_findings.md`: ranked findings, impact, reconciliation, decoys | ✅ | Impact waterfall validated against the analyst's own CSV |
 | 6 | Pandas baseline: failure, peak memory, largest surviving scale | ✅ | `work/evidence/baseline/` |
 | 7 | Single-machine alternative, actually run | ✅ | `work/alternative/`; identical results for all 74 promotions |
-| 8 | Spark + Iceberg pipeline: full, month, promo table, corrections | ✅ | `./kloudkart …`; 13 unit tests |
+| 8 | Spark + Iceberg pipeline: full, month, promo table, corrections | ✅ | `./kloudkart …`; 21 unit tests (13 at first; the later rows added the rest) |
 | 9 | Month reprocess verified identical, nothing else touched | ✅ | `work/evidence/month_reprocess/` (4 months) |
 | 10 | Change requests CR-1 (reason) and CR-2 (partition evolution), no history rewrite | ✅ | ADR 0006; one maintenance mistake documented there |
 | 11 | Layout experiments (partitioning, codec, small files, compaction) | ✅ | ADR 0002, `work/evidence/layout/` |

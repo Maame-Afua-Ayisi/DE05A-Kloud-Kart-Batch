@@ -1,6 +1,6 @@
 # Memo: Did our promotions work? What two years of history say
 
-**To:** Nana, Kloud Kart · **From:** Data engineering · **Date:** 13 December 2026
+**To:** Nana, Kloud Kart · **From:** Data engineering · **Date:** 16 December 2026
 
 ## The short answer
 
@@ -47,17 +47,31 @@ costs.
 
 ## What is now in place
 
-- The two-year history rebuilds from the original exports in about 8 to 9 minutes; one month re-runs in under 1½,
-  without touching other months.
+- The two-year history rebuilds from the original exports in about 8 minutes, against the 20 agreed. One month
+  re-runs in about 1½ minutes (under 3 even on the first run after the machine restarts), without touching other
+  months.
 - Every original record is either kept or set aside with a stated reason.
 - Corrections keep the original value, the corrected value and the reason. Any earlier version can be restored.
 - If an export arrives in a new shape, nothing is published until a person has looked at it.
 - Adwoa has a ready-made day-by-category summary that answers her 90-day questions in under a tenth of a second.
 
-**If the business grows:** at three times today's data the figures stay correct, but the rebuild takes about
-28 minutes, beyond the agreed 20 (measured). A month would take
-about 2¼ minutes, inside the agreed 3, also right after a restart. Around twice today's volume we will need more
-computing power. We will raise it before then.
+## Do we need to pay for a cluster?
+
+**No, not today, and probably not at triple either.** All of the above runs on one ordinary machine, with time to
+spare. We tested triple today's data on that same machine:
+
+- The figures stay correct and every record is still accounted for.
+- Re-running one month still fits: about 2¼ minutes against the agreed 3.
+- A full rebuild does not: about 28 minutes against the agreed 20.
+
+The fix for that is a somewhat larger single machine, about 40% more processing power and more memory, not a
+rented cluster. By our measurements the current machine reaches its limit at roughly twice today's volume. With
+orders expected to triple within a year, plan that upgrade for the next six months or so.
+
+**The cheaper option we tried:** a slimmed-down version of Adwoa's report on a laptop gives the same promotion
+figures today, but only just fits in its memory, fails at triple, and gives no corrected, shareable history.
+Buying a bigger laptop would not have saved the original report: it still ran out of memory on a machine three
+times larger.
 
 ## What we recommend
 
