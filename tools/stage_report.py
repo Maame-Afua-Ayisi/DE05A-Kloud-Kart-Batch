@@ -9,9 +9,11 @@ spill (memory/disk), and the task-duration median vs max (skew).
 """
 import argparse
 import json
+import os
 import urllib.request
 
-H = "http://localhost:18080/api/v1"
+# HISTORY_PORT as in .env (the compose file's host port for the history server); default 18080.
+H = f"http://localhost:{os.environ.get('HISTORY_PORT', '18080')}/api/v1"
 
 
 def get(path):
