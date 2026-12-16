@@ -65,7 +65,7 @@ Every job runs inside the Spark container through `./kloudkart`:
 | `./kloudkart diagnose [--root R]` | Profile every raw row (data_findings evidence) |
 | `./kloudkart verify-month --month M --events-snap ID --orders-snap ID` | Prove a month reprocess matches the full rebuild and left other months untouched |
 | `./kloudkart sql "SELECT …" [--json f]` | Ad-hoc SQL on the `lake` catalog |
-| `./kloudkart test` | Unit tests (13) |
+| `./kloudkart test` | Unit tests (21) |
 
 Environment variables passed through:
 

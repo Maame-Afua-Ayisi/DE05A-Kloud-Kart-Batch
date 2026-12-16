@@ -24,6 +24,17 @@ brief names: what, where, limits, runs, median, cold, evidence.
 | Host | 15 GiB RAM, local SSD; one experiment at a time | |
 | Event logs | `/home/jovyan/lake/spark-events`, history server on :18080; stage tables made with `tools/stage_report.py` | |
 
+**Why the substitute image does not change what the numbers mean.** The pinned image
+(`quay.io/jupyter/pyspark-notebook:2026-07-13`) could not be pulled: quay.io was blocked by the network proxy where
+this work was done. The replacement is built from `docker/Dockerfile` with the same Spark (4.1.2) and Java (21) and
+the same paths, and it runs under the provided `docker-compose.yml`, which still supplies the Iceberg 1.11.0 runtime. Only the image name changed, through
+`SPARK_IMAGE` in `.env`. The constraint the brief sets is the **limits** (4 CPUs and 6 GB for Spark, 2 CPUs and
+2 GB for the Pandas baseline). Those come from the compose file, not the image, and were read back from the
+running containers with `docker inspect` before the measurements. What could differ is the Python library versions
+inside the image (listed above). They could shift the Pandas baseline's exact peak memory, not whether it fits: it
+was killed above scale 0.04 on 2 GiB and above 0.1 on 6 GiB, far short of the full history. To re-run on the pinned image, remove `SPARK_IMAGE`
+from `.env` and run `docker compose up -d`.
+
 **Data volume (scale 1.0, cohort_1):**
 
 - 9,229 clickstream files (2.06 GB) holding 107,923,388 raw events;
