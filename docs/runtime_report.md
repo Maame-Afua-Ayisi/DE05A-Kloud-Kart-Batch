@@ -1,20 +1,34 @@
-# Runtime report: Kloud Kart curated history
+# Rebuild and reprocess time report: Kloud Kart curated history
 
-Measurement method, from the learning path:
+## Target
 
-- the median of 3 warm runs, plus 1 cold run (Spark container restarted and the OS page cache dropped first);
-- CPU and memory limits stated beside every figure;
-- nothing else running at the same time;
-- tuning changed one thing per run, and failed attempts are kept.
+From the brief, measured inside the provided containers with their pinned limits (4 CPUs and 6 GB for Spark; 2 CPUs
+and 2 GB for the Pandas baseline):
 
-Every number below links to a raw log, JSON file or history-server stage report in `work/evidence/`. Times are wall
-clock of `./kloudkart …` (spark-submit start to exit) unless marked "job" (`pipeline_runs.seconds`, which excludes JVM
-start-up).
+- **Full rebuild** of the curated history from the raw exports: **under 20 minutes** (1,200 s).
+- **One month reprocessed** on its own, without touching the others: **under 3 minutes** (180 s).
+- Both answered at today's volume (1×) and at triple it (3×), with the Pandas baseline's failure, a single-machine
+  alternative, tuning and file-layout experiments measured alongside.
 
-The shared `templates.md` measurement template was not in the provided materials. This report uses the fields the
-brief names: what, where, limits, runs, median, cold, evidence.
+## Method
 
-## 0. Environment
+- **Hardware / container spec.** See the table and note below; every figure in this report states its limits.
+- **What was timed, from which event to which event.** Wall clock of `./kloudkart …`, from `spark-submit` start to
+  process exit, unless marked "job": `pipeline_runs.seconds`, from the job's start inside Spark to its SUCCEEDED
+  row, which excludes JVM start-up. Pandas and the single-machine alternative: container start to exit, measured
+  from outside by `tools/measure_container.py`.
+- **Runs, warm or cold, and which figure is reported.** The learning path's method: 1 cold run (Spark container
+  restarted and the OS page cache dropped first) plus 3 warm runs back to back, nothing else running; the **median
+  of the warm runs** is the headline figure and **Worst** is the slowest of all runs, cold included. Code changes
+  were measured as **A/B pairs**, old and new code alternately back to back, because sets taken hours apart differ
+  by up to 20% for the same work. 3× runs are single runs (about 30 minutes and up to 29 GB of disk each). With
+  3–4 runs per scenario no p95 can be estimated, so the p95 column is "—". Tuning changed one setting per run and
+  kept failed attempts.
+- **How to reproduce.** `tools/final_runs.sh full` and `tools/final_runs.sh month 2025-12` (1 cold + 3 warm, with
+  stage reports from the history server via `tools/stage_report.py`); `tools/ab_wap.sh` for A/B pairs;
+  `tools/tune_run.sh <label> "k=v;…"` for one tuning step; `tools/measure_container.py --service pandas` for the
+  baseline; `KK_DATA_ROOT=history,scale_2.0` for 3×. Results land in `work/evidence/<topic>/`, timings in each
+  folder's `timings.jsonl`.
 
 | | Spark | Pandas "laptop" |
 |---|---|---|
@@ -41,7 +55,25 @@ from `.env` and run `docker compose up -d`.
 - 25 order export files holding 5,310,290 raw lines;
 - curated: 107,493,893 events (1.6–1.9 GB as Iceberg/zstd) and 5,089,479 order lines (108 MB).
 
-## 1. The Pandas report fails: where, and how far it gets
+## Results
+
+| Scenario | Runs | Median | p95 | Worst | Target met? |
+|---|---|---|---|---|---|
+| Full rebuild, 1×, final code (write-audit-publish), A/B warm | 3 | **492.2 s (8.2 min)** | — | 541.2 s | ✅ < 1,200 s |
+| Full rebuild, 1×, final code, timing set (1 cold + 3 warm) | 4 | 535.8 s | — | 541.7 s (cold 498.3 s) | ✅ |
+| Full rebuild, 1×, before write-audit-publish, timing set | 4 | 521.2 s | — | 633.0 s (cold) | ✅ |
+| One month (2025-12, largest), 1×, final code, A/B warm | 3 | **72.9 s (1.2 min)** | — | 76.9 s | ✅ < 180 s |
+| One month, 1×, final code, timing set (1 cold + 3 warm) | 4 | 81.0 s | — | 88.3 s (cold) | ✅ |
+| One month, 1×, first run after a host reboot | 1 | 163.8 s | — | 163.8 s | ✅ (16 s margin) |
+| Full rebuild, 3×, final code, cold | 1 | **1,668.1 s (27.8 min)** | — | 1,668.1 s | ❌ missed by 7.8 min |
+| One month, 3×, final code (3 A/B warm + 1 after a container restart) | 4 | **136.4 s** | — | 138.7 s | ✅ |
+| Pandas report, unchanged, full history, 2 CPU / 2 GiB | 1 | — | — | OOM-killed after 27.3 s | ❌ largest surviving scale 0.04 |
+| Single-machine alternative (report only), 1×, 2 CPU / 2 GiB | 1 | 54.8 s | — | 54.8 s, at the memory limit | ✅ |
+| Single-machine alternative, 3×, 2 GiB / 6 GiB | 1 / 1 | — / 158.3 s | — | OOM after 131.0 s / at the limit | ❌ on 2 GiB, ✅ on 6 GiB |
+
+The subsections give every run behind these rows, the Spark UI evidence for where the time goes, and how 3× grows.
+
+### 1. The Pandas report fails: where, and how far it gets
 
 The analyst's script, unchanged, was run by `tools/measure_container.py`. The tool polls the container's cgroup
 every 0.25 s, records peak memory (cgroup usage and anonymous RSS) and reads the OOM-killed flag.
@@ -70,7 +102,7 @@ fit through the five surviving runs).
 
 The report's numbers are also wrong even where it survives (`data_findings.md`).
 
-## 2. A single-machine alternative, actually run (for ADR 0001)
+### 2. A single-machine alternative, actually run (for ADR-001)
 
 `work/alternative/promo_report_lowmem.py` is a rewrite of the same report, with the same corrections as the
 pipeline. It uses pyarrow + numpy and stays inside the 2 GiB laptop:
@@ -107,13 +139,13 @@ metrics, baseline averages compared at Spark's 1-decimal half-up rounding, money
 
 And it sits right at the memory limit, so its peak is a fragile margin, not a comfortable one.
 
-## 3. The same job in Spark: final numbers
+### 3. The same job in Spark at today's volume
 
 The full rebuild covers:
 
 - reference data;
 - contract checks on every raw file's footer; until 12-14 also a separate preflight pass over all raw rows, since
-  then an audit of the rows written to a branch before they are published (write-audit-publish, ADR 0007);
+  then an audit of the rows written to a branch before they are published (write-audit-publish, ADR-003);
 - events curated and written (`days(event_ts)`, about 730 files);
 - order lines curated (latest export, gateway correction, Finance corrections) and written;
 - reconciliation;
@@ -157,7 +189,7 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
     (`work/evidence/final/disk_first_touch_2026-12-14.md`);
   - why it matters: the month job reads the *whole* curated history to refresh the promotion table, so its time
     depends on how fast the whole table can be read. This is the same weakness that makes it miss the target at 3×
-    (§6.3), and it has the same fix: refresh only the promotions near the changed month.
+    (§4.3), and it has the same fix: refresh only the promotions near the changed month.
 - **Partial promotion refresh (commit 394f5dc).** The month job no longer recomputes the promotion table from the
   whole curated history. It recomputes only the promotions whose window or comparison days touch the reprocessed
   month (8 of 74 for 2025-12), reads only those days, and MERGEs the rows. It falls back to a full refresh when it
@@ -175,7 +207,7 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
     runs do. The other 85 s was start-up reading files for the first time since the reboot: about 40 s until Spark
     was running and about 35 s reading table metadata before the run began (normally 10-15 s in total). The same
     first-read slowness as on 12-14 now costs start-up time instead of a whole-history scan. The margin is 16 s.
-- **Write-audit-publish (commits 6017073, 1489cab, e68783c; ADR 0007).** The separate preflight pass over the raw
+- **Write-audit-publish (commits 6017073, 1489cab, e68783c; ADR-003).** The separate preflight pass over the raw
   rows is gone. Events and order lines are written to an Iceberg branch, audited there, reconciled, and only then
   published by moving `main`. The result is identical: after a full rebuild with the new code, `events` (107,493,893
   rows) and `order_lines` (5,089,479) have 0 differences in either direction from the tables the old code built
@@ -215,7 +247,7 @@ the same method (`TAG=after_reorder tools/final_runs.sh full`, commit b11f357; `
   - **Month at 1×:** the A/B saves 9.5 s (median 82.4 → 72.9 s, 12%; `work/evidence/wap/ab/month_2025-12_*_m_*`).
     The same-day timing set by the method (`month_2025-12_wap_*`: cold 88.3 s, median warm 81.0 s) does not show
     it against the morning's 80.3 s: a 10 s effect is inside the spread between sets taken hours apart.
-- **The 3× comparisons in §6 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
+- **The 3× comparisons in §4 keep the 593.0 s baseline**, because it ran on the same day and machine state as the
   3× runs.
 
 \* The wrapper's timing for warm2 was lost: the measuring shell hit a 30-minute background limit while the run was in
@@ -232,7 +264,7 @@ the month changed:
 | 2026-04 | 105.4 s |
 | 2026-09 (after CR-2) | 78.8 s job |
 
-### Spark UI evidence: final full rebuild (warm1, `work/evidence/final/full_warm1.md`)
+#### Spark UI evidence: final full rebuild (warm1, `work/evidence/final/full_warm1.md`)
 
 Application `local-1797189748506`, 589.4 s, 68 stages. The top stages by wall time:
 
@@ -268,67 +300,16 @@ How to read it:
   distribution by day that Iceberg requires for the write (about 20–31 tasks, max/p50 about 1.2–1.4).
   Together they are about 45% of executor time.
 - **Skew** appears only in the raw scans: max/p50 of 75–130. The cause is input files of very different sizes, not
-  hot keys (ADR 0004).
+  hot keys (ADR-004).
 - **Spill** is small after tuning: 1.3 GiB in memory, about 50 MiB to disk, all in the order-line de-duplication.
 
-## 4. Tuning: one change at a time
-
-Scratch namespace `kk_tune`, full rebuild, the same data each time. Stage reports are in
-`work/evidence/tuning/<label>.md`; timings in `timings.jsonl`, notes in `notes.jsonl`.
-
-Single-run noise: two identical-code runs (T2, T2b) and the spread of the final warm runs suggest **±20–30 s**.
-Differences smaller than that are treated as "no change".
-
-| Step | Hypothesis (from the previous stage report) | Change | Wall | Shuffle | Spill mem / disk | Verdict |
-|---|---|---|---|---|---|---|
-| v1 | first full build (before CR-2; monthly event files) | — | 702 s | 17.5 GB | 7.6 / 0.6 GB | baseline of the first version |
-| T0 | as built after CR-2 (daily event files) | settings: 64 shuffle partitions, AQE, 128m advisory | **577 s** | 17.3 GB | 5.3 / 0.4 GB | new baseline |
-| T1 | are my settings better than Spark's? | 200 partitions, 64m advisory (Spark defaults) | 600 s | 17.4 GB | 1.5 / 0.1 GB | +23 s: within noise. But **less spill**: AQE had squeezed the summary count-distinct into 6 tasks |
-| T2 | the absolute `source_file` path on every row inflates the dedupe shuffle | store the path relative to the data root (`regexp_extract` per row) | 662 s†, 634 s (T2b) | 17.2 GB | 7.0 / 0.6 GB | ❌ **rejected, reverted.** Shuffle −0.6%: lz4 already compresses repeated paths. The regex costs CPU on 108M rows (scan stage 66 → 103 s) |
-| T3 | `percentile_approx` over a decimal ratio is the costly part of preflight | mean of a double ratio (same 100× unit test) | 576 s | 17.3 GB | 7.0 / 0.6 GB | ✅ kept: preflight stage 114 → 97 s; total within noise |
-| T4 | the 4–6 GB spill comes from too few tasks after AQE coalescing | advisory 64m | 580 s | 17.3 GB | **1.3 / 0.1 GB** | ✅ kept: spill −81%; the summary stage leaves the top list |
-| T5 | a 9,199-task job just to list input files (29 s) | list on the driver (`parallelPartitionDiscovery.threshold`) | **549 s** | 17.3 GB | 1.3 / 0.1 GB | ✅ kept: the listing job is gone; −31 s |
-| — | (T5's first attempt) | | failed at 410 s | | | ❌ **disk full**: see postmortem 2026-12-13. Repeated after clean-up |
-| T6 | shuffle files (16 GB on disk at peak in the dedupe) will not fit at 3× | `spark.io.compression.codec=zstd` | 595 s | **8.7 GB** | 7.1 / 0.3 GB | ⚖️ shuffle −50% for +46 s CPU. Spill came back: AQE sizes by *compressed* bytes, so fewer, larger tasks |
-| T7 | counter T6's coarser tasks | zstd + advisory 32m | 595 s | 8.7 GB | 1.3 / 0.05 GB | ✅ **chosen**: spill fixed, shuffle halved; +45 s against T5 |
-| T8 (3×) | at 3× the de-duplication spills 65 GiB over 64 tasks (§6) | 192 shuffle partitions | killed at 881 s | — | none recorded | ❌ **process OOM-killed** (memory outside the 4 GiB heap). Not repeated; T7 kept. Postmortem 2026-12-13-oom-kill-3x-tuning |
-
-† T2's first run overlapped with an ad-hoc query in its last seconds (operator error); T2b is the clean repeat.
-
-**Why the final configuration is T7 and not the fastest (T5).**
-
-- T5 is 45 s faster today. But at 3× its two de-duplication shuffles would hold about 48 GB of shuffle files on disk
-  at once, more than the free disk. That is exactly the failure that already happened once.
-- T7 halves that, and keeps a run at 10 minutes, half the target.
-
-**Considered and not done** (the first was done later, on 12-14):
-
-- **Removing the separate preflight scan.** This could be done with an Iceberg write-audit-publish branch: write to a
-  branch, check, then publish. It would save about 100 s, at the cost of a more complex commit path. It is not needed
-  for the targets. **Done on 12-14 (ADR 0007, §3 "Write-audit-publish"): it saves about 125 s per full rebuild in a
-  back-to-back A/B.**
-- **One shuffle instead of two**, by de-duplicating within the write's day partitioning. Rejected: a re-sent event
-  with a different timestamp across midnight would survive as a duplicate. Correctness wins over 2 minutes.
-
-## 5. File-layout experiments (summary; full tables in ADR 0002)
-
-| Question | Measured answer |
-|---|---|
-| Month vs day partitions, events | Day reads a promo window from 3.2 MiB instead of 79 MiB, and the 90-day query 20% faster. Whole-history scan 51 s vs 60 s → **day** (CR-2) |
-| Day + category | 3,658 files of 0.36 MiB; one-category query 0.35 s vs 0.86 s; write +32% → **no** |
-| Order lines by day | 728 files of 150 KB; no gain on 90 days, full scan 1.07 vs 0.61 s → **stay monthly** |
-| zstd / snappy / gzip | snappy +43% bytes, gzip −3.5% bytes but +42% write time; reads similar → **zstd** |
-| Small files (2 MB target, 10,446 files of 0.18 MiB) | 90-day query 2.92 s vs 1.69 s |
-| … compaction with the bad target still set | 5,069 files; query still 2.95 s → ❌ failed attempt |
-| … compaction after fixing the target to 256 MiB | 26 files; query 1.34 s → the target size is the fix, compaction the safety net |
-
-## 6. Three times today's volume
+### 4. Three times today's volume
 
 The generator stops at scale 2.0, so "3×" is the full history plus a scale-2.0 copy, read together. The second copy's
 ids get a prefix (`r1-`) so the copies do not collide (`KK_DATA_ROOT=history,scale_2.0`). In total that is
 322,632,715 generator events.
 
-### 6.1 Results
+#### 4.1 Results
 
 | Job | Limits | Result | Wall | Target | Held? |
 |---|---|---|---|---|---|
@@ -358,7 +339,7 @@ month run, a 41-second miss is larger than the 1× month spread (94.6–103.3 s)
 
 The second copy's 3,685 Finance corrections were not applied in either Spark or the alternative (see §2).
 
-### 6.2 What grew, and how (1× warm1 vs 3×, stage reports)
+#### 4.2 What grew, and how (1× warm1 vs 3×, stage reports)
 
 | Stage | 1× wall s | 3× wall s | Ratio | Note |
 |---|---|---|---|---|
@@ -376,11 +357,11 @@ Peak disk use during the 3× rebuild: **+29.1 GB** above the starting point (25.
 the **promotion-table refresh over the whole curated history** (35.5 s + 28.3 s, 69 tasks each). That refresh
 grows with the whole history, not with the month.
 
-### 6.3 Could tuning alone meet the targets at 3×? (estimates, not measurements)
+#### 4.3 Could tuning alone meet the targets at 3×? (estimates, not measurements)
 
 - **Full rebuild.** If the de-duplication scaled linearly (3 × 126 s = 378 s instead of 502 s), the run would take
   about 1,762 − 124 = **about 1,640 s (27 min)**. That is still over 20 minutes: the linear stages alone (two raw scans,
-  the write) take about 880 s. Removing the separate preflight scan (write-audit-publish, §4) would save about
+  the write) take about 880 s. Removing the separate preflight scan (write-audit-publish, §6) would save about
   300 s more: **about 1,340 s**, still over. The attempt to remove the spill (T8) was killed for memory.
   *Update 12-14/15:* write-audit-publish was estimated here at about 1,510 s (preflight 307 s removed, audit about
   54 s added). **Measured on 12-15: 1,668.1 s (27.8 min), cold.** The estimate was too optimistic, and the stage
@@ -400,19 +381,18 @@ grows with the whole history, not with the month.
   dropped the cache. The first read's cost did not disappear; it moved into the scan. The two runs are also on
   different days, so part of the difference is machine state; with one run each, the 94 s gain is indicative only.
   **Conclusion: on one 4-CPU / 6 GiB container, the full rebuild does not fit in 20 minutes at 3×.** It needs about
-  1.4× more compute (1,668 / 1,200 s) (more cores, or a second machine), which is where a real cluster begins to pay off (ADR 0001).
+  1.4× more compute (1,668 / 1,200 s) (more cores, or a second machine), which is where a real cluster begins to pay off (ADR-001).
 - **Month.** The estimate was: without the two full-history summary stages (64 s), about 155 s. **This change is now
-  made and measured** (partial promotion refresh, §3 and §6.1): median warm **160.3 s**, close to the estimate, but
+  made and measured** (partial promotion refresh, §3 and §4.1): median warm **160.3 s**, close to the estimate, but
   the run straight after a container restart took **188.9 s** (application 185.6 s; the raw scan and preflight
   stages were 6.4 s and 5.0 s slower than warm). So at 3× the month is now *at* the target rather than inside it:
   20 s of margin warm, 9 s over after a restart. The remaining time is the month's own work (de-duplication 24.8 s,
   write 22.7 s, raw scans and preflight about 48 s in stages 2, 6 and 12), which grows with the month, not the history.
-  **Write-audit-publish, done next, closed the gap** (§6.1): in a back-to-back A/B the month took 136.4 s against
+  **Write-audit-publish, done next, closed the gap** (§4.1): in a back-to-back A/B the month took 136.4 s against
   169.7 s for the old code, and **138.7 s straight after a container restart**, against 188.9 s. The preflight
   stages (`collect`, 23.7 s and 7.8 s in the old code's pair 2) are gone.
 
-
-## 7. Did the targets hold?
+### 5. Did the targets hold?
 
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
@@ -427,5 +407,100 @@ a machine reboot is the tightest case: 163.8 s on 12-15 (215.9 s before the part
 of the extra in start-up while the storage reads files for the first time. **At 3× on the same container, the month now holds and the rebuild still misses.** The partial promotion
 refresh and write-audit-publish together brought the 3× month from 220.8 s to 136–139 s, including straight after a
 container restart. The rebuild target needs more compute: with write-audit-publish the 3× rebuild took 1,668 s (one cold run; 1,762 s
-before it), 7.8 minutes over. About 1.4× more compute (cores or a second machine) would be needed (ADR 0001).
+before it), 7.8 minutes over. About 1.4× more compute (cores or a second machine) would be needed (ADR-001).
 
+## Before / after
+
+Each row changed one thing; times are full rebuilds unless stated. Detail and stage reports in §6 and §7 and
+`work/evidence/tuning/`, `work/evidence/layout/`, `work/evidence/wap/`, `work/evidence/promo_refresh/`.
+
+| Query / stage | Before | After | Change |
+|---|---|---|---|
+| Adaptive execution and shuffle partitions (T1 → T0): Spark defaults (200 partitions, 64m advisory) vs 64 partitions + AQE, 128m | 600 s; spill 1.5 / 0.1 GB | 577 s; spill 5.3 / 0.4 GB | Within noise; **more spill**: AQE squeezed a count-distinct into 6 tasks |
+| AQE advisory partition size 128m → 64m (T4) | 576 s; spill 7.0 / 0.6 GB | 580 s; spill **1.3 / 0.1 GB** | Spill −81%, time within noise. Kept |
+| `percentile_approx` → mean of a double ratio in the raw check (T3) | check stage 114 s | 97 s | −17 s on the stage. Kept |
+| File listing: 9,199-task job → driver listing (T5) | 580 s | **549 s** | −31 s. Kept |
+| Shuffle codec lz4 → zstd (T6) | shuffle 17.3 GB | **8.7 GB**, 595 s | Shuffle −50% for +46 s CPU; spill returned (coarser tasks) |
+| zstd + advisory 32m (T7, chosen) | spill 7.1 / 0.3 GB (T6) | spill 1.3 / 0.05 GB, 595 s | Spill fixed with half the shuffle; +45 s vs T5, chosen so 3× fits on disk |
+| Relative `source_file` path (T2, rejected) | scan stage 66 s | 103 s; shuffle −0.6% | Reverted: the regex cost more than it saved |
+| 192 shuffle partitions at 3× (T8, rejected) | 64 partitions: 65 GiB spill | killed at 881 s | OOM-killed outside the heap. Not repeated |
+| Separate raw check pass → write-audit-publish (A/B, 1×) | 617.0 s | **492.2 s** | −125 s (−20%) |
+| Same, one month at 1× / at 3× (A/B) | 82.4 s / 169.7 s | **72.9 s / 136.4 s** | −12% / −20%; 3× month now holds |
+| Month: full promotion-table refresh → only affected promotions | 105.4 s (1×); 220.8 s (3×) | 80.3 s; 160.3 s | −24% / −27% |
+| Events partitioned by month → by day (CR-2): 2-hour promotion window | 0.37 s, 79 MiB read | 0.20 s, **3.2 MiB** | 25× fewer bytes |
+| Same: Adwoa's 90 days by day × category | 1.69 s, 287 MiB | 1.34 s, 246 MiB | −20% time, −14% bytes |
+| Compression snappy → zstd (monthly layout) | 2,654 MiB | 1,860 MiB | −30% storage, reads no slower |
+| Small files (2 MB target, 10,446 files) → 256 MiB target + compaction | 2.92 s on the 90-day query | 1.34 s, 26 files | The target size is the fix; compaction the safety net |
+| Adwoa's 90-day query: curated events → daily summary (improvement) | 1.517 s, 244 MiB | **0.086 s, 33 KiB** | 18× faster, identical result |
+
+### 6. Tuning steps: partitions, shuffle and adaptive execution, one change at a time
+
+Scratch namespace `kk_tune`, full rebuild, the same data each time. Stage reports are in
+`work/evidence/tuning/<label>.md`; timings in `timings.jsonl`, notes in `notes.jsonl`.
+
+Single-run noise: two identical-code runs (T2, T2b) and the spread of the final warm runs suggest **±20–30 s**.
+Differences smaller than that are treated as "no change".
+
+| Step | Hypothesis (from the previous stage report) | Change | Wall | Shuffle | Spill mem / disk | Verdict |
+|---|---|---|---|---|---|---|
+| v1 | first full build (before CR-2; monthly event files) | — | 702 s | 17.5 GB | 7.6 / 0.6 GB | baseline of the first version |
+| T0 | as built after CR-2 (daily event files) | settings: 64 shuffle partitions, AQE, 128m advisory | **577 s** | 17.3 GB | 5.3 / 0.4 GB | new baseline |
+| T1 | are my settings better than Spark's? | 200 partitions, 64m advisory (Spark defaults) | 600 s | 17.4 GB | 1.5 / 0.1 GB | +23 s: within noise. But **less spill**: AQE had squeezed the summary count-distinct into 6 tasks |
+| T2 | the absolute `source_file` path on every row inflates the dedupe shuffle | store the path relative to the data root (`regexp_extract` per row) | 662 s†, 634 s (T2b) | 17.2 GB | 7.0 / 0.6 GB | ❌ **rejected, reverted.** Shuffle −0.6%: lz4 already compresses repeated paths. The regex costs CPU on 108M rows (scan stage 66 → 103 s) |
+| T3 | `percentile_approx` over a decimal ratio is the costly part of preflight | mean of a double ratio (same 100× unit test) | 576 s | 17.3 GB | 7.0 / 0.6 GB | ✅ kept: preflight stage 114 → 97 s; total within noise |
+| T4 | the 4–6 GB spill comes from too few tasks after AQE coalescing | advisory 64m | 580 s | 17.3 GB | **1.3 / 0.1 GB** | ✅ kept: spill −81%; the summary stage leaves the top list |
+| T5 | a 9,199-task job just to list input files (29 s) | list on the driver (`parallelPartitionDiscovery.threshold`) | **549 s** | 17.3 GB | 1.3 / 0.1 GB | ✅ kept: the listing job is gone; −31 s |
+| — | (T5's first attempt) | | failed at 410 s | | | ❌ **disk full**: see postmortem 2026-12-13. Repeated after clean-up |
+| T6 | shuffle files (16 GB on disk at peak in the dedupe) will not fit at 3× | `spark.io.compression.codec=zstd` | 595 s | **8.7 GB** | 7.1 / 0.3 GB | ⚖️ shuffle −50% for +46 s CPU. Spill came back: AQE sizes by *compressed* bytes, so fewer, larger tasks |
+| T7 | counter T6's coarser tasks | zstd + advisory 32m | 595 s | 8.7 GB | 1.3 / 0.05 GB | ✅ **chosen**: spill fixed, shuffle halved; +45 s against T5 |
+| T8 (3×) | at 3× the de-duplication spills 65 GiB over 64 tasks (§4) | 192 shuffle partitions | killed at 881 s | — | none recorded | ❌ **process OOM-killed** (memory outside the 4 GiB heap). Not repeated; T7 kept. Postmortem 2026-12-13-oom-kill-3x-tuning |
+
+† T2's first run overlapped with an ad-hoc query in its last seconds (operator error); T2b is the clean repeat.
+
+**Why the final configuration is T7 and not the fastest (T5).**
+
+- T5 is 45 s faster today. But at 3× its two de-duplication shuffles would hold about 48 GB of shuffle files on disk
+  at once, more than the free disk. That is exactly the failure that already happened once.
+- T7 halves that, and keeps a run at 10 minutes, half the target.
+
+**Considered and not done** (the first was done later, on 12-14):
+
+- **Removing the separate preflight scan.** This could be done with an Iceberg write-audit-publish branch: write to a
+  branch, check, then publish. It would save about 100 s, at the cost of a more complex commit path. It is not needed
+  for the targets. **Done on 12-14 (ADR-003, §3 "Write-audit-publish"): it saves about 125 s per full rebuild in a
+  back-to-back A/B.**
+- **One shuffle instead of two**, by de-duplicating within the write's day partitioning. Rejected: a re-sent event
+  with a different timestamp across midnight would survive as a duplicate. Correctness wins over 2 minutes.
+
+### 7. File-layout experiments (summary; full tables in ADR-002)
+
+| Question | Measured answer |
+|---|---|
+| Month vs day partitions, events | Day reads a promo window from 3.2 MiB instead of 79 MiB, and the 90-day query 20% faster. Whole-history scan 51 s vs 60 s → **day** (CR-2) |
+| Day + category | 3,658 files of 0.36 MiB; one-category query 0.35 s vs 0.86 s; write +32% → **no** |
+| Order lines by day | 728 files of 150 KB; no gain on 90 days, full scan 1.07 vs 0.61 s → **stay monthly** |
+| zstd / snappy / gzip | snappy +43% bytes, gzip −3.5% bytes but +42% write time; reads similar → **zstd** |
+| Small files (2 MB target, 10,446 files of 0.18 MiB) | 90-day query 2.92 s vs 1.69 s |
+| … compaction with the bad target still set | 5,069 files; query still 2.95 s → ❌ failed attempt |
+| … compaction after fixing the target to 256 MiB | 26 files; query 1.34 s → the target size is the fix, compaction the safety net |
+
+## Caveats
+
+- **Machine state is not controlled.** Timing sets taken hours apart differ by up to 20% for the same work and the
+  same code (§3); single-run noise is about ±20–30 s on a full rebuild. Effects of code changes are therefore
+  quoted from back-to-back A/B pairs, and differences under 30 s are treated as no change.
+- **3× figures are single runs**, and the 3× full rebuild with write-audit-publish was cold while the earlier one
+  was not. A 7.8-minute miss is far outside the noise; the gain between the two 3× rebuilds (94 s) is indicative
+  only.
+- **3× is stacked, not generated.** The generator stops at scale 2.0, so 3× is the full history plus a scale-2.0
+  copy with prefixed ids. The second copy's own 3,685 Finance corrections were applied by neither Spark nor the
+  alternative.
+- **The first run after a host reboot** reads table files at about 20 MiB/s instead of 209 MiB/s; dropping the page
+  cache does not reproduce it. The month still holds (163.8 s), with 16 s of margin.
+- **Pandas memory at full scale is extrapolated**, not measured: about 35 GiB at 1× and 100 GiB at 3× from a linear
+  fit through the five surviving runs.
+- **Spark's input-bytes metric under-counts** what is read (119 MiB reported against 2.06 GB of raw files), so this
+  report uses file sizes and Iceberg scan metrics instead. Stage descriptions in the Spark UI tables are inferred
+  from stage order and shuffle sizes, because Spark names these stages only by call site.
+- **Substitute image** for the pinned one, same limits and Spark version (see Method). The Pandas library versions
+  may differ, which could move its peak memory slightly but not whether it fits.

@@ -15,7 +15,7 @@ How it stays inside 2 GB where the original dies:
 Several --data roots are processed as one larger history (ids are offset per
 root), which is how the triple-volume test is run.
 It produces the promotion report only, not the curated, correctable,
-time-travel history; that difference is the point of ADR 0001.
+time-travel history; that difference is the point of ADR-001.
 """
 import argparse
 import datetime as dt

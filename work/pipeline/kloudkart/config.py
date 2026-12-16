@@ -16,7 +16,7 @@ class Settings:
     data_root: str = os.environ.get("KK_DATA_ROOT", "/home/jovyan/data/history")
     namespace: str = os.environ.get("KK_NAMESPACE", "kk")
     # how many days after a month ends a late event can still arrive; the
-    # reconciliation proves nothing arrives later than this (data_findings F7)
+    # reconciliation proves nothing arrives later than this (data_findings F-10)
     late_days: int = int(os.environ.get("KK_LATE_DAYS", "7"))
 
     def t(self, name: str) -> str:

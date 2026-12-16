@@ -6,7 +6,7 @@
 Environment: KK_DATA_ROOT (raw exports), KK_NAMESPACE (catalog namespace),
 KK_LATE_DAYS. Run status: kk.pipeline_runs.
 
-Write-audit-publish (docs/decisions/0007): events and order lines are written to an
+Write-audit-publish (docs/decisions/ADR-003): events and order lines are written to an
 Iceberg branch `audit_<run id>`, never to `main` directly. The value checks run
 during that write (Observations) or on the branch, together with the
 reconciliation. Only if everything passes is the reference data replaced and

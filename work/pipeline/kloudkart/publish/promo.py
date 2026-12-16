@@ -1,5 +1,5 @@
 """Promotion performance: each promotion's window against the same clock
-window on comparable ordinary days. Method: docs/decisions/0005 and data_findings.
+window on comparable ordinary days. Method: docs/decisions/ADR-005 and data_findings.
 
 Comparable days = the nearest same-weekday days, two before and two after the
 promotion (looking up to 8 weeks out), skipping any day touched by a
@@ -102,7 +102,7 @@ def trading_days(spark: SparkSession, s: Settings) -> set[dt.date]:
     """Days the storefront traded normally. The cut-over days 2025-07-12/13
     are not empty (258 and 87 events from sessions spanning midnight), so
     'has events' is the wrong test: a day counts if it has at least 20% of
-    the median day's events (data_findings D5)."""
+    the median day's events (data_findings F-13)."""
     daily = (spark.table(s.t("daily_category_metrics")).groupBy("day")
              .agg(F.sum("events").alias("n")).collect())
     ns = sorted(r.n for r in daily)
@@ -270,7 +270,7 @@ def _prop(spark: SparkSession, t: str, key: str) -> str | None:
 
 def refresh(spark: SparkSession, s: Settings, month: str | None = None) -> dict:
     """Full refresh, or, for a month reprocess, only the promotions that month
-    can change (docs/decisions/0005, runtime_report §6.3). Falls back to a full
+    can change (docs/decisions/ADR-005, runtime_report §4.3). Falls back to a full
     refresh when the table is new or the reference data changed."""
     t = s.t("promo_performance")
     spark.sql(PROMO_DDL.format(t=t))
