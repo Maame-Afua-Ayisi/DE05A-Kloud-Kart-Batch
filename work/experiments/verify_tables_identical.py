@@ -8,8 +8,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "jobs"))
-from kk import config  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+from kloudkart import config  # noqa: E402
 
 ns, out = sys.argv[1], sys.argv[2]
 spark = config.spark_session("kk-verify-identical")

@@ -13,10 +13,11 @@ import json
 import os
 import sys
 
-sys.path.insert(0, "/home/jovyan/work/jobs")
+sys.path.insert(0, "/home/jovyan/work/pipeline")
 from pyspark.sql import functions as F  # noqa: E402
 
-from kk import config, sources  # noqa: E402
+from kloudkart import config  # noqa: E402
+from kloudkart.ingest import sources  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", default="/home/jovyan/data/history")

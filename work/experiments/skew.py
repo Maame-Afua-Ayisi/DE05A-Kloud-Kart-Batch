@@ -1,4 +1,4 @@
-"""Key skew demonstration on the curated events (decisions/0004).
+"""Key skew demonstration on the curated events (docs/decisions/0004).
 
 Two products carry 26M of 107M events. The pipeline joins events to products
 with a broadcast, so product_id never drives a shuffle. Here the same join is
@@ -23,10 +23,10 @@ import sys
 import time
 import urllib.request
 
-sys.path.insert(0, "/home/jovyan/work/jobs")
+sys.path.insert(0, "/home/jovyan/work/pipeline")
 from pyspark.sql import functions as F  # noqa: E402
 
-from kk import config  # noqa: E402
+from kloudkart import config  # noqa: E402
 
 EXPOSE = "--expose" in sys.argv
 extra = {"spark.sql.autoBroadcastJoinThreshold": "-1"}
