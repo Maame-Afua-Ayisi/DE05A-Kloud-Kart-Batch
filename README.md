@@ -10,9 +10,9 @@
 |---|---|
 | Data findings, ranked; full reconciliation; decoys | [`docs/data_findings.md`](docs/data_findings.md) |
 | Pipeline: full rebuild, single month, promotion-performance table, maintenance job | `./kloudkart rebuild --full`, `./kloudkart rebuild --month YYYY-MM`, `kk.promo_performance`, `./kloudkart maintenance` (see below) |
-| 4–6 ADRs (7 written) | [`docs/decisions/`](docs/decisions/) |
+| 4–6 ADRs (5 written) | [`docs/decisions/`](docs/decisions/) |
 | Runtime report | [`docs/runtime_report.md`](docs/runtime_report.md) |
-| One-page memo to Nana (business language) | [`docs/memo_to_nana.md`](docs/memo_to_nana.md) |
+| One-page memo to Nana (business language) | [`docs/client_memo.md`](docs/client_memo.md) |
 | One improvement beyond the brief | [`docs/improvement.md`](docs/improvement.md) |
 | Recovery runbook | [`docs/runbooks/recovery.md`](docs/runbooks/recovery.md) |
 | Postmortems | [`docs/postmortems/`](docs/postmortems/) |
@@ -56,7 +56,7 @@ Every job runs inside the Spark container through `./kloudkart`:
 
 | Command | What it does |
 |---|---|
-| `./kloudkart rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR 0007) |
+| `./kloudkart rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR-003) |
 | `./kloudkart rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
 | `./kloudkart corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
 | `./kloudkart summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |
@@ -99,10 +99,10 @@ lab05a/
 ├── docs/                        DELIVERABLES
 │   ├── data_findings.md           ranked data problems, reconciliation, decoys
 │   ├── runtime_report.md          Pandas failure, Spark timings, tuning, layout, 3x
-│   ├── memo_to_nana.md            one-page business memo
+│   ├── client_memo.md             one-page memo to Nana
 │   ├── improvement.md             the improvement beyond the brief
 │   ├── PROGRESS.md                checklist of the lab's work items
-│   ├── decisions/                 ADRs 0001-0007
+│   ├── decisions/                 ADR-001 … ADR-005
 │   ├── runbooks/recovery.md       what to do when a run fails
 │   └── postmortems/               drills and real incidents
 │
@@ -127,7 +127,7 @@ lab05a/
 │   │       └── publish/             3. WRITE  tables.py (Iceberg DDL + evolution), promo.py (promotion
 │   │                                          and daily summary tables)
 │   ├── tests/                   unit tests (./kloudkart test)
-│   ├── alternative/             the single-machine (no Spark) version, for ADR 0001
+│   ├── alternative/             the single-machine (no Spark) version, for ADR-001
 │   ├── experiments/             one script per measurement: impact, layout, skew, improvement, verifiers
 │   └── evidence/                logs and results, one folder per topic
 │
@@ -145,7 +145,7 @@ the promotion and daily tables) → `runlog.py` (record SUCCEEDED).
 |---|---|
 | `docs/data_findings.md` | `./kloudkart diagnose` + `work/experiments/impact.py` |
 | `docs/runtime_report.md` | `tools/measure_container.py`, `tools/final_runs.sh`, `tools/tune_run.sh`, `work/experiments/layout.py`, `skew.py` |
-| `docs/decisions/0001` | `work/alternative/` + `work/evidence/volume_3x/` |
+| `docs/decisions/ADR-001` | `work/alternative/` + `work/evidence/volume_3x/` |
 | `docs/improvement.md` | `work/experiments/improvement.py` |
 | `docs/postmortems/` | `tools/drills/` + `work/evidence/drills/`, `work/evidence/incidents/` |
 
@@ -167,9 +167,6 @@ reorganised into `work/pipeline/` on that date without changing its behaviour (a
 
 ## Not verified / known gaps
 
-- The shared `templates.md` that the brief refers to was not among the provided materials (the zip and the learning
-  path). The documents follow the structure the brief and the learning path describe; this is stated wherever a
-  template would apply.
 - The original pinned image could not be pulled (see Environment). The Pandas and numpy versions in that image are
   therefore unknown. Ours: pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5, Spark 4.1.2. The learning path mentions Spark
   4.1.3; the compose file pins 4.1.2.

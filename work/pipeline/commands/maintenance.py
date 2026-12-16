@@ -30,7 +30,7 @@ from kloudkart.runlog import RunLog  # noqa: E402
 SMALL = 1024 * 1024    # the raw microbatch problem: files under 1 MiB
 # Compaction scope. Iceberg's rewrite_data_files also selects every file written
 # under an OLDER partition spec, so an unscoped run re-lays out the whole history
-# after a partition change (it did once: docs/decisions/0006, "what went wrong").
+# after a partition change (it did once: docs/decisions/ADR-002, "what went wrong").
 # By default only recent partitions of the time-partitioned tables are compacted;
 # a wider rewrite must be asked for with --where.
 TIME_COLUMN = {"events": "event_ts", "order_lines": "order_ts", "daily_category_metrics": "day"}
@@ -72,7 +72,7 @@ def main():
     ap.add_argument("--skip-orphans", action="store_true")
     ap.add_argument("--rewrite-all", action="store_true",
                     help="rewrite every file matching --where, e.g. to move old-spec files to the current "
-                         "partition spec (docs/decisions/0006)")
+                         "partition spec (docs/decisions/ADR-002)")
     a = ap.parse_args()
     s = config.Settings()
     spark = config.spark_session("kk-maintenance")

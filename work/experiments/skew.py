@@ -1,4 +1,4 @@
-"""Key skew demonstration on the curated events (docs/decisions/0004).
+"""Key skew demonstration on the curated events (docs/decisions/ADR-004).
 
 Two products carry 26M of 107M events. The pipeline joins events to products
 with a broadcast, so product_id never drives a shuffle. Here the same join is

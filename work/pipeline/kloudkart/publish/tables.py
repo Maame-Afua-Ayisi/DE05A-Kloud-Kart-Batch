@@ -2,7 +2,7 @@
 the tables are only ever changed by ALTER (schema / partition evolution),
 never dropped and re-created, so snapshot history survives every rebuild.
 
-Layout choices are argued in docs/decisions/0002-curated-table-layout.md.
+Layout choices are argued in docs/decisions/ADR-002-curated-table-layout.md.
 """
 from ..config import Settings
 
@@ -77,8 +77,8 @@ USING iceberg TBLPROPERTIES ({COMMON_PROPS})""",
 # Changes requested after the tables existed. Applied in place with ALTER, so
 # existing data files and snapshots are untouched (no history rewrite), and
 # re-applied idempotently on every run so a brand-new lake ends up identical.
-#   CR-1 (Finance): every corrected line says why       -> docs/decisions/0006
-#   CR-2 (Adwoa): last-90-days by day & category queries -> docs/decisions/0006
+#   CR-1 (Finance): every corrected line says why       -> docs/decisions/ADR-003
+#   CR-2 (Adwoa): last-90-days by day & category queries -> docs/decisions/ADR-002
 NEW_COLUMNS = {
     "order_lines": [("correction_reason", "string",
                      "Finance reason text, set on corrected lines only", "correction_raised_on")],

@@ -1,25 +1,31 @@
 # Improvement beyond the brief: a ready-made day × category summary
 
-**What:** the Iceberg table `kk.daily_category_metrics`, one row per day and category. It holds:
+## The problem it solves
+
+Adwoa's change request (CR-2) said most of her questions now look at "the last 90 days, by day and by category".
+CR-2 already re-partitioned the event table by day, so such a query reads only 90 daily partitions (ADR-002). But
+it still scans about 16M event rows and 244 MiB every time she asks the same question, and the Module 5B live
+pipeline will want the same daily figures as its historical baseline.
+
+## What I built
+
+The Iceberg table `kk.daily_category_metrics`, one row per day and category (partitioned by `months(day)`):
 
 - activity: events, views, searches, cart adds, wishlists, purchases, sessions;
-- sales: orders, units, gross, discount, net revenue and free-gift lines, counting only real sales (no returns,
-  no cancellations, no free gifts in the sales figures);
+- sales: orders, units, gross, discount, net revenue and free-gift lines, counting only real sales (no returns, no
+  cancellations, no free gifts in the sales figures);
 - `promo_active`: whether a promotion touched the day.
 
-It is built from the curated tables by every rebuild, and refreshed for the month by every month reprocess
-(`work/pipeline/kloudkart/publish/promo.py`, `refresh_daily`). `./kloudkart summaries` rebuilds it after a rollback.
+It is built from the curated tables by every full rebuild and refreshed for the month by every month reprocess
+(`work/pipeline/kloudkart/publish/promo.py`, `refresh_daily`). `./kloudkart summaries` rebuilds it after a
+roll-back. It is tagged `last-good` together with the tables it comes from, so it is never out of step with them.
 
-**Who it is for:** Adwoa. Her change request (CR-2) was "the last 90 days, by day and category". CR-2 changed the
-event table's partitioning so that such a query reads only 90 daily partitions (ADR 0006). This improvement goes one
-step further: the question she asks most often is answered without touching the 100M-row event table at all.
+## What it is worth to Kloud Kart
 
-## Measured effect
-
-`work/experiments/improvement.py`, 4 CPU / 6 GiB Spark container, 1× data. The window is the last 90 days in the
-summary (2026-07-04 to 2026-10-01; the last day holds only the 470 edge-of-export events kept as a decoy in
-`data_findings.md`). One discarded warm-up, then 3 timed runs; bytes come from Iceberg's scan metrics
-in the Spark UI. Evidence: `work/evidence/improvement/adwoa_90d.json`.
+Measured with `work/experiments/improvement.py` in the 4 CPU / 6 GiB Spark container on today's data: the last 90
+days in the summary (2026-07-04 to 2026-10-01; the last day holds only the 470 edge-of-export events kept as a
+decoy in `docs/data_findings.md`), one discarded warm-up, then 3 timed runs; bytes from Iceberg's scan metrics in
+the Spark UI. Evidence: `work/evidence/improvement/adwoa_90d.json`.
 
 | Same question: events, views, cart adds, purchases per day and category, last 90 days | From curated events (already day-partitioned after CR-2) | From `daily_category_metrics` |
 |---|---|---|
@@ -29,22 +35,21 @@ in the Spark UI. Evidence: `work/evidence/improvement/adwoa_90d.json`.
 | Rows produced by the table scan | 15,859,103 | 465 (whole files, before the day filter) |
 | Result | 450 rows | 450 rows, **identical** (0 mismatches) |
 
-About **18× faster and 7,500× less data read**, with the same answer: every one of the 450 day × category rows
-matches in all four measures.
+- **For Adwoa:** her most common question answers about 18× faster and reads about 7,500× less data, with the same
+  answer in every one of the 450 day × category rows and all four measures.
+- **For Nana:** daily trends and "was this day unusual?" questions become a glance, not a job, and they already
+  exclude returns, cancellations and free gifts the same way the promotion figures do.
+- **For Module 5B:** a ready baseline per day and category to compare live traffic against, without scanning two
+  years of events.
 
-## What it costs
+## What it cost
 
-- **Build time:** in the full rebuild, the summary refresh is the stage that scans the curated events once
-  (33.0 s of the 589 s run, `work/evidence/final/full_warm1.md`, stage 40). In a month reprocess only that month's
-  rows are rewritten.
-- **Storage:** small: the 90 days above are 34 KB of files (about 11 KB a month).
-- **Consistency:** it is derived data. It is refreshed in the same run as the tables it comes from, and is tagged
-  `last-good` with them, so a rollback of the facts is followed by `./kloudkart summaries` (runbook §4).
+- **Build time:** 33.0 s of the 589 s full rebuild (`work/evidence/final/full_warm1.md`, stage 40), the stage that
+  scans the curated events once. A month reprocess rewrites only that month's rows.
+- **Storage:** about 11 KB a month; the 90 days above are 34 KB of files.
+- **Operation:** one more derived table to keep in step. It is refreshed in the same run as its sources and tagged
+  with them; after a roll-back of the facts, `./kloudkart summaries` restores it (runbook §4).
 - **Limits:** it answers day × category questions only. Anything finer (an hour, a product, a city) still goes to
   the event table, which CR-2 already made cheap for a 90-day window.
-
-## Why this, and not something bigger
-
-It is one table, built with the same engine and code path as everything else, with no new service, scheduler or
-dependency. It makes the most common recurring question cheap, and the brief's "avoid unnecessary technologies"
-rules out anything heavier.
+- **Why this and not something bigger:** one table, built with the same engine and code path as everything else; no
+  new service, scheduler or dependency.

@@ -88,4 +88,4 @@ came near the limit. That rule does not carry over unchanged to 3× on the same 
 | Runbook §1: "log stops with no traceback" → check the kernel log for an OOM kill | done |
 | Runbook §0: free disk needed at 3× (measured peak: +29 GB during a full rebuild) | done |
 | Keep 64 shuffle partitions (T7) as the setting: it is the one that completed at 1× and at 3× | done (no change) |
-| Do **not** raise partitions again at 3× without also giving the process more room outside the heap (a smaller heap, or a larger container). That needs a change to the job launcher, since the heap is fixed when the process starts. Not attempted: at 3× the target is missed by the time the work itself takes, not only by the spill (ADR 0001) | decided |
+| Do **not** raise partitions again at 3× without also giving the process more room outside the heap (a smaller heap, or a larger container). That needs a change to the job launcher, since the heap is fixed when the process starts. Not attempted: at 3× the target is missed by the time the work itself takes, not only by the spill (ADR-001) | decided |

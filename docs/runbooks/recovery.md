@@ -9,7 +9,7 @@
 - **Each table is replaced in one atomic commit.** A reader sees the old version or the new version, never half.
   A killed or failed job therefore **never** leaves a table half-written.
 - **A rebuild writes `events` and `order_lines` to a branch first, not to the live tables** (write-audit-publish,
-  ADR 0007). The branch is called `audit_<run id>`. The value checks and the reconciliation run against it. Only
+  ADR-003). The branch is called `audit_<run id>`. The value checks and the reconciliation run against it. Only
   when all of them pass does the run publish, one table after another:
   1. `products`, `promotions`;
   2. `events`, `order_lines`: `main` is moved to the audited branch (a pointer move, seconds), and the branch is
@@ -249,7 +249,7 @@ run wrote are kept on its audit branch for inspection (§7).
 It writes a report to `work/evidence/maintenance/<run>.json`.
 
 - Do **not** compact a wider range without `--where`. After a partition change, an unscoped compaction rewrites the
-  whole history (ADR 0006).
+  whole history (ADR-002).
 
 ## §7 An audit failed: inspect, then drop the audit branch
 

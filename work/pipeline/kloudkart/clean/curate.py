@@ -15,7 +15,7 @@ from pyspark.sql import functions as F
 from ..ingest.sources import EVENT_TYPES
 
 # customer 100001 buys 20-200 units per line every week for two years: a
-# reseller account, not an input error (data_findings D2). Kept and flagged.
+# reseller account, not an input error (data_findings F-11). Kept and flagged.
 BULK_BUYER_IDS = [100001]
 NOT_A_SALE = ["cancelled", "returned"]
 KNOWN_STATUSES = ["delivered", "pending", "cancelled", "returned"]
@@ -23,7 +23,7 @@ KNOWN_CHANNELS = ["web", "app", "whatsapp"]
 # A purchase event is logged 5-60 s before its order (p01-p99, every channel
 # and month). App orders from 2025-03-01 to 2026-04-30 were stamped one hour
 # late by the payment gateway: order minus purchase = 3,605-3,658 s
-# (data_findings F3). An order is moved back exactly one hour only when its
+# (data_findings F-03). An order is moved back exactly one hour only when its
 # own purchase event shows that lag; nothing is inferred from dates.
 GATEWAY_LAG_S = 3600
 GATEWAY_TOLERANCE_S = 600
@@ -50,7 +50,7 @@ ORDER_PRICE_RATIO = (0.9, 1.1)    # mean unit / list price per export folder
 def _too_late(late_days: int):
     """An event must arrive in a folder a single-month reprocess will read:
     platform day folders up to `late_days` after its month ends, legacy month
-    folders at most one month later (data_findings F7)."""
+    folders at most one month later (data_findings F-10)."""
     ing = F.regexp_extract("source_file", r"ingest_date=(\d{4}-\d{2}-\d{2})", 1)
     ym = F.regexp_extract("source_file", r"year=(\d{4})/month=(\d{2})", 0)
     return F.when(ing != "", F.datediff(F.to_date(ing), F.last_day(F.to_date("event_ts"))) > late_days) \
