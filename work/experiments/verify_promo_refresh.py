@@ -6,10 +6,11 @@
 import json
 import sys
 
-sys.path.insert(0, "/home/jovyan/work/jobs")
+sys.path.insert(0, "/home/jovyan/work/pipeline")
 from pyspark.sql import functions as F  # noqa: E402
 
-from kk import config, promo  # noqa: E402
+from kloudkart import config  # noqa: E402
+from kloudkart.publish import promo  # noqa: E402
 
 ns, snap, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 s = config.Settings(namespace=ns)

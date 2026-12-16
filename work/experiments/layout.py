@@ -16,8 +16,8 @@ import sys
 import time
 import urllib.request
 
-sys.path.insert(0, "/home/jovyan/work/jobs")
-from kk import config  # noqa: E402
+sys.path.insert(0, "/home/jovyan/work/pipeline")
+from kloudkart import config  # noqa: E402
 
 NS = "lake.lab_layout"
 SRC_E, SRC_O = "lake.kk.events", "lake.kk.order_lines"

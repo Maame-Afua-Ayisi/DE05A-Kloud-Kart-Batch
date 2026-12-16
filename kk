@@ -8,6 +8,7 @@
 #   ./kk summaries                 recompute promo_performance + daily metrics (after a rollback)
 #   ./kk sql "SELECT ..."          ad-hoc Spark SQL against the lake catalog
 #   ./kk diagnose [--root R]       profile the raw exports
+#   ./kk verify-month --month M --events-snap ID --orders-snap ID   prove a month rerun matches
 #   ./kk test                      unit tests
 # KK_DATA_ROOT / KK_NAMESPACE / KK_LATE_DAYS / KK_SPARK_CONF are passed through.
 set -euo pipefail
@@ -27,10 +28,16 @@ case "$job" in
           export PYTHONPATH="$SPARK_HOME/python:$(ls "$SPARK_HOME"/python/lib/py4j-*-src.zip)${PYTHONPATH:+:$PYTHONPATH}" &&
           { python -c "import pytest" 2>/dev/null || python -m pip install --user -q pytest; } &&
           python -m pytest -q tests' ;;
-  rebuild|maintenance|diagnose|sql) script="$job" ;;
-  corrections) script=apply_corrections ;;
-  summaries) script=summaries ;;
-  change-requests) script=change_requests ;;
+  # commands/: jobs that write to the curated tables
+  rebuild)         script=commands/rebuild ;;
+  corrections)     script=commands/apply_corrections ;;
+  change-requests) script=commands/change_requests ;;
+  maintenance)     script=commands/maintenance ;;
+  summaries)       script=commands/summaries ;;
+  # checks/: read-only jobs, never change a table
+  diagnose)        script=checks/diagnose ;;
+  verify-month)    script=checks/verify_month ;;
+  sql)             script=checks/sql ;;
   *) echo "unknown job $job" >&2; exit 2 ;;
 esac
-exec docker compose exec -T "${envs[@]}" spark spark-submit /home/jovyan/work/jobs/"$script".py "$@"
+exec docker compose exec -T "${envs[@]}" spark spark-submit /home/jovyan/work/pipeline/"$script".py "$@"

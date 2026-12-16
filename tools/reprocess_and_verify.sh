@@ -14,5 +14,5 @@ W=$(echo "$(date +%s.%N) - $S" | bc)
 echo "{\"month\": \"$M\", \"label\": \"$L\", \"wall_seconds\": $W}" >> work/evidence/month_reprocess/timings.jsonl
 grep -E "^\[" "work/evidence/month_reprocess/rebuild_$L.log"
 echo "WALL_SECONDS=$W"
-docker compose exec -T spark spark-submit /home/jovyan/work/jobs/verify_month.py --month "$M" \
+docker compose exec -T spark spark-submit /home/jovyan/work/pipeline/checks/verify_month.py --month "$M" \
   --events-snap "$ES" --orders-snap "$OS" 2>/dev/null

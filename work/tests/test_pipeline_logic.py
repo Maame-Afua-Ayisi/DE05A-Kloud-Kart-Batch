@@ -11,7 +11,9 @@ import pytest
 from pyspark.sql import Observation
 from pyspark.sql import functions as F
 
-from kk import contracts, curate, promo, sources
+from kloudkart.ingest import contracts, sources
+from kloudkart.clean import curate
+from kloudkart.publish import promo
 
 UTC = dt.timezone.utc
 
@@ -226,8 +228,8 @@ def test_stacked_copies_for_volume_tests_do_not_collide(spark, raw_root, tmp_pat
 
 
 def test_migrations_add_column_and_evolve_partition_in_place(spark, tmp_path):
-    from kk import tables
-    from kk.config import Settings
+    from kloudkart.publish import tables
+    from kloudkart.config import Settings
     s = Settings(namespace="kk_unit_migrate")
     spark.sql(f"DROP TABLE IF EXISTS {s.t('events')}")
     spark.sql(f"DROP TABLE IF EXISTS {s.t('order_lines')}")
@@ -286,7 +288,7 @@ def test_affected_promos_and_day_ranges():
 
 
 def _promo_fixture(spark, s):
-    from kk import tables
+    from kloudkart.publish import tables
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS lake.{s.namespace}")
     for r in spark.sql(f"SHOW TABLES IN lake.{s.namespace}").collect():   # the Hadoop catalog has no CASCADE
         spark.sql(f"DROP TABLE lake.{s.namespace}.{r.tableName} PURGE")
@@ -326,7 +328,7 @@ def _rows(df, like=None):
 
 
 def test_month_refresh_recomputes_only_affected_promos_and_equals_full(spark):
-    from kk.config import Settings
+    from kloudkart.config import Settings
     s = Settings(namespace="kk_unit_promo")
     _promo_fixture(spark, s)
     t = s.t("promo_performance")
@@ -345,7 +347,7 @@ def test_month_refresh_recomputes_only_affected_promos_and_equals_full(spark):
 
 
 def test_month_refresh_falls_back_to_full_when_inputs_are_not_one_step(spark):
-    from kk.config import Settings
+    from kloudkart.config import Settings
     s = Settings(namespace="kk_unit_promo")
     _promo_fixture(spark, s)
     promo.refresh(spark, s)
@@ -384,7 +386,7 @@ def _wap_root(r, price_pesewas=4250, event_type="view"):
 
 
 def _wap_settings(spark, root):
-    from kk.config import Settings
+    from kloudkart.config import Settings
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS lake.{WAP_NS}")
     for t in spark.sql(f"SHOW TABLES IN lake.{WAP_NS}").collect():
         spark.sql(f"DROP TABLE lake.{WAP_NS}.{t.tableName} PURGE")
@@ -407,7 +409,7 @@ def test_rebuild_publishes_only_after_the_audit_passes(spark, tmp_path):
 
     # Same column, same type, but cedis written where pesewas were expected:
     # only the value audit can see it. Nothing reaches main.
-    from kk.config import Settings
+    from kloudkart.config import Settings
     bad = Settings(data_root=_wap_root(str(tmp_path / "cedis"), price_pesewas=50), namespace=WAP_NS, late_days=7)
     with pytest.raises(rebuild.AuditFailure, match="shown price / list price is 0.010"):
         rebuild.rebuild(spark, bad, None, skip_summaries=True)

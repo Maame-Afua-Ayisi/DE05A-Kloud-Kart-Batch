@@ -2,26 +2,26 @@
 
 - **Cohort:** `cohort_1`
 - **Contents:** the curated history pipeline, its evidence, and the documents the brief asks for.
-- **Progress tracker:** `PROGRESS.md`
+- **Progress tracker:** [`docs/PROGRESS.md`](docs/PROGRESS.md)
 
 ## Deliverables
 
 | Brief asks for | Where |
 |---|---|
-| Data findings, ranked; full reconciliation; decoys | [`data_findings.md`](data_findings.md) |
+| Data findings, ranked; full reconciliation; decoys | [`docs/data_findings.md`](docs/data_findings.md) |
 | Pipeline: full rebuild, single month, promotion-performance table, maintenance job | `./kk rebuild --full`, `./kk rebuild --month YYYY-MM`, `kk.promo_performance`, `./kk maintenance` (see below) |
-| 4–6 ADRs (7 written) | [`decisions/`](decisions/) |
-| Runtime report | [`runtime_report.md`](runtime_report.md) |
-| One-page memo to Nana (business language) | [`memo_to_nana.md`](memo_to_nana.md) |
-| One improvement beyond the brief | [`improvement.md`](improvement.md) |
-| Recovery runbook | [`runbooks/recovery.md`](runbooks/recovery.md) |
-| Postmortems | [`postmortems/`](postmortems/) |
+| 4–6 ADRs (7 written) | [`docs/decisions/`](docs/decisions/) |
+| Runtime report | [`docs/runtime_report.md`](docs/runtime_report.md) |
+| One-page memo to Nana (business language) | [`docs/memo_to_nana.md`](docs/memo_to_nana.md) |
+| One improvement beyond the brief | [`docs/improvement.md`](docs/improvement.md) |
+| Recovery runbook | [`docs/runbooks/recovery.md`](docs/runbooks/recovery.md) |
+| Postmortems | [`docs/postmortems/`](docs/postmortems/) |
 
 ## Headline results (details and evidence in the linked documents)
 
 | | Result |
 |---|---|
-| Promotions | All 74 beat their comparison days after discounts and gifts; the old report was off by −52% to +40% per promotion (`data_findings.md`) |
+| Promotions | All 74 beat their comparison days after discounts and gifts; the old report was off by −52% to +40% per promotion (`docs/data_findings.md`) |
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
@@ -40,7 +40,7 @@
     environment: quay.io was blocked by its network proxy.
   - An equivalent image was built from `docker/Dockerfile` (Spark 4.1.2, Java 21, Python venv) and used through
     `SPARK_IMAGE=kk-pyspark:4.1.2`. The resource limits are unchanged and were verified with `docker inspect`
-    (`runtime_report.md`, "Environment").
+    (`docs/runtime_report.md`, "Environment").
 - `.env` holds the cohort, the Jupyter token and that image name. It is **not committed**; `.env.example` shows
   the variables.
 
@@ -63,6 +63,7 @@ Every job runs inside the Spark container through `./kk`:
 | `./kk maintenance [--dry-run]` | Compaction (recent partitions), manifest rewrite, snapshot expiry, orphan clean-up |
 | `./kk change-requests` | One-off: applied CR-1 and CR-2 to the existing tables, with evidence |
 | `./kk diagnose [--root R]` | Profile every raw row (data_findings evidence) |
+| `./kk verify-month --month M --events-snap ID --orders-snap ID` | Prove a month reprocess matches the full rebuild and left other months untouched |
 | `./kk sql "SELECT …" [--json f]` | Ad-hoc SQL on the `lake` catalog |
 | `./kk test` | Unit tests (13) |
 
@@ -85,19 +86,71 @@ Environment variables passed through:
 | `products`, `promotions` | reference data | none |
 | `pipeline_runs`, `reconciliation` | run log and row accounting for every run | none |
 
-## Code layout
+## Where things are
+
+Three layers: **documents** (`docs/`, what gets read and graded), **code** (`kk` + `work/`), and **evidence**
+(`work/evidence/`, every number the documents quote).
 
 ```
-kk                      wrapper: ./kk <job>
-work/jobs/              spark-submit entry points (rebuild, corrections, maintenance, ...)
-work/jobs/kk/           the package: config, schemas, contracts, sources, curate, promo, tables, runlog
-work/tests/             unit tests on tiny raw files in the real layouts
-work/alternative/       the single-machine alternative (pyarrow/numpy), for ADR 0001
-work/experiments/       layout, impact, skew, improvement experiments
-tools/                  host-side helpers: container memory, stage reports, tuning and final runs,
-                        month reprocess + verify, alternative-vs-Spark comparison, drills/
-work/evidence/          every measurement and log quoted in the documents
+lab05a/
+├── README.md                    this file
+├── kk                           the one command: ./kk <job>  (runs work/pipeline/... inside the Spark container)
+│
+├── docs/                        DELIVERABLES
+│   ├── data_findings.md           ranked data problems, reconciliation, decoys
+│   ├── runtime_report.md          Pandas failure, Spark timings, tuning, layout, 3x
+│   ├── memo_to_nana.md            one-page business memo
+│   ├── improvement.md             the improvement beyond the brief
+│   ├── PROGRESS.md                checklist of the lab's work items
+│   ├── decisions/                 ADRs 0001-0007
+│   ├── runbooks/recovery.md       what to do when a run fails
+│   └── postmortems/               drills and real incidents
+│
+├── work/
+│   ├── pipeline/                THE PIPELINE (Spark + Iceberg)
+│   │   ├── commands/              jobs that WRITE to the curated tables, one per ./kk command
+│   │   │   ├── rebuild.py           ./kk rebuild --full | --month YYYY-MM
+│   │   │   ├── apply_corrections.py ./kk corrections
+│   │   │   ├── change_requests.py   ./kk change-requests  (one-off CR-1 / CR-2)
+│   │   │   ├── maintenance.py       ./kk maintenance
+│   │   │   └── summaries.py         ./kk summaries
+│   │   ├── checks/                READ-ONLY jobs, never change a table
+│   │   │   ├── diagnose.py          ./kk diagnose
+│   │   │   ├── verify_month.py      ./kk verify-month
+│   │   │   └── sql.py               ./kk sql
+│   │   └── kloudkart/             shared code, in the order data flows through it
+│   │       ├── config.py            paths, table names, tuned Spark settings
+│   │       ├── runlog.py            pipeline_runs: did a run finish?
+│   │       ├── ingest/              1. READ   schemas.py (explicit schemas), contracts.py (footer checks),
+│   │       │                                  sources.py (both storefronts -> one vocabulary)
+│   │       ├── clean/               2. CLEAN  curate.py (dedupe, latest export, clock fix, row accounting)
+│   │       └── publish/             3. WRITE  tables.py (Iceberg DDL + evolution), promo.py (promotion
+│   │                                          and daily summary tables)
+│   ├── tests/                   unit tests (./kk test)
+│   ├── alternative/             the single-machine (no Spark) version, for ADR 0001
+│   ├── experiments/             one script per measurement: impact, layout, skew, improvement, verifiers
+│   └── evidence/                logs and results, one folder per topic
+│
+├── tools/                       run from the host: timings, container memory, stage reports, drills/
+│
+└── provided resources           docker-compose.yml, docker/, spark-defaults.conf, .env.example,
+                                 generate_history.py, analyst_promo_report.py, README.resources.md
 ```
+
+How a full rebuild flows: `./kk rebuild --full` → `commands/rebuild.py` → `ingest/` (check and read the exports)
+→ `clean/` (curate, count every dropped row) → `publish/` (write to an audit branch, check, publish, then refresh
+the promotion and daily tables) → `runlog.py` (record SUCCEEDED).
+
+| Document | Built from |
+|---|---|
+| `docs/data_findings.md` | `./kk diagnose` + `work/experiments/impact.py` |
+| `docs/runtime_report.md` | `tools/measure_container.py`, `tools/final_runs.sh`, `tools/tune_run.sh`, `work/experiments/layout.py`, `skew.py` |
+| `docs/decisions/0001` | `work/alternative/` + `work/evidence/volume_3x/` |
+| `docs/improvement.md` | `work/experiments/improvement.py` |
+| `docs/postmortems/` | `tools/drills/` + `work/evidence/drills/`, `work/evidence/incidents/` |
+
+Evidence logs written before 2026-12-16 show the old code paths (`work/jobs/...`, package `kk`): the code was
+reorganised into `work/pipeline/` on that date without changing its behaviour (all unit tests pass unchanged).
 
 ## Rules this project keeps
 
@@ -123,5 +176,5 @@ work/evidence/          every measurement and log quoted in the documents
 - The instructor's unannounced drills had not happened at the time of writing. `postmortems/` holds three real
   incidents and rehearsals of both drills, each marked as such.
 - The 3× results are single runs (each takes about 30 minutes and up to 29 GB of disk), not median-of-3.
-- The two 1× full-rebuild sets (593 s and 521 s median warm) differ by machine state, not code (`runtime_report.md` §3).
+- The two 1× full-rebuild sets (593 s and 521 s median warm) differ by machine state, not code (`docs/runtime_report.md` §3).
 - 3 orphan data files from drill A remain under `kk/events/data` until a maintenance run after 2026-12-16.
