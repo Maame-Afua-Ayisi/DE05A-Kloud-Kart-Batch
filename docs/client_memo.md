@@ -1,7 +1,7 @@
 # Memo to Nana
 
 **From:** Data engineering
-**Date:** 16 December 2026
+**Date:** 17 December 2026
 **Subject:** What two years of promotions actually did, and whether we need a cluster
 
 ## What I found
@@ -34,16 +34,17 @@ not exist.
 | One cleaned, trusted history Adwoa can query | Done | Every one of 107.9M shopper records and 5.3M order lines is kept or set aside with a stated reason |
 | Each promotion against comparable ordinary days | Done | Same hours on the nearest same-weekday days before and after, skipping other promotions and the July 2025 outage |
 | Finance's corrections, with before and after | Done | Original and corrected values both kept; each corrected line says why; any earlier version can be shown |
-| Full rebuild in under 20 minutes | Met | About 8 minutes, measured on the agreed machine |
-| One month redone in under 3 minutes, others untouched | Met | About 1¼ minutes; under 3 even straight after a restart |
+| Full rebuild in under 20 minutes | Met, narrowly | About 15 minutes; the slowest run took just over 19 |
+| One month redone in under 3 minutes, others untouched | Met | About 2 minutes; 2½ straight after a restart |
 | Adwoa's new 90-day, by-day, by-category questions | Done | A ready-made daily summary answers them in under a tenth of a second |
 
 ## What I recommend
 
-1. **Do not pay for a cluster.** One ordinary machine does all of the above with time to spare. At triple today's
-   data, the figures stay correct and a month still re-runs in about 2¼ minutes, but a full rebuild takes about
-   28 minutes. The fix is a somewhat larger single machine (about 40% more processing power and more memory), not a
-   cluster. We reach that limit at roughly twice today's volume, so plan the upgrade within about six months.
+1. **Do not pay for a cluster, but plan a larger machine now.** One ordinary machine does all of the above today,
+   with little to spare: about 30% more data will push a full rebuild past 20 minutes. At triple today's data the
+   figures stay correct, but on this machine a full rebuild would take an estimated 50 minutes and a month
+   3½ to 4. The fix is one larger machine, with roughly two and a half times the processing power and more memory,
+   not a cluster, which would add cost and running effort we do not need.
    Bigger laptops would not have rescued the old report: it still ran out of memory on a machine three times larger.
    A slimmed-down version of it fits a laptop today, but only just, and fails at triple.
 2. **Revisit decisions on Black Friday 2025 and the November 2025 flash sales**: they were judged on inflated numbers.

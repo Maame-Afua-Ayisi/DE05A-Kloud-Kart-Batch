@@ -25,8 +25,8 @@
 | Reconciliation | 107,923,388 raw events = 107,493,893 curated + 429,495 duplicates; 5,310,290 raw order lines = 5,089,479 + 220,811 superseded |
 | Pandas report | OOM-killed at today's volume in 2 GiB (largest surviving scale 0.04); also in 6 GiB |
 | Single-machine alternative | Works at 1× in 2 GiB (54.8 s, at the limit); OOM at 3×; 0 differences from Spark at 1× and 3× |
-| Spark full rebuild | **492 s** median warm with write-audit-publish (A/B against the old code's 617 s, back to back; 521–593 s in earlier sets; target 1,200 s) at 1×; **1,668 s at 3× (misses; single cold run; 1,762 s before write-audit-publish)** |
-| Spark one month | **72.9 s** median warm at 1× with write-audit-publish (A/B; 80–81 s median in the timing sets, 85–88 s cold; target 180 s); 163.8 s as the first run after a machine reboot (215.9 s before these changes). At 3×: **136.4 s** median warm, **138.7 s after a container restart (holds)**; 220.8 s before the partial promotion refresh and write-audit-publish |
+| Spark full rebuild | **919.5 s (15.3 min)** median warm at 1× on the submission laptop (1 cold + 3 warm; worst 1,156.3 s; target 1,200 s); 492 s on the development machine (A/B with write-audit-publish). At 3×: **1,668 s on the development machine (misses)**; estimated 48–52 min on the laptop |
+| Spark one month | **128.9 s (2.1 min)** median warm at 1× on the laptop (cold 150.9 s; target 180 s); 72.9 s on the development machine. At 3×: **136.4 s** median warm, 138.7 s after a container restart on the development machine (holds); estimated 215–240 s on the laptop (would miss) |
 | Change requests | CR-1 (`correction_reason`) and CR-2 (day partitions) applied in place: events data files untouched, 1 of 24 order-line files rewritten |
 | Incidents | 4 real (disk full twice; OOM kill at 3×; drill file written into the raw history), 2 drill rehearsals; every one led to a code or runbook change |
 
@@ -40,7 +40,9 @@
     environment: quay.io was blocked by its network proxy.
   - An equivalent image was built from `docker/Dockerfile` (Spark 4.1.2, Java 21, Python venv) and used through
     `SPARK_IMAGE=kk-pyspark:4.1.2`. The resource limits are unchanged and were verified with `docker inspect`
-    (`docs/runtime_report.md`, "Environment").
+    (`docs/runtime_report.md`, "Method"). The development-machine measurements used it.
+  - The final 1× timings were re-taken on the submission laptop (Windows, Docker Desktop) with the pinned image
+    itself (`work/evidence/local/final/`).
 - `.env` holds the cohort, the Jupyter token and that image name. It is **not committed**; `.env.example` shows
   the variables.
 
@@ -56,8 +58,8 @@ Every job runs inside the Spark container through `./kloudkart`:
 
 | Command | What it does |
 |---|---|
-| `./kloudkart rebuild --full` | Whole curated history from the raw exports (about 8–9 min); written to an `audit_*` branch, audited, then published (ADR-003) |
-| `./kloudkart rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 1.5 min) |
+| `./kloudkart rebuild --full` | Whole curated history from the raw exports (about 15 min on the laptop, 8–9 on the development machine); written to an `audit_*` branch, audited, then published (ADR-003) |
+| `./kloudkart rebuild --month 2025-11` | One month only, atomically; nothing else touched; refreshes only the promotions near the month (about 2 min) |
 | `./kloudkart corrections [--file F]` | Load a Finance correction list, apply it with an audit trail and before/after tags |
 | `./kloudkart summaries` | Recompute `promo_performance` (all promotions) and `daily_category_metrics` (after a rollback) |
 | `./kloudkart maintenance [--dry-run]` | Compaction (recent partitions), manifest rewrite, snapshot expiry, orphan clean-up |
