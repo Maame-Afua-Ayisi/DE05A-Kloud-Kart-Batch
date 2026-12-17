@@ -13,6 +13,11 @@ and 2 GB for the Pandas baseline):
 ## Method
 
 - **Hardware / container spec.** See the table and note below; every figure in this report states its limits.
+- **Two machines, same container limits.** The **headline 1× figures come from the submission laptop**, re-timed on
+  16–17 Dec with the final code (§3.0). Everything else (the Pandas baseline, the single-machine alternative, the
+  tuning steps, the A/B pairs, the layout experiments and all 3× runs) was measured earlier on the **development
+  machine** and is labelled so. The laptop runs the same work 1.6–1.7× slower (§3.0), so 3× figures for the laptop
+  are estimates scaled from the development machine, not measurements.
 - **What was timed, from which event to which event.** Wall clock of `./kloudkart …`, from `spark-submit` start to
   process exit, unless marked "job": `pipeline_runs.seconds`, from the job's start inside Spark to its SUCCEEDED
   row, which excludes JVM start-up. Pandas and the single-machine alternative: container start to exit, measured
@@ -34,8 +39,10 @@ and 2 GB for the Pandas baseline):
 |---|---|---|
 | Container limits (verified with `docker inspect`) | 4 CPUs (NanoCpus 4e9), 6 GiB memory = memory+swap (no swap), shm 1 GiB | 2 CPUs, 2 GiB, no swap |
 | Software | Spark 4.1.2 local[*], Java 21, Iceberg 1.11.0 runtime, Hadoop catalog `lake` | pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5 |
-| Image | `kk-pyspark:4.1.2`, built from `docker/Dockerfile`: the pinned quay.io image could not be pulled here. Same limits, same compose file | same image |
-| Host | 15 GiB RAM, local SSD; one experiment at a time | |
+| Image, development machine | `kk-pyspark:4.1.2`, built from `docker/Dockerfile`: the pinned quay.io image could not be pulled there. Same limits, same compose file | same image |
+| Image, submission laptop | the pinned `quay.io/jupyter/pyspark-notebook:2026-07-13` (`work/evidence/local/final/image.txt`; the Spark log shows its Ubuntu build of Java 21.0.11) | not re-run |
+| Host, development machine | Linux, 15 GiB RAM, local SSD; one experiment at a time | |
+| Host, submission laptop | Windows, Docker Desktop on WSL2 (kernel 6.18.58.1), Docker VM 8 CPUs / 15.5 GiB; data and lake on the Windows drive, bind-mounted; one run at a time | |
 | Event logs | `/home/jovyan/lake/spark-events`, history server on :18080; stage tables made with `tools/stage_report.py` | |
 
 **Why the substitute image does not change what the numbers mean.** The pinned image
@@ -47,7 +54,7 @@ the same paths, and it runs under the provided `docker-compose.yml`, which still
 running containers with `docker inspect` before the measurements. What could differ is the Python library versions
 inside the image (listed above). They could shift the Pandas baseline's exact peak memory, not whether it fits: it
 was killed above scale 0.04 on 2 GiB and above 0.1 on 6 GiB, far short of the full history. To re-run on the pinned image, remove `SPARK_IMAGE`
-from `.env` and run `docker compose up -d`.
+from `.env` and run `docker compose up -d`. The final 1× timings (§3.0) were taken that way, on the pinned image.
 
 **Data volume (scale 1.0, cohort_1):**
 
@@ -59,14 +66,19 @@ from `.env` and run `docker compose up -d`.
 
 | Scenario | Runs | Median | p95 | Worst | Target met? |
 |---|---|---|---|---|---|
-| Full rebuild, 1×, final code (write-audit-publish), A/B warm | 3 | **492.2 s (8.2 min)** | — | 541.2 s | ✅ < 1,200 s |
-| Full rebuild, 1×, final code, timing set (1 cold + 3 warm) | 4 | 535.8 s | — | 541.7 s (cold 498.3 s) | ✅ |
-| Full rebuild, 1×, before write-audit-publish, timing set | 4 | 521.2 s | — | 633.0 s (cold) | ✅ |
-| One month (2025-12, largest), 1×, final code, A/B warm | 3 | **72.9 s (1.2 min)** | — | 76.9 s | ✅ < 180 s |
-| One month, 1×, final code, timing set (1 cold + 3 warm) | 4 | 81.0 s | — | 88.3 s (cold) | ✅ |
-| One month, 1×, first run after a host reboot | 1 | 163.8 s | — | 163.8 s | ✅ (16 s margin) |
-| Full rebuild, 3×, final code, cold | 1 | **1,668.1 s (27.8 min)** | — | 1,668.1 s | ❌ missed by 7.8 min |
-| One month, 3×, final code (3 A/B warm + 1 after a container restart) | 4 | **136.4 s** | — | 138.7 s | ✅ |
+| **Full rebuild, 1×, submission laptop**, final code, timing set (1 cold + 3 warm), 17 Dec | 4 | **919.5 s (15.3 min)** | — | 1,156.3 s (warm1; cold 1,024.8 s) | ✅ < 1,200 s (44 s margin on the worst run) |
+| Full rebuild, 1×, submission laptop, 16 Dec set stopped after warm1 | 2 | — | — | 950.3 s (cold); warm1 888.0 s | ✅ |
+| **One month (2025-12, largest), 1×, submission laptop**, timing set, 17 Dec | 4 | **128.9 s (2.1 min)** | — | 150.9 s (cold) | ✅ < 180 s |
+| Full rebuild, 3×, submission laptop | — | *estimate* 2,860–3,120 s (48–52 min) | — | — | ❌ estimate (§5), not run |
+| One month, 3×, submission laptop | — | *estimate* 215–240 s | — | — | ❌ estimate (§5): would likely miss |
+| Dev machine: full rebuild, 1×, final code (write-audit-publish), A/B warm | 3 | 492.2 s (8.2 min) | — | 541.2 s | ✅ < 1,200 s |
+| Dev machine: full rebuild, 1×, final code, timing set (1 cold + 3 warm) | 4 | 535.8 s | — | 541.7 s (cold 498.3 s) | ✅ |
+| Dev machine: full rebuild, 1×, before write-audit-publish, timing set | 4 | 521.2 s | — | 633.0 s (cold) | ✅ |
+| Dev machine: one month (2025-12, largest), 1×, final code, A/B warm | 3 | 72.9 s (1.2 min) | — | 76.9 s | ✅ < 180 s |
+| Dev machine: one month, 1×, final code, timing set (1 cold + 3 warm) | 4 | 81.0 s | — | 88.3 s (cold) | ✅ |
+| Dev machine: one month, 1×, first run after a host reboot | 1 | 163.8 s | — | 163.8 s | ✅ (16 s margin) |
+| Dev machine: full rebuild, 3×, final code, cold | 1 | **1,668.1 s (27.8 min)** | — | 1,668.1 s | ❌ missed by 7.8 min |
+| Dev machine: one month, 3×, final code (3 A/B warm + 1 after a container restart) | 4 | **136.4 s** | — | 138.7 s | ✅ |
 | Pandas report, unchanged, full history, 2 CPU / 2 GiB | 1 | — | — | OOM-killed after 27.3 s | ❌ largest surviving scale 0.04 |
 | Single-machine alternative (report only), 1×, 2 CPU / 2 GiB | 1 | 54.8 s | — | 54.8 s, at the memory limit | ✅ |
 | Single-machine alternative, 3×, 2 GiB / 6 GiB | 1 / 1 | — / 158.3 s | — | OOM after 131.0 s / at the limit | ❌ on 2 GiB, ✅ on 6 GiB |
@@ -140,6 +152,43 @@ metrics, baseline averages compared at Spark's 1-decimal half-up rounding, money
 And it sits right at the memory limit, so its peak is a fragile margin, not a comfortable one.
 
 ### 3. The same job in Spark at today's volume
+
+#### 3.0 Final timing on the submission laptop (headline figures)
+
+Re-measured after the code was final, with the same method and script as the rest of this section
+(`OUT=work/evidence/local/final tools/final_runs.sh full` and `… month 2025-12`; logs and `timings.jsonl` in
+`work/evidence/local/final/`). Spark container at the pinned limits, 4 CPUs / 6 GiB, on the pinned image; host as in
+the Method table.
+
+| Job | Cold (container restarted, Linux page cache dropped) | Warm runs | **Median warm** | Target | Held? |
+|---|---|---|---|---|---|
+| `./kloudkart rebuild --full`, 17 Dec (`TAG=laptop2`) | 1,024.8 s | 1,156.3 s, 919.5 s, 839.8 s | **919.5 s (15.3 min)** | < 20 min (1,200 s) | ✅ worst run 1,156.3 s, 44 s margin |
+| `./kloudkart rebuild --full`, 16 Dec (`TAG=laptop`, stopped after warm1 when the laptop had to be closed) | 950.3 s | 888.0 s | — | < 20 min | ✅ |
+| `./kloudkart rebuild --month 2025-12`, 17 Dec (`TAG=laptop`) | 150.9 s | 135.2 s, 128.9 s, 115.7 s | **128.9 s (2.1 min)** | < 3 min (180 s) | ✅ worst run 150.9 s, 29 s margin |
+
+Every run ended `ok` (job SUCCEEDED); the rebuild refuses to publish on any reconciliation mismatch, and the 16 Dec
+run's log showed the same reconciliation lines as §3 (107,923,388 raw = 107,493,893 + 429,495; 5,310,290 =
+5,089,479 + 220,811). The `git` field in these `timings.jsonl` lines is empty: the runs were made from an unzipped
+copy without the `.git` folder. The code is the final commit's.
+
+What these runs show:
+
+- **The laptop is 1.6–1.7× slower than the development machine for the same work** (full: 919.5 s against the
+  535.8 s timing set; month: 128.9 s against 81.0 s). The cause was not isolated (no stage-report comparison). Two
+  likely contributors: every file is read and written through Docker Desktop's file sharing from the Windows drive,
+  and a laptop CPU slows down under 15 minutes of sustained load.
+- **Runs vary by about ±15%** (full: 839.8–1,156.3 s over six runs). Cold is not reliably slower than warm here,
+  because dropping the page cache clears only the Linux VM's cache, not Windows' own file cache, so "cold" is
+  only partly cold. The slowest run was a warm one.
+- **The margin is thin.** The median full rebuild uses 77% of the 20-minute budget and the slowest 96%. At about
+  **1.3× today's volume** (1,200 / 919.5 s) a typical rebuild on this laptop reaches the limit.
+- **The first full rebuild on this laptop** (15 Dec, straight after generating the data, outside any timing set;
+  `work/evidence/local/rebuild/full_first.log`) took **1,229 s wall (job 1,209.1 s), 29 s over the target.** It is
+  not counted in the median, but it is a real run of the final code and it shows how close to the limit this host is.
+
+The rest of this section, and §4, are the **development machine's** measurements: the history of how the code got
+to its final form, with stage reports for every step.
+
 
 The full rebuild covers:
 
@@ -396,18 +445,27 @@ grows with the whole history, not with the month.
 
 | Target (brief) | 1× (today) | 3× |
 |---|---|---|
-| Full rebuild < 20 min | ✅ **492 s median warm with write-audit-publish** (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ **1,668 s (27.8 min)** with write-audit-publish, single cold run (12-15); 1,762 s before it |
-| One-month reprocess < 3 min | ✅ **72.9 s median warm with write-audit-publish** (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; first run after a host reboot 163.8 s (12-15; 215.9 s before the partial promotion refresh) | ✅ **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh |
+| Full rebuild < 20 min | ✅ **submission laptop: 919.5 s median warm, worst 1,156.3 s** (one earlier first run 1,229 s). Development machine: 492 s median warm with write-audit-publish (A/B; old code 617 s back to back); earlier sets 521 / 593 s, cold 498–655 s | ❌ development machine: **1,668 s (27.8 min)** with write-audit-publish, single cold run (12-15); 1,762 s before it. Laptop: *estimated* 48–52 min |
+| One-month reprocess < 3 min | ✅ **submission laptop: 128.9 s median warm, worst 150.9 s (cold).** Development machine: 72.9 s median warm with write-audit-publish (A/B; old code 82.4 s); 80.3 / 81.0 s median in the timing sets, cold 85.6 / 88.3 s; first run after a host reboot 163.8 s (12-15; 215.9 s before the partial promotion refresh) | ✅ development machine: **136.4 s median warm, 138.7 s after a container restart** with write-audit-publish; before it 160.3 / 188.9 s, and 220.8 s before the partial promotion refresh. ❌ Laptop: *estimated* 215–240 s |
 | Every raw row reconciled | ✅ | ✅ |
 | Results identical to an independent implementation | ✅ 0 differences (74 × 16) | ✅ 0 differences |
 | Single-machine alternative inside 2 GiB | ✅ at the limit (54.8 s) | ❌ OOM; ✅ in 6 GiB (158 s) |
 
-**Today, both targets hold with margin** (rebuild at about 40% of the budget, month at about 40%). The month's first run after
-a machine reboot is the tightest case: 163.8 s on 12-15 (215.9 s before the partial promotion refresh), almost all
-of the extra in start-up while the storage reads files for the first time. **At 3× on the same container, the month now holds and the rebuild still misses.** The partial promotion
+**Today, both targets hold on the submission laptop, the rebuild with little margin**: median at 77% of the budget,
+slowest run at 96%, and one earlier first run 29 s over; the month at 72% (median) and 84% (slowest). On the development
+machine both sat at about 40% of the budget.
+
+**Laptop estimates at 3×.** The development machine's 3× runs, scaled by how much slower the laptop was on the same
+1× work: full 1,668.1 s × 1.72–1.87 (timing set 919.5 / 535.8 s; A/B 919.5 / 492.2 s) ≈ **2,860–3,120 s (48–52 min)**;
+month 136.4 s × 1.59–1.77 (128.9 / 81.0 s; 128.9 / 72.9 s) ≈ **215–240 s**. This assumes the slowdown stays the same
+at 3×, which was not measured. On this laptop the 3× rebuild would need about 2.4–2.6× the compute.
+
+On the development machine, the month's first run after
+a machine reboot was the tightest case: 163.8 s on 12-15 (215.9 s before the partial promotion refresh), almost all
+of the extra in start-up while the storage reads files for the first time. **At 3× there, the month holds and the rebuild misses.** The partial promotion
 refresh and write-audit-publish together brought the 3× month from 220.8 s to 136–139 s, including straight after a
 container restart. The rebuild target needs more compute: with write-audit-publish the 3× rebuild took 1,668 s (one cold run; 1,762 s
-before it), 7.8 minutes over. About 1.4× more compute (cores or a second machine) would be needed (ADR-001).
+before it), 7.8 minutes over. About 1.4× more compute would be needed there, and about 2.4–2.6× on the laptop (ADR-001).
 
 ## Before / after
 
@@ -486,6 +544,10 @@ Differences smaller than that are treated as "no change".
 
 ## Caveats
 
+- **Headline 1× figures and the rest come from different hosts** (§3.0, Method). The container limits are the same;
+  the host is not, and the laptop is 1.6–1.7× slower. Laptop 3× figures are scaled estimates, not runs.
+- **Laptop runs vary by about ±15%**, and "cold" on Windows is only partly cold (Windows' file cache is not
+  dropped). Power mode, background programs and file sharing from the Windows drive were not controlled.
 - **Machine state is not controlled.** Timing sets taken hours apart differ by up to 20% for the same work and the
   same code (§3); single-run noise is about ±20–30 s on a full rebuild. Effects of code changes are therefore
   quoted from back-to-back A/B pairs, and differences under 30 s are treated as no change.
@@ -502,5 +564,5 @@ Differences smaller than that are treated as "no change".
 - **Spark's input-bytes metric under-counts** what is read (119 MiB reported against 2.06 GB of raw files), so this
   report uses file sizes and Iceberg scan metrics instead. Stage descriptions in the Spark UI tables are inferred
   from stage order and shuffle sizes, because Spark names these stages only by call site.
-- **Substitute image** for the pinned one, same limits and Spark version (see Method). The Pandas library versions
+- **Substitute image on the development machine** for the pinned one, same limits and Spark version (see Method); the laptop's final timings used the pinned image. The Pandas library versions
   may differ, which could move its peak memory slightly but not whether it fits.
