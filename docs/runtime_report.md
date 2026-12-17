@@ -169,14 +169,28 @@ the Method table.
 Every run ended `ok` (job SUCCEEDED); the rebuild refuses to publish on any reconciliation mismatch, and the 16 Dec
 run's log showed the same reconciliation lines as §3 (107,923,388 raw = 107,493,893 + 429,495; 5,310,290 =
 5,089,479 + 220,811). The `git` field in these `timings.jsonl` lines is empty: the runs were made from an unzipped
-copy without the `.git` folder. The code is the final commit's.
+copy without the `.git` folder. The code is the final commit's. Each run has its log and stage report
+(`<label>.log`, `<label>.md`). `full_laptop_warm2.log` is the 16 Dec run stopped by hand before the laptop was
+closed (a sleeping laptop would have added its sleep to the wall time); it has no timing line and is not counted.
 
 What these runs show:
 
 - **The laptop is 1.6–1.7× slower than the development machine for the same work** (full: 919.5 s against the
-  535.8 s timing set; month: 128.9 s against 81.0 s). The cause was not isolated (no stage-report comparison). Two
-  likely contributors: every file is read and written through Docker Desktop's file sharing from the Windows drive,
-  and a laptop CPU slows down under 15 minutes of sustained load.
+  535.8 s timing set; month: 128.9 s against 81.0 s). The stage reports show it is **the same work, done more
+  slowly everywhere**: identical totals (shuffle 8,705 MiB, spill 1,344 / 51 MiB, 81 stages), and each large stage
+  1.5–2× slower (laptop warm2 `full_laptop2_warm2.md` against development `full_wap2_warm3.md`):
+
+  | Stage | Development | Laptop | Ratio |
+  |---|---|---|---|
+  | Raw scan + map to curated columns (303 tasks) | 91.9 s | 182.1 s | 1.98× |
+  | Event de-duplication (64 tasks) | 140.6 s | 206.0 s | 1.47× |
+  | Event write (`overwrite`, 20 tasks) | 120.5 s | 205.3 s | 1.70× |
+  | Order-line window, in memory with spill (5 tasks) | 15.9 s | 31.6 s | 1.99× |
+  | Whole application | 531.9 s | 910.1 s | 1.71× |
+
+  The order-line stage reads no files (only shuffle and in-memory spill) and is still 2× slower, so the laptop's
+  CPU is slower per core, not only its file access. File sharing from the Windows drive likely adds to the scan
+  and write stages; the two were not separated.
 - **Runs vary by about ±15%** (full: 839.8–1,156.3 s over six runs). Cold is not reliably slower than warm here,
   because dropping the page cache clears only the Linux VM's cache, not Windows' own file cache, so "cold" is
   only partly cold. The slowest run was a warm one.
