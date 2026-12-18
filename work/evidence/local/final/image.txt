@@ -1,0 +1,2 @@
+CONTAINER           REPOSITORY                         TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+lab05a-spark-1      quay.io/jupyter/pyspark-notebook   2026-07-13          linux/amd64         edec05f88e1e        6.99GB              5 months ago
