@@ -42,7 +42,7 @@ and 2 GB for the Pandas baseline):
 | Image, development machine | `kk-pyspark:4.1.2`, built from `docker/Dockerfile`: the pinned quay.io image could not be pulled there. Same limits, same compose file | same image |
 | Image, submission laptop | the pinned `quay.io/jupyter/pyspark-notebook:2026-07-13` (`work/evidence/local/final/image.txt`; the Spark log shows its Ubuntu build of Java 21.0.11) | not re-run |
 | Host, development machine | Linux, 15 GiB RAM, local SSD; one experiment at a time | |
-| Host, submission laptop | Windows, Docker Desktop on WSL2 (kernel 6.18.58.1), Docker VM 8 CPUs / 15.5 GiB; data and lake on the Windows drive, bind-mounted; one run at a time | |
+| Host, submission laptop | Windows, Docker Desktop on WSL2 (kernel 6.18.58.1), Docker VM 8 CPUs / 15.5 GiB; raw exports and lake in Docker volumes (`kk-data`, `kk-lake`) inside the WSL2 VM, as on any host; only `work/` (logs, evidence) is bind-mounted from the Windows drive; one run at a time | |
 | Event logs | `/home/jovyan/lake/spark-events`, history server on :18080; stage tables made with `tools/stage_report.py` | |
 
 **Why the substitute image does not change what the numbers mean.** The pinned image
@@ -189,11 +189,12 @@ What these runs show:
   | Whole application | 531.9 s | 910.1 s | 1.71× |
 
   The order-line stage reads no files (only shuffle and in-memory spill) and is still 2× slower, so the laptop's
-  CPU is slower per core, not only its file access. File sharing from the Windows drive likely adds to the scan
-  and write stages; the two were not separated.
-- **Runs vary by about ±15%** (full: 839.8–1,156.3 s over six runs). Cold is not reliably slower than warm here,
-  because dropping the page cache clears only the Linux VM's cache, not Windows' own file cache, so "cold" is
-  only partly cold. The slowest run was a warm one.
+  CPU is slower per core. File access is not the explanation: the raw exports and the lake are Docker volumes
+  inside the Linux VM, not files on the Windows drive (only `work/`, with the logs, is shared from Windows).
+- **Runs vary by about ±15%** (full: 839.8–1,156.3 s over six runs). Cold is not reliably slower than warm here:
+  the slowest run was a warm one. The stages are CPU-bound on this host, so how fast the CPU runs at the time
+  (power mode, heat after back-to-back 15-minute runs, background programs) moves the time more than whether the
+  files are in the page cache.
 - **The margin is thin.** The median full rebuild uses 77% of the 20-minute budget and the slowest 96%. At about
   **1.3× today's volume** (1,200 / 919.5 s) a typical rebuild on this laptop reaches the limit.
 - **The first full rebuild on this laptop** (15 Dec, straight after generating the data, outside any timing set;
@@ -560,8 +561,8 @@ Differences smaller than that are treated as "no change".
 
 - **Headline 1× figures and the rest come from different hosts** (§3.0, Method). The container limits are the same;
   the host is not, and the laptop is 1.6–1.7× slower. Laptop 3× figures are scaled estimates, not runs.
-- **Laptop runs vary by about ±15%**, and "cold" on Windows is only partly cold (Windows' file cache is not
-  dropped). Power mode, background programs and file sharing from the Windows drive were not controlled.
+- **Laptop runs vary by about ±15%**, and cold runs were not reliably slower than warm ones. Power mode, heat and
+  background programs on the laptop were not controlled.
 - **Machine state is not controlled.** Timing sets taken hours apart differ by up to 20% for the same work and the
   same code (§3); single-run noise is about ±20–30 s on a full rebuild. Effects of code changes are therefore
   quoted from back-to-back A/B pairs, and differences under 30 s are treated as no change.
