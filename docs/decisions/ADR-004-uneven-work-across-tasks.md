@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-13
-- **Decision owner:** Data engineer, Lab 05A (cohort_1)
+- **Decision owner:** Maame Ayisi, data engineer (Lab 05A, cohort_1)
 
 ## Context
 

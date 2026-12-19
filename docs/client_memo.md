@@ -1,6 +1,6 @@
 # Memo to Nana
 
-**From:** Data engineering
+**From:** Maame Ayisi, Data engineering
 **Date:** 17 December 2026
 **Subject:** What two years of promotions actually did, and whether we need a cluster
 

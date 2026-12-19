@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-13 (correction reasons added by Finance's change request CR-1 on 2026-12-13; write-audit-publish
   added 2026-12-14)
-- **Decision owner:** Data engineer, Lab 05A (cohort_1)
+- **Decision owner:** Maame Ayisi, data engineer (Lab 05A, cohort_1)
 
 ## Context
 
