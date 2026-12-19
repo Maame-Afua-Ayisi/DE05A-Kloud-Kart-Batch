@@ -1,0 +1,19 @@
+# 2026-12-14 12:44 UTC: full_pre_wap_v3_pair1 failed, No space left on device
+/dev/vda        252G   61G  7.9G  89% /
+warehouse/kk/events 31G, order_lines 2.0G, kk_3x 7.1G; no leaked /tmp scratch
+events: expiring 25 snapshots: 4213050444164665319,909660477216390468,7723520818860876801,6412012188158038483,3909912004166375391,8373635269936399459,3591944275399565266,6443400769571797585,4311612661399837493,8459856851763196653,3729656260083043300,7528451960590710628,6815300224105183407,1407842193591095516,4609647008323450592,4074401699814226200,6436448496504775453,739827446967002983,3196979867385407278,4847566502904737169,1702592349531038592,8903477397881739462,246129892693346904,6341905357030097429,1791625682174969173
+|deleted_data_files_count|deleted_position_delete_files_count|deleted_equality_delete_files_count|deleted_manifest_files_count|deleted_manifest_lists_count|deleted_statistics_files_count|
+|10589                   |0                                  |0                                  |52                          |25                          |0                             |
+order_lines: expiring 25 snapshots: 8869271744633698947,5245073196744198215,999501004929829570,8065628619329113065,2239429586262011416,7404783596857466872,6103396403024989063,8529185633442213549,3290441557401904136,2921677958597902119,2503018789456189457,959705302769209947,6927748902786266710,7436987718496328366,5431809201453817725,3768420487281543054,1480189386901542283,102095408556095465,4293959515127679163,8194939621816116069,2227640471521889031,4508361991939226542,3156379983439063312,6904341164869508494,461365654077485037
+|deleted_data_files_count|deleted_position_delete_files_count|deleted_equality_delete_files_count|deleted_manifest_files_count|deleted_manifest_lists_count|deleted_statistics_files_count|
+|347                     |0                                  |0                                  |52                          |25                          |0                             |
+/dev/vda        252G   36G   34G  52% /
+
+# 14:30 UTC follow-up: after the A/B reruns, expire their benchmark snapshots too (same rule: committed since 12:50, not main, no tag)
+events: expiring 15 snapshots: 8573487948865856492,7406708182134953402,6674213094447616934,7409415412828889392,5866372545142931985,548819957595138141,2234521986118582782,6712974744061776970,556651818299555697,5703153315287863280,6492294685601875880,6991852902904986522,9036921717919536930,4399955051629513864,882375387043046927
+|deleted_data_files_count|deleted_position_delete_files_count|deleted_equality_delete_files_count|deleted_manifest_files_count|deleted_manifest_lists_count|deleted_statistics_files_count|
+|3970                    |0                                  |0                                  |29                          |15                          |0                             |
+order_lines: expiring 15 snapshots: 1107446962858453102,3124140896295408124,6598628100282030984,8264258296591994849,6824499174753964879,7878051972978609210,5957748789256612341,7123430154321456716,5614303168981477295,3996833000271642459,3484011194369301858,6489238824341295202,7583315678948291096,4961484922185252382,2113235470673820347
+|deleted_data_files_count|deleted_position_delete_files_count|deleted_equality_delete_files_count|deleted_manifest_files_count|deleted_manifest_lists_count|deleted_statistics_files_count|
+|130                     |0                                  |0                                  |29                          |15                          |0                             |
+/dev/vda        252G   41G   29G  59% /

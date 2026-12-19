@@ -19,7 +19,7 @@
 # Limits are pinned so every learner measures on the same "laptop":
 # Spark gets 4 CPUs / 6 GB, the Pandas baseline 2 CPUs / 2 GB, no swap.
 
-x-image: &image quay.io/jupyter/pyspark-notebook:2026-07-13   # Spark 4.1.2, Scala 2.13, Java 21
+x-image: &image ${SPARK_IMAGE:-quay.io/jupyter/pyspark-notebook:2026-07-13}   # Spark 4.1.2, Scala 2.13, Java 21 (override only if quay.io is unreachable; see docker/Dockerfile)
 
 services:
   # One-shot: puts the Iceberg Spark runtime jar in a shared volume and

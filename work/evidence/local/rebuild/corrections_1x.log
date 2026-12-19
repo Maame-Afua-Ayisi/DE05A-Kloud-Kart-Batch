@@ -1,0 +1,80 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/15 11:59:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/15 11:59:08 INFO SparkContext: Running Spark version 4.1.2
+26/12/15 11:59:08 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 11:59:08 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 11:59:08 INFO ResourceUtils: ==============================================================
+26/12/15 11:59:08 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/15 11:59:08 INFO ResourceUtils: ==============================================================
+26/12/15 11:59:08 INFO SparkContext: Submitted application: kk-apply-corrections
+26/12/15 11:59:08 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 11:59:08 INFO Utils: Successfully started service 'sparkDriver' on port 43541.
+26/12/15 11:59:08 INFO SparkEnv: Registering MapOutputTracker
+26/12/15 11:59:08 INFO SparkEnv: Registering BlockManagerMaster
+26/12/15 11:59:08 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/15 11:59:08 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/15 11:59:08 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/15 11:59:08 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-e8ee7a94-5675-4b10-b907-7b5fd08edf1a
+26/12/15 11:59:08 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/15 11:59:08 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/15 11:59:08 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/15 11:59:08 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://020ced9ab6a4:43541/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797335948021
+26/12/15 11:59:08 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/15 11:59:08 INFO ResourceProfile: Limiting resource is cpu
+26/12/15 11:59:08 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/15 11:59:08 INFO SecurityManager: Changing view acls to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/15 11:59:08 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/15 11:59:09 INFO Executor: Starting executor ID driver on host 020ced9ab6a4
+26/12/15 11:59:09 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/15 11:59:09 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/15 11:59:09 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/15 11:59:09 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@27d97b78 for default.
+26/12/15 11:59:09 INFO Executor: Fetching spark://020ced9ab6a4:43541/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797335948021
+26/12/15 11:59:09 INFO TransportClientFactory: Successfully created connection to 020ced9ab6a4/172.26.0.2:43541 after 27 ms (0 ms spent in bootstraps)
+26/12/15 11:59:09 INFO Utils: Fetching spark://020ced9ab6a4:43541/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-8251548f-8b1d-44bf-a2ab-7a35cdc52050/userFiles-23ac6fbc-a852-4074-bf7b-c79e554473be/fetchFileTemp11402223986655059310.tmp
+26/12/15 11:59:09 INFO Executor: Adding file:/tmp/spark-8251548f-8b1d-44bf-a2ab-7a35cdc52050/userFiles-23ac6fbc-a852-4074-bf7b-c79e554473be/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/15 11:59:09 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34825.
+26/12/15 11:59:09 INFO NettyBlockTransferService: Server created on 020ced9ab6a4:34825
+26/12/15 11:59:09 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/15 11:59:09 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 020ced9ab6a4, 34825, None)
+26/12/15 11:59:09 INFO BlockManagerMasterEndpoint: Registering block manager 020ced9ab6a4:34825 with 2.2 GiB RAM, BlockManagerId(driver, 020ced9ab6a4, 34825, None)
+26/12/15 11:59:09 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 020ced9ab6a4, 34825, None)
+26/12/15 11:59:09 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 020ced9ab6a4, 34825, None)
+26/12/15 11:59:09 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797335949029/events_1_local-1797335949029.zstd
+26/12/15 11:59:15 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[run] apply_corrections-20261215T115917-eb204e RUNNING scope=finance_corrections.csv
+26/12/15 11:59:44 WARN DataSourceV2Strategy: Can't translate true to source filter, unsupported expression
+26/12/15 11:59:45 WARN DataSourceV2Strategy: Can't translate cast(event_ts#1051 as date) IN dynamicpruning#1387 to source filter, unsupported expression
+26/12/15 11:59:46 WARN DataSourceV2Strategy: Can't translate cast(event_ts#667 as date) IN dynamicpruning#1383 to source filter, unsupported expression
+26/12/15 11:59:46 WARN DataSourceV2Strategy: Can't translate cast(order_ts#1086 as date) IN dynamicpruning#1387 to source filter, unsupported expression
+26/12/15 11:59:46 WARN DataSourceV2Strategy: Can't translate cast(order_ts#692 as date) IN dynamicpruning#1383 to source filter, unsupported expression
+26/12/15 11:59:46 WARN DataSourceV2Strategy: Can't translate cast(order_ts#915 as date) IN dynamicpruning#1385 to source filter, unsupported expression
+26/12/15 12:02:39 WARN DataSourceV2Strategy: Can't translate true to source filter, unsupported expression
+26/12/15 12:02:40 WARN DataSourceV2Strategy: Can't translate cast(order_ts#4600 as date) IN dynamicpruning#5070 to source filter, unsupported expression
+26/12/15 12:02:41 WARN DataSourceV2Strategy: Can't translate cast(event_ts#4736 as date) IN dynamicpruning#5072 to source filter, unsupported expression
+26/12/15 12:02:41 WARN DataSourceV2Strategy: Can't translate cast(event_ts#4352 as date) IN dynamicpruning#5068 to source filter, unsupported expression
+26/12/15 12:02:41 WARN DataSourceV2Strategy: Can't translate cast(order_ts#4771 as date) IN dynamicpruning#5072 to source filter, unsupported expression
+26/12/15 12:02:41 WARN DataSourceV2Strategy: Can't translate cast(order_ts#4377 as date) IN dynamicpruning#5068 to source filter, unsupported expression
+[corrections] {'duplicate_row': 2, 'applied': 1884, 'no_such_order_line': 5} tags: fc-2026-09-18
++-----------+-------+--------------------+-----------------------------------------+----------+------------------+-------------------+-----------+----------+-------------------------------------------------------------+--------------------------+----------------------------------------+
+|order_id   |line_no|correct_discount_ghs|reason                                   |raised_on |outcome           |discount_before_ghs|raw_line_no|raw_amount|source_file                                                  |loaded_at                 |run_id                                  |
++-----------+-------+--------------------+-----------------------------------------+----------+------------------+-------------------+-----------+----------+-------------------------------------------------------------+--------------------------+----------------------------------------+
+|KK-2978437 |1      |115.00              |promo discount not recorded on app orders|2026-09-18|duplicate_row     |0.00               |1          |115.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-2978815 |1      |115.00              |promo discount not recorded on app orders|2026-09-18|duplicate_row     |0.00               |1          |115.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-91950602|1      |120.00              |customer complaint refund                |2026-09-18|no_such_order_line|NULL               |1          |120.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-92266425|1      |198.00              |customer complaint refund                |2026-09-18|no_such_order_line|NULL               |1          |198.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-94277295|1      |100.00              |customer complaint refund                |2026-09-18|no_such_order_line|NULL               |1          |100.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-97696443|1      |372.00              |customer complaint refund                |2026-09-18|no_such_order_line|NULL               |1          |372.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
+|KK-97820888|1      |346.00              |customer complaint refund                |2026-09-18|no_such_order_line|NULL               |1          |346.00    |/home/jovyan/data/history/corrections/finance_corrections.csv|2026-12-15 11:59:22.924602|apply_corrections-20261215T115917-eb204e|
++-----------+-------+--------------------+-----------------------------------------+----------+------------------+-------------------+-----------+----------+-------------------------------------------------------------+--------------------------+----------------------------------------+
+
+[run] apply_corrections-20261215T115917-eb204e SUCCEEDED in 254.4s
+exit=0 wall_s=271

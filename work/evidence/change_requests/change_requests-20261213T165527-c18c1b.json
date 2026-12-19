@@ -1,0 +1,285 @@
+{
+ "run_id": "change_requests-20261213T165527-c18c1b",
+ "namespace": "kk",
+ "before": {
+  "events": {
+   "snapshot": 1472043810219063481,
+   "columns": [
+    "event_id",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "event_ts",
+    "price_ghs",
+    "device",
+    "city",
+    "referrer",
+    "order_id",
+    "app_version",
+    "source_system",
+    "source_file"
+   ],
+   "partition_spec": [
+    "months(event_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 35,
+     "rows": 107493893
+    }
+   },
+   "file_count": 35
+  },
+  "order_lines": {
+   "snapshot": 7020653730022182117,
+   "columns": [
+    "order_id",
+    "line_no",
+    "customer_id",
+    "product_id",
+    "category",
+    "quantity",
+    "unit_price_ghs",
+    "discount_exported_ghs",
+    "discount_ghs",
+    "gross_ghs",
+    "net_revenue_ghs",
+    "promo_code",
+    "is_free_gift",
+    "is_bulk_buyer",
+    "status",
+    "counts_as_sale",
+    "order_ts",
+    "order_ts_recorded",
+    "gateway_shift_fixed",
+    "channel",
+    "city",
+    "export_date",
+    "exported_at",
+    "superseded_copies",
+    "correction_raised_on",
+    "source_file"
+   ],
+   "partition_spec": [
+    "months(order_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 24,
+     "rows": 5089479
+    }
+   },
+   "file_count": 24
+  }
+ },
+ "migrations_applied": [
+  "order_lines: added column correction_reason",
+  "events: partition months(event_ts) -> days(event_ts) (new writes only)"
+ ],
+ "after_alter": {
+  "events": {
+   "snapshot": 1472043810219063481,
+   "columns": [
+    "event_id",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "event_ts",
+    "price_ghs",
+    "device",
+    "city",
+    "referrer",
+    "order_id",
+    "app_version",
+    "source_system",
+    "source_file"
+   ],
+   "partition_spec": [
+    "days(event_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 35,
+     "rows": 107493893
+    }
+   },
+   "file_count": 35
+  },
+  "order_lines": {
+   "snapshot": 7020653730022182117,
+   "columns": [
+    "order_id",
+    "line_no",
+    "customer_id",
+    "product_id",
+    "category",
+    "quantity",
+    "unit_price_ghs",
+    "discount_exported_ghs",
+    "discount_ghs",
+    "gross_ghs",
+    "net_revenue_ghs",
+    "promo_code",
+    "is_free_gift",
+    "is_bulk_buyer",
+    "status",
+    "counts_as_sale",
+    "order_ts",
+    "order_ts_recorded",
+    "gateway_shift_fixed",
+    "channel",
+    "city",
+    "export_date",
+    "exported_at",
+    "superseded_copies",
+    "correction_raised_on",
+    "correction_reason",
+    "source_file"
+   ],
+   "partition_spec": [
+    "months(order_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 24,
+     "rows": 5089479
+    }
+   },
+   "file_count": 24
+  }
+ },
+ "backfill_commit": {
+  "snapshot": 3312313830123642638,
+  "operation": "overwrite",
+  "summary": {
+   "total-equality-deletes": "0",
+   "added-records": "233853",
+   "spark.merge-into.num-target-rows-matched-deleted": "0",
+   "deleted-records": "233853",
+   "engine-name": "spark",
+   "total-delete-files": "0",
+   "total-files-size": "112818770",
+   "spark.merge-into.num-target-rows-inserted": "0",
+   "spark.merge-into.num-target-rows-copied": "231969",
+   "spark.merge-into.num-target-rows-not-matched-by-source-deleted": "0",
+   "engine-version": "4.1.2",
+   "added-data-files": "1",
+   "app-id": "local-1797180923250",
+   "deleted-data-files": "1",
+   "total-records": "5089479",
+   "app-name": "kk-change-requests",
+   "spark.app.id": "local-1797180923250",
+   "removed-files-size": "5255501",
+   "changed-partition-count": "1",
+   "spark.merge-into.num-target-rows-matched-updated": "1884",
+   "manifests-created": "2",
+   "total-position-deletes": "0",
+   "added-files-size": "5258655",
+   "iceberg-version": "Apache Iceberg 1.11.0 (commit 6976e020b894f6a6777704df2b8c4458cb291ae9)",
+   "spark.merge-into.num-target-rows-not-matched-by-source-updated": "0",
+   "manifests-kept": "3",
+   "manifests-replaced": "1",
+   "spark.merge-into.num-target-rows-deleted": "0",
+   "total-data-files": "24",
+   "spark.merge-into.num-target-rows-updated": "1884"
+  }
+ },
+ "after": {
+  "events": {
+   "snapshot": 1472043810219063481,
+   "columns": [
+    "event_id",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "category",
+    "event_type",
+    "event_ts",
+    "price_ghs",
+    "device",
+    "city",
+    "referrer",
+    "order_id",
+    "app_version",
+    "source_system",
+    "source_file"
+   ],
+   "partition_spec": [
+    "days(event_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 35,
+     "rows": 107493893
+    }
+   },
+   "file_count": 35
+  },
+  "order_lines": {
+   "snapshot": 3312313830123642638,
+   "columns": [
+    "order_id",
+    "line_no",
+    "customer_id",
+    "product_id",
+    "category",
+    "quantity",
+    "unit_price_ghs",
+    "discount_exported_ghs",
+    "discount_ghs",
+    "gross_ghs",
+    "net_revenue_ghs",
+    "promo_code",
+    "is_free_gift",
+    "is_bulk_buyer",
+    "status",
+    "counts_as_sale",
+    "order_ts",
+    "order_ts_recorded",
+    "gateway_shift_fixed",
+    "channel",
+    "city",
+    "export_date",
+    "exported_at",
+    "superseded_copies",
+    "correction_raised_on",
+    "correction_reason",
+    "source_file"
+   ],
+   "partition_spec": [
+    "months(order_ts)"
+   ],
+   "files_by_spec": {
+    "0": {
+     "files": 24,
+     "rows": 5089479
+    }
+   },
+   "file_count": 24
+  }
+ },
+ "checks": {
+  "corrected_lines": 1884,
+  "corrected_without_reason": 0,
+  "reason_without_correction": 0,
+  "reasons": {
+   "promo discount not recorded on app orders": 1884
+  },
+  "order_lines_other_columns_changed_rows": 0,
+  "old_version_columns": [
+   "exported_at",
+   "superseded_copies",
+   "correction_raised_on",
+   "source_file"
+  ],
+  "events_snapshot_unchanged": true,
+  "events_files_unchanged": true,
+  "order_lines_files_kept": 23,
+  "order_lines_files_rewritten": 1,
+  "events_last_90_days_rows": 16035231
+ }
+}

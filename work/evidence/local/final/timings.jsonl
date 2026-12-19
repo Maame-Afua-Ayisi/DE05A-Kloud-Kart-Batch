@@ -1,0 +1,10 @@
+{"label": "full_laptop_cold", "status": "ok", "wall_seconds": 950.291, "git": "", "namespace": "kk", "cache_dropped": "docker-vm", "free_gb_before": 754, "finished_utc": "2026-12-16T16:11:23Z"}
+{"label": "full_laptop_warm1", "status": "ok", "wall_seconds": 888.019, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 754, "finished_utc": "2026-12-16T16:26:52Z"}
+{"label": "full_laptop2_cold", "status": "ok", "wall_seconds": 1024.765, "git": "", "namespace": "kk", "cache_dropped": "docker-vm", "free_gb_before": 755, "finished_utc": "2026-12-17T08:06:46Z"}
+{"label": "full_laptop2_warm1", "status": "ok", "wall_seconds": 1156.285, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 754, "finished_utc": "2026-12-17T08:26:45Z"}
+{"label": "full_laptop2_warm2", "status": "ok", "wall_seconds": 919.460, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 754, "finished_utc": "2026-12-17T08:42:40Z"}
+{"label": "full_laptop2_warm3", "status": "ok", "wall_seconds": 839.783, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 752, "finished_utc": "2026-12-17T08:57:21Z"}
+{"label": "month_2025-12_laptop_cold", "status": "ok", "wall_seconds": 150.855, "git": "", "namespace": "kk", "cache_dropped": "docker-vm", "free_gb_before": 748, "finished_utc": "2026-12-17T09:01:39Z"}
+{"label": "month_2025-12_laptop_warm1", "status": "ok", "wall_seconds": 135.152, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 748, "finished_utc": "2026-12-17T09:04:26Z"}
+{"label": "month_2025-12_laptop_warm2", "status": "ok", "wall_seconds": 128.857, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 748, "finished_utc": "2026-12-17T09:07:06Z"}
+{"label": "month_2025-12_laptop_warm3", "status": "ok", "wall_seconds": 115.729, "git": "", "namespace": "kk", "cache_dropped": "none", "free_gb_before": 748, "finished_utc": "2026-12-17T09:09:34Z"}

@@ -1,0 +1,282 @@
+[
+ {
+  "layout": "ev_month_small",
+  "query": "adwoa_90d_by_day_category",
+  "first_run_s": 10.06,
+  "warm_median_s": 2.95,
+  "warm_runs_s": [
+   3.62,
+   2.95,
+   2.63
+  ],
+  "scan": {
+   "number of row deletes applied": [
+    "0"
+   ],
+   "number of skipped delete files": [
+    "0"
+   ],
+   "number of skipped data files": [
+    "4175"
+   ],
+   "total data manifests": [
+    "2"
+   ],
+   "total planning duration (ms)": [
+    "435"
+   ],
+   "number of scanned delete manifests": [
+    "0"
+   ],
+   "number of file splits read": [
+    "894"
+   ],
+   "number of output rows": [
+    "16,352,051"
+   ],
+   "number of skipped delete manifest": [
+    "0"
+   ],
+   "total delete manifests": [
+    "0"
+   ],
+   "number of equality delete files": [
+    "0"
+   ],
+   "total data file size (bytes)": [
+    "308591400"
+   ],
+   "number of indexed delete files": [
+    "0"
+   ],
+   "number of positional delete files": [
+    "0"
+   ],
+   "number of result delete files": [
+    "0"
+   ],
+   "total delete file size (bytes)": [
+    "0"
+   ],
+   "number of scanned data manifests": [
+    "2"
+   ],
+   "number of result data files": [
+    "894"
+   ],
+   "number of skipped data manifests": [
+    "0"
+   ]
+  }
+ },
+ {
+  "layout": "ev_month_small",
+  "query": "adwoa_90d_one_category",
+  "first_run_s": 2.24,
+  "warm_median_s": 1.63,
+  "warm_runs_s": [
+   1.7,
+   1.63,
+   1.48
+  ],
+  "scan": {
+   "number of row deletes applied": [
+    "0"
+   ],
+   "number of skipped delete files": [
+    "0"
+   ],
+   "number of skipped data files": [
+    "4175"
+   ],
+   "total data manifests": [
+    "2"
+   ],
+   "total planning duration (ms)": [
+    "75"
+   ],
+   "number of scanned delete manifests": [
+    "0"
+   ],
+   "number of file splits read": [
+    "894"
+   ],
+   "number of output rows": [
+    "16,352,051"
+   ],
+   "number of skipped delete manifest": [
+    "0"
+   ],
+   "total delete manifests": [
+    "0"
+   ],
+   "number of equality delete files": [
+    "0"
+   ],
+   "total data file size (bytes)": [
+    "308591400"
+   ],
+   "number of indexed delete files": [
+    "0"
+   ],
+   "number of positional delete files": [
+    "0"
+   ],
+   "number of result delete files": [
+    "0"
+   ],
+   "total delete file size (bytes)": [
+    "0"
+   ],
+   "number of scanned data manifests": [
+    "2"
+   ],
+   "number of result data files": [
+    "894"
+   ],
+   "number of skipped data manifests": [
+    "0"
+   ]
+  }
+ },
+ {
+  "layout": "ev_month_small",
+  "query": "promo_window_2h",
+  "first_run_s": 0.34,
+  "warm_median_s": 0.22,
+  "warm_runs_s": [
+   0.26,
+   0.22,
+   0.22
+  ],
+  "scan": {
+   "number of row deletes applied": [
+    "0"
+   ],
+   "number of skipped delete files": [
+    "0"
+   ],
+   "number of skipped data files": [
+    "5046"
+   ],
+   "total data manifests": [
+    "2"
+   ],
+   "total planning duration (ms)": [
+    "61"
+   ],
+   "number of scanned delete manifests": [
+    "0"
+   ],
+   "number of file splits read": [
+    "23"
+   ],
+   "number of output rows": [
+    "425,418"
+   ],
+   "number of skipped delete manifest": [
+    "0"
+   ],
+   "total delete manifests": [
+    "0"
+   ],
+   "number of equality delete files": [
+    "0"
+   ],
+   "total data file size (bytes)": [
+    "8060352"
+   ],
+   "number of indexed delete files": [
+    "0"
+   ],
+   "number of positional delete files": [
+    "0"
+   ],
+   "number of result delete files": [
+    "0"
+   ],
+   "total delete file size (bytes)": [
+    "0"
+   ],
+   "number of scanned data manifests": [
+    "2"
+   ],
+   "number of result data files": [
+    "23"
+   ],
+   "number of skipped data manifests": [
+    "0"
+   ]
+  }
+ },
+ {
+  "layout": "ev_month_small",
+  "query": "full_history_by_month_category",
+  "first_run_s": 58.1,
+  "warm_median_s": 57.29,
+  "warm_runs_s": [
+   57.29,
+   59.44,
+   56.5
+  ],
+  "scan": {
+   "number of row deletes applied": [
+    "0"
+   ],
+   "number of skipped delete files": [
+    "0"
+   ],
+   "number of skipped data files": [
+    "0"
+   ],
+   "total data manifests": [
+    "2"
+   ],
+   "total planning duration (ms)": [
+    "99"
+   ],
+   "number of scanned delete manifests": [
+    "0"
+   ],
+   "number of file splits read": [
+    "5,069"
+   ],
+   "number of output rows": [
+    "107,493,893"
+   ],
+   "number of skipped delete manifest": [
+    "0"
+   ],
+   "total delete manifests": [
+    "0"
+   ],
+   "number of equality delete files": [
+    "0"
+   ],
+   "total data file size (bytes)": [
+    "2007894504"
+   ],
+   "number of indexed delete files": [
+    "0"
+   ],
+   "number of positional delete files": [
+    "0"
+   ],
+   "number of result delete files": [
+    "0"
+   ],
+   "total delete file size (bytes)": [
+    "0"
+   ],
+   "number of scanned data manifests": [
+    "2"
+   ],
+   "number of result data files": [
+    "5069"
+   ],
+   "number of skipped data manifests": [
+    "0"
+   ]
+  }
+ }
+]

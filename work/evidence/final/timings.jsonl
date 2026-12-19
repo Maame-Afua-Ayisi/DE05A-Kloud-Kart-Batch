@@ -1,0 +1,35 @@
+{"label": "full_cold", "status": "ok", "wall_seconds": 655.071990153, "git": "000645b"}
+{"label": "full_warm1", "status": "ok", "wall_seconds": 593.017554525, "git": "000645b"}
+{"label": "full_warm2", "status": "ok", "wall_seconds": null, "app_duration_seconds": 571.7, "job_seconds": 564.9, "git": "000645b", "note": "wrapper timing lost: the measuring shell hit the 30-min background limit while this run was in progress; the job itself completed (pipeline_runs SUCCEEDED). Duration from the history server (application) and pipeline_runs (job)."}
+{"label": "full_warm3", "status": "ok", "wall_seconds": 599.401171560, "git": "000645b"}
+{"label": "month_2025-12_cold", "status": "ok", "wall_seconds": 103.270141339, "git": "000645b"}
+{"label": "month_2025-12_warm1", "status": "ok", "wall_seconds": 97.929997849, "git": "000645b"}
+{"label": "month_2025-12_warm2", "status": "ok", "wall_seconds": 95.861237204, "git": "000645b"}
+{"label": "month_2025-12_warm3", "status": "ok", "wall_seconds": 94.606812999, "git": "000645b"}
+{"label": "full_after_reorder_cold", "status": "failed", "wall_seconds": 75.663343486, "git": "b11f357"}
+{"label": "full_after_reorder_cold", "status": "ok", "wall_seconds": 633.027955114, "git": "b11f357"}
+{"label": "full_after_reorder_warm1", "status": "ok", "wall_seconds": 521.177532861, "git": "b11f357"}
+{"label": "full_after_reorder_warm2", "status": "ok", "wall_seconds": 518.311249422, "git": "b11f357"}
+{"label": "full_after_reorder_warm3", "status": "ok", "wall_seconds": 529.113298391, "git": "b11f357"}
+{"label": "note_after_reorder", "note": "The first full_after_reorder_cold entry (failed, 75.7 s) is not a measurement: the run stopped on the schema contract because the drill-B script had written a file into the raw history (postmortem 2026-12-14-drill-file-written-into-raw-history). Its log was overwritten by the valid cold run of the same label; its error is in kk.pipeline_runs (rebuild-20261214T074406-a3c444). Valid set: cold 633.0 s, warm 521.2 / 518.3 / 529.1 s; host freshly rebooted that morning, so not directly comparable with the 12-13 set (stages untouched by the code change are 13-26% faster too)."}
+{"label": "month_2025-12_after_reorder_cold", "status": "ok", "wall_seconds": 215.933202955, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm1", "status": "ok", "wall_seconds": 123.139590292, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm2", "status": "ok", "wall_seconds": 105.361120571, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_warm3", "status": "ok", "wall_seconds": 101.016795752, "git": "26b6dd9"}
+{"label": "month_2025-12_after_reorder_rerun_cold", "status": "ok", "wall_seconds": 118.685678451, "git": "26b6dd9"}
+{"label": "note_month_after_reorder", "note": "month_2025-12_after_reorder_cold (215.9 s) was the first run after a host restart: the curated table files are read at 20 MiB/s on first touch after a restart vs 209 MiB/s for a later cold read (disk_first_touch_2026-12-14.md). The cold run under the method's conditions is month_2025-12_after_reorder_rerun_cold (118.7 s). Warm: 123.1 / 105.4 / 101.0 s, median 105.4 s."}
+{"label": "month_2025-12_partial_promo_cold", "status": "ok", "wall_seconds": 85.567309356, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm1", "status": "ok", "wall_seconds": 82.045290233, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm2", "status": "ok", "wall_seconds": 80.277388922, "git": "394f5dc"}
+{"label": "month_2025-12_partial_promo_warm3", "status": "ok", "wall_seconds": 76.945723494, "git": "394f5dc"}
+{"label": "full_wap_cold", "status": "ok", "wall_seconds": 609.118833355, "git": "6017073"}
+{"label": "full_wap2_cold", "status": "ok", "wall_seconds": 498.313726072, "git": "1489cab"}
+{"label": "full_wap2_warm1", "status": "ok", "wall_seconds": 541.694011683, "git": "1489cab"}
+{"label": "full_wap2_warm2", "status": "ok", "wall_seconds": 519.246185038, "git": "1489cab"}
+{"label": "full_wap2_warm3", "status": "ok", "wall_seconds": 535.794380506, "git": "1489cab"}
+{"label": "month_2025-12_wap_cold", "status": "ok", "wall_seconds": 88.339433274, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm1", "status": "ok", "wall_seconds": 82.244026383, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm2", "status": "ok", "wall_seconds": 77.634718515, "git": "03d55e9"}
+{"label": "month_2025-12_wap_warm3", "status": "ok", "wall_seconds": 81.016936588, "git": "03d55e9"}
+{"label": "month_2025-12_first_after_host_reboot_2026-12-15", "status": "ok", "wall_seconds": 163.815983750, "git": "7bec861", "note": "first job after a host reboot (uptime ~6 min); no earlier read of the table files"}
+{"label": "full_3x_wap_cold", "status": "ok", "wall_seconds": 1668.056187255, "git": "7bec861"}

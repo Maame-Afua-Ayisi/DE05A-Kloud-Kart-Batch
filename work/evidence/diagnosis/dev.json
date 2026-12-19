@@ -1,0 +1,2919 @@
+{
+ "inventory": {
+  "clickstream/year=*/month=*": {
+   "folders": 10,
+   "files": 10,
+   "bytes": 16434459,
+   "median_file_bytes": 1727276,
+   "files_under_1MB": 1,
+   "mb_prefixed": 0,
+   "resend_files": []
+  },
+  "clickstream/ingest_date=*": {
+   "folders": 447,
+   "files": 9188,
+   "bytes": 64879844,
+   "median_file_bytes": 4617,
+   "files_under_1MB": 9188,
+   "mb_prefixed": 8832,
+   "resend_files": [
+    "/clickstream/ingest_date=2026-02-16/part-00001-resend.parquet"
+   ]
+  },
+  "orders/export_date=*": {
+   "folders": 25,
+   "files": 25,
+   "bytes": 2201772,
+   "median_file_bytes": 88889,
+   "files_under_1MB": 25,
+   "mb_prefixed": 0,
+   "resend_files": []
+  }
+ },
+ "footer_check_seconds_all_click_files": 4.4,
+ "click_files_by_contract": {
+  "click_legacy": 10,
+  "click_platform": 9188
+ },
+ "events_raw_rows": 2165073,
+ "events_by_system": [
+  {
+   "source_system": "legacy",
+   "rows": 713521,
+   "min_ts": "2024-10-01 00:01:06",
+   "max_ts": "2025-07-11 23:47:10",
+   "anon_rows": 223708
+  },
+  {
+   "source_system": "platform",
+   "rows": 1451552,
+   "min_ts": "2025-07-14 00:22:52",
+   "max_ts": "2026-10-01 00:34:56",
+   "anon_rows": 452687
+  }
+ ],
+ "event_types_raw": [
+  {
+   "source_system": "legacy",
+   "raw_event_type": "cart_add",
+   "event_type": "cart_add",
+   "count": 72714
+  },
+  {
+   "source_system": "legacy",
+   "raw_event_type": "page_view",
+   "event_type": "view",
+   "count": 534569
+  },
+  {
+   "source_system": "legacy",
+   "raw_event_type": "purchase",
+   "event_type": "purchase",
+   "count": 33537
+  },
+  {
+   "source_system": "legacy",
+   "raw_event_type": "search",
+   "event_type": "search",
+   "count": 44708
+  },
+  {
+   "source_system": "legacy",
+   "raw_event_type": "wishlist",
+   "event_type": "wishlist",
+   "count": 27993
+  },
+  {
+   "source_system": "platform",
+   "raw_event_type": "add_to_cart",
+   "event_type": "cart_add",
+   "count": 148089
+  },
+  {
+   "source_system": "platform",
+   "raw_event_type": "purchase",
+   "event_type": "purchase",
+   "count": 68589
+  },
+  {
+   "source_system": "platform",
+   "raw_event_type": "search",
+   "event_type": "search",
+   "count": 90811
+  },
+  {
+   "source_system": "platform",
+   "raw_event_type": "view",
+   "event_type": "view",
+   "count": 1086982
+  },
+  {
+   "source_system": "platform",
+   "raw_event_type": "wishlist",
+   "event_type": "wishlist",
+   "count": 57081
+  }
+ ],
+ "platform_customer_zero_rows": 452687,
+ "legacy_customer_null_rows": 223708,
+ "legacy_customer_zero_rows": 0,
+ "dup_event_ids": 8242,
+ "dup_extra_rows": 8242,
+ "dup_non_identical": 0,
+ "dup_by_event_date": [
+  {
+   "event_date": "2026-02-09",
+   "ids": 2,
+   "rows_in_resend_file": 2
+  },
+  {
+   "event_date": "2026-02-10",
+   "ids": 2407,
+   "rows_in_resend_file": 2407
+  },
+  {
+   "event_date": "2026-02-11",
+   "ids": 2884,
+   "rows_in_resend_file": 2884
+  },
+  {
+   "event_date": "2026-02-12",
+   "ids": 2949,
+   "rows_in_resend_file": 2949
+  }
+ ],
+ "resend_file_rows": 8242,
+ "arrival_delay_platform_days": [
+  {
+   "delay_days": 0,
+   "count": 1259720
+  },
+  {
+   "delay_days": 1,
+   "count": 157084
+  },
+  {
+   "delay_days": 2,
+   "count": 21133
+  },
+  {
+   "delay_days": 3,
+   "count": 5373
+  },
+  {
+   "delay_days": 4,
+   "count": 2949
+  },
+  {
+   "delay_days": 5,
+   "count": 2884
+  },
+  {
+   "delay_days": 6,
+   "count": 2407
+  },
+  {
+   "delay_days": 7,
+   "count": 2
+  }
+ ],
+ "legacy_folder_vs_event_month": [
+  {
+   "months_late": 0.0,
+   "count": 710307
+  },
+  {
+   "months_late": 1.0,
+   "count": 3214
+  }
+ ],
+ "events_landing_in_later_month_folder": 10247,
+ "events_before_2024_10_01": 0,
+ "events_after_2026_09_30": 46,
+ "events_per_day_around_cutover": [
+  {
+   "event_date": "2025-07-09",
+   "source_system": "legacy",
+   "count": 4243
+  },
+  {
+   "event_date": "2025-07-10",
+   "source_system": "legacy",
+   "count": 2702
+  },
+  {
+   "event_date": "2025-07-11",
+   "source_system": "legacy",
+   "count": 4717
+  },
+  {
+   "event_date": "2025-07-14",
+   "source_system": "platform",
+   "count": 2870
+  },
+  {
+   "event_date": "2025-07-15",
+   "source_system": "platform",
+   "count": 2817
+  },
+  {
+   "event_date": "2025-07-16",
+   "source_system": "platform",
+   "count": 2643
+  }
+ ],
+ "events_unknown_product": 0,
+ "event_price_to_list_ratio": [
+  {
+   "source_system": "legacy",
+   "p01_p50_p99": [
+    "0.599995232362722",
+    "1.000000000000000",
+    "1.000000000000000"
+   ],
+   "above_list": 0,
+   "null_price": 0
+  },
+  {
+   "source_system": "platform",
+   "p01_p50_p99": [
+    "0.699874947894956",
+    "1.000000000000000",
+    "1.000000000000000"
+   ],
+   "above_list": 0,
+   "null_price": 0
+  }
+ ],
+ "raw_platform_price_pesewas_sample_vs_list": [
+  {
+   "product_id": 10013,
+   "price_pesewas": 309499,
+   "list_price_ghs": "3094.99"
+  },
+  {
+   "product_id": 10013,
+   "price_pesewas": 309499,
+   "list_price_ghs": "3094.99"
+  },
+  {
+   "product_id": 10013,
+   "price_pesewas": 309499,
+   "list_price_ghs": "3094.99"
+  }
+ ],
+ "search_events": [
+  {
+   "rows": 135519,
+   "with_product": 0
+  }
+ ],
+ "top_products_by_events": [
+  {
+   "product_id": 10043,
+   "count": 234310,
+   "product_name": "Samsung Smartphone Q52",
+   "category": "Phones and Accessories"
+  },
+  {
+   "product_id": 10106,
+   "count": 67183,
+   "product_name": "Oraimo Chargers and Cable B115",
+   "category": "Phones and Accessories"
+  },
+  {
+   "product_id": 10271,
+   "count": 93741,
+   "product_name": "Tecno Smartphone K280",
+   "category": "Phones and Accessories"
+  },
+  {
+   "product_id": 10515,
+   "count": 57307,
+   "product_name": "Bruhm Fan C116",
+   "category": "Appliances"
+  },
+  {
+   "product_id": 10846,
+   "count": 292380,
+   "product_name": "Ankara House Accessorie N231",
+   "category": "Fashion"
+  }
+ ],
+ "events_with_product": 2029554,
+ "cities": [
+  {
+   "city": "Accra",
+   "count": 831714
+  },
+  {
+   "city": "Kumasi",
+   "count": 362666
+  },
+  {
+   "city": "Tema",
+   "count": 215333
+  },
+  {
+   "city": "Takoradi",
+   "count": 151069
+  },
+  {
+   "city": "Tamale",
+   "count": 128401
+  },
+  {
+   "city": "Lagos",
+   "count": 109546
+  },
+  {
+   "city": "Cape Coast",
+   "count": 106680
+  },
+  {
+   "city": "Ho",
+   "count": 88543
+  },
+  {
+   "city": "Sunyani",
+   "count": 86816
+  },
+  {
+   "city": "Koforidua",
+   "count": 84305
+  }
+ ],
+ "hour_profile": [
+  {
+   "source_system": "legacy",
+   "h": 0,
+   "count": 454
+  },
+  {
+   "source_system": "legacy",
+   "h": 1,
+   "count": 276
+  },
+  {
+   "source_system": "legacy",
+   "h": 2,
+   "count": 175
+  },
+  {
+   "source_system": "legacy",
+   "h": 3,
+   "count": 124
+  },
+  {
+   "source_system": "legacy",
+   "h": 4,
+   "count": 159
+  },
+  {
+   "source_system": "legacy",
+   "h": 5,
+   "count": 227
+  },
+  {
+   "source_system": "legacy",
+   "h": 6,
+   "count": 403
+  },
+  {
+   "source_system": "legacy",
+   "h": 7,
+   "count": 901
+  },
+  {
+   "source_system": "legacy",
+   "h": 8,
+   "count": 1138
+  },
+  {
+   "source_system": "legacy",
+   "h": 9,
+   "count": 1415
+  },
+  {
+   "source_system": "legacy",
+   "h": 10,
+   "count": 1861
+  },
+  {
+   "source_system": "legacy",
+   "h": 11,
+   "count": 1946
+  },
+  {
+   "source_system": "legacy",
+   "h": 12,
+   "count": 2220
+  },
+  {
+   "source_system": "legacy",
+   "h": 13,
+   "count": 2125
+  },
+  {
+   "source_system": "legacy",
+   "h": 14,
+   "count": 1756
+  },
+  {
+   "source_system": "legacy",
+   "h": 15,
+   "count": 1605
+  },
+  {
+   "source_system": "legacy",
+   "h": 16,
+   "count": 1703
+  },
+  {
+   "source_system": "legacy",
+   "h": 17,
+   "count": 1846
+  },
+  {
+   "source_system": "legacy",
+   "h": 18,
+   "count": 2289
+  },
+  {
+   "source_system": "legacy",
+   "h": 19,
+   "count": 2707
+  },
+  {
+   "source_system": "legacy",
+   "h": 20,
+   "count": 2687
+  },
+  {
+   "source_system": "legacy",
+   "h": 21,
+   "count": 2624
+  },
+  {
+   "source_system": "legacy",
+   "h": 22,
+   "count": 1974
+  },
+  {
+   "source_system": "legacy",
+   "h": 23,
+   "count": 922
+  },
+  {
+   "source_system": "platform",
+   "h": 0,
+   "count": 956
+  },
+  {
+   "source_system": "platform",
+   "h": 1,
+   "count": 595
+  },
+  {
+   "source_system": "platform",
+   "h": 2,
+   "count": 406
+  },
+  {
+   "source_system": "platform",
+   "h": 3,
+   "count": 284
+  },
+  {
+   "source_system": "platform",
+   "h": 4,
+   "count": 270
+  },
+  {
+   "source_system": "platform",
+   "h": 5,
+   "count": 482
+  },
+  {
+   "source_system": "platform",
+   "h": 6,
+   "count": 930
+  },
+  {
+   "source_system": "platform",
+   "h": 7,
+   "count": 1762
+  },
+  {
+   "source_system": "platform",
+   "h": 8,
+   "count": 2535
+  },
+  {
+   "source_system": "platform",
+   "h": 9,
+   "count": 3052
+  },
+  {
+   "source_system": "platform",
+   "h": 10,
+   "count": 3859
+  },
+  {
+   "source_system": "platform",
+   "h": 11,
+   "count": 4125
+  },
+  {
+   "source_system": "platform",
+   "h": 12,
+   "count": 4568
+  },
+  {
+   "source_system": "platform",
+   "h": 13,
+   "count": 4358
+  },
+  {
+   "source_system": "platform",
+   "h": 14,
+   "count": 3668
+  },
+  {
+   "source_system": "platform",
+   "h": 15,
+   "count": 3314
+  },
+  {
+   "source_system": "platform",
+   "h": 16,
+   "count": 3476
+  },
+  {
+   "source_system": "platform",
+   "h": 17,
+   "count": 3874
+  },
+  {
+   "source_system": "platform",
+   "h": 18,
+   "count": 4514
+  },
+  {
+   "source_system": "platform",
+   "h": 19,
+   "count": 5251
+  },
+  {
+   "source_system": "platform",
+   "h": 20,
+   "count": 5581
+  },
+  {
+   "source_system": "platform",
+   "h": 21,
+   "count": 5309
+  },
+  {
+   "source_system": "platform",
+   "h": 22,
+   "count": 3573
+  },
+  {
+   "source_system": "platform",
+   "h": 23,
+   "count": 1847
+  }
+ ],
+ "events_per_month": [
+  {
+   "m": "2024-10",
+   "rows": 65105,
+   "days": 31
+  },
+  {
+   "m": "2024-11",
+   "rows": 69379,
+   "days": 30
+  },
+  {
+   "m": "2024-12",
+   "rows": 99500,
+   "days": 31
+  },
+  {
+   "m": "2025-01",
+   "rows": 66927,
+   "days": 31
+  },
+  {
+   "m": "2025-02",
+   "rows": 67682,
+   "days": 28
+  },
+  {
+   "m": "2025-03",
+   "rows": 75008,
+   "days": 31
+  },
+  {
+   "m": "2025-04",
+   "rows": 76400,
+   "days": 30
+  },
+  {
+   "m": "2025-05",
+   "rows": 80625,
+   "days": 31
+  },
+  {
+   "m": "2025-06",
+   "rows": 78220,
+   "days": 30
+  },
+  {
+   "m": "2025-07",
+   "rows": 80018,
+   "days": 29
+  },
+  {
+   "m": "2025-08",
+   "rows": 83750,
+   "days": 31
+  },
+  {
+   "m": "2025-09",
+   "rows": 83265,
+   "days": 30
+  },
+  {
+   "m": "2025-10",
+   "rows": 90342,
+   "days": 31
+  },
+  {
+   "m": "2025-11",
+   "rows": 93531,
+   "days": 30
+  },
+  {
+   "m": "2025-12",
+   "rows": 136291,
+   "days": 31
+  },
+  {
+   "m": "2026-01",
+   "rows": 90302,
+   "days": 31
+  },
+  {
+   "m": "2026-02",
+   "rows": 96603,
+   "days": 28
+  },
+  {
+   "m": "2026-03",
+   "rows": 99302,
+   "days": 31
+  },
+  {
+   "m": "2026-04",
+   "rows": 100495,
+   "days": 30
+  },
+  {
+   "m": "2026-05",
+   "rows": 104270,
+   "days": 31
+  },
+  {
+   "m": "2026-06",
+   "rows": 102320,
+   "days": 30
+  },
+  {
+   "m": "2026-07",
+   "rows": 107420,
+   "days": 31
+  },
+  {
+   "m": "2026-08",
+   "rows": 111326,
+   "days": 31
+  },
+  {
+   "m": "2026-09",
+   "rows": 106946,
+   "days": 30
+  },
+  {
+   "m": "2026-10",
+   "rows": 46,
+   "days": 1
+  }
+ ],
+ "order_files_by_contract": {
+  "orders_legacy": 9,
+  "orders_platform": 16
+ },
+ "order_lines_raw_rows": 106023,
+ "order_lines_by_export": [
+  {
+   "export_date": "2024-11-02",
+   "lines": 2890,
+   "min_ts": "2024-10-01 00:53:56",
+   "max_ts": "2024-10-31 23:37:35",
+   "pending": 263,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2024-12-02",
+   "lines": 3228,
+   "min_ts": "2024-11-01 00:54:48",
+   "max_ts": "2024-11-30 23:55:50",
+   "pending": 482,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-01-02",
+   "lines": 4717,
+   "min_ts": "2024-12-01 04:44:43",
+   "max_ts": "2024-12-31 23:35:26",
+   "pending": 332,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-02-02",
+   "lines": 3114,
+   "min_ts": "2025-01-01 00:35:46",
+   "max_ts": "2025-01-31 22:53:46",
+   "pending": 469,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-03-02",
+   "lines": 3226,
+   "min_ts": "2025-02-01 00:57:05",
+   "max_ts": "2025-02-28 23:32:35",
+   "pending": 362,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-04-02",
+   "lines": 3534,
+   "min_ts": "2025-03-01 00:57:47",
+   "max_ts": "2025-03-31 23:56:44",
+   "pending": 451,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-05-02",
+   "lines": 3597,
+   "min_ts": "2025-04-01 02:54:41",
+   "max_ts": "2025-04-30 23:49:21",
+   "pending": 409,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-06-02",
+   "lines": 3920,
+   "min_ts": "2025-05-01 02:20:43",
+   "max_ts": "2025-06-01 00:07:28",
+   "pending": 409,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-07-02",
+   "lines": 3735,
+   "min_ts": "2025-06-01 02:31:29",
+   "max_ts": "2025-07-01 00:14:42",
+   "pending": 479,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-08-02",
+   "lines": 3668,
+   "min_ts": "2025-07-01 00:18:45",
+   "max_ts": "2025-08-01 00:45:50",
+   "pending": 414,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-09-02",
+   "lines": 3984,
+   "min_ts": "2025-08-01 00:27:50",
+   "max_ts": "2025-09-01 00:59:51",
+   "pending": 439,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-10-02",
+   "lines": 3937,
+   "min_ts": "2025-09-01 00:46:51",
+   "max_ts": "2025-10-01 00:50:11",
+   "pending": 440,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-11-02",
+   "lines": 4195,
+   "min_ts": "2025-10-01 01:39:29",
+   "max_ts": "2025-11-01 00:20:22",
+   "pending": 512,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2025-12-02",
+   "lines": 4296,
+   "min_ts": "2025-11-01 02:22:57",
+   "max_ts": "2025-12-01 00:43:02",
+   "pending": 563,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-01-02",
+   "lines": 6523,
+   "min_ts": "2025-12-01 01:02:31",
+   "max_ts": "2026-01-01 00:15:47",
+   "pending": 464,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-01-05",
+   "lines": 4296,
+   "min_ts": "2025-11-01 02:22:57",
+   "max_ts": "2025-12-01 00:43:02",
+   "pending": 0,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-02-02",
+   "lines": 4198,
+   "min_ts": "2026-01-01 02:56:21",
+   "max_ts": "2026-02-01 00:44:17",
+   "pending": 543,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-03-02",
+   "lines": 4287,
+   "min_ts": "2026-02-01 03:05:02",
+   "max_ts": "2026-03-01 00:03:45",
+   "pending": 591,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-04-02",
+   "lines": 4520,
+   "min_ts": "2026-03-01 01:24:19",
+   "max_ts": "2026-04-01 00:14:51",
+   "pending": 632,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-05-02",
+   "lines": 4809,
+   "min_ts": "2026-04-01 02:19:33",
+   "max_ts": "2026-04-30 23:51:45",
+   "pending": 503,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-06-02",
+   "lines": 4931,
+   "min_ts": "2026-05-01 01:35:39",
+   "max_ts": "2026-05-31 23:29:30",
+   "pending": 498,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-07-02",
+   "lines": 4829,
+   "min_ts": "2026-06-01 02:03:15",
+   "max_ts": "2026-06-30 23:51:53",
+   "pending": 580,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-08-02",
+   "lines": 5073,
+   "min_ts": "2026-07-01 00:57:17",
+   "max_ts": "2026-07-31 23:57:11",
+   "pending": 557,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-09-02",
+   "lines": 5283,
+   "min_ts": "2026-08-01 00:11:31",
+   "max_ts": "2026-08-31 23:49:15",
+   "pending": 652,
+   "unparsed_customer": 0
+  },
+  {
+   "export_date": "2026-10-02",
+   "lines": 5233,
+   "min_ts": "2026-09-01 00:11:05",
+   "max_ts": "2026-09-30 23:55:32",
+   "pending": 561,
+   "unparsed_customer": 0
+  }
+ ],
+ "order_line_keys_duplicated": 4296,
+ "order_line_dup_status_changed": 563,
+ "order_line_dup_values_changed": 0,
+ "order_line_dup_exports": [
+  {
+   "exports": [
+    "2025-12-02",
+    "2026-01-05"
+   ],
+   "count": 4296
+  }
+ ],
+ "dup_lines_status_by_export": [
+  {
+   "export_date": "2025-12-02",
+   "status": "cancelled",
+   "count": 230
+  },
+  {
+   "export_date": "2025-12-02",
+   "status": "delivered",
+   "count": 3375
+  },
+  {
+   "export_date": "2025-12-02",
+   "status": "pending",
+   "count": 563
+  },
+  {
+   "export_date": "2025-12-02",
+   "status": "returned",
+   "count": 128
+  },
+  {
+   "export_date": "2026-01-05",
+   "status": "cancelled",
+   "count": 263
+  },
+  {
+   "export_date": "2026-01-05",
+   "status": "delivered",
+   "count": 3886
+  },
+  {
+   "export_date": "2026-01-05",
+   "status": "returned",
+   "count": 147
+  }
+ ],
+ "status_overall": [
+  {
+   "status": "delivered",
+   "count": 85294
+  },
+  {
+   "status": "pending",
+   "count": 11605
+  },
+  {
+   "status": "cancelled",
+   "count": 5787
+  },
+  {
+   "status": "returned",
+   "count": 3337
+  }
+ ],
+ "pending_by_days_before_export": [
+  {
+   "days_before": 2,
+   "lines": 3084,
+   "pending_share": 0.7055771725032426
+  },
+  {
+   "days_before": 3,
+   "lines": 3630,
+   "pending_share": 0.6925619834710743
+  },
+  {
+   "days_before": 4,
+   "lines": 3378,
+   "pending_share": 0.7010065127294257
+  },
+  {
+   "days_before": 5,
+   "lines": 3245,
+   "pending_share": 0.6958397534668721
+  },
+  {
+   "days_before": 6,
+   "lines": 3231,
+   "pending_share": 0.7084493964716806
+  },
+  {
+   "days_before": 7,
+   "lines": 3094,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 8,
+   "lines": 3361,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 9,
+   "lines": 3182,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 10,
+   "lines": 3327,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 11,
+   "lines": 3491,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 12,
+   "lines": 3371,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 13,
+   "lines": 3497,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 14,
+   "lines": 3192,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 15,
+   "lines": 3450,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 16,
+   "lines": 3625,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 17,
+   "lines": 3082,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 18,
+   "lines": 3544,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 19,
+   "lines": 3602,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 20,
+   "lines": 3188,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 21,
+   "lines": 3411,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 22,
+   "lines": 3409,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 23,
+   "lines": 3156,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 24,
+   "lines": 3273,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 25,
+   "lines": 3276,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 26,
+   "lines": 3316,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 27,
+   "lines": 3246,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 28,
+   "lines": 3288,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 29,
+   "lines": 3422,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 30,
+   "lines": 3424,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 31,
+   "lines": 2966,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 32,
+   "lines": 1966,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 36,
+   "lines": 73,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 37,
+   "lines": 134,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 38,
+   "lines": 376,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 39,
+   "lines": 146,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 40,
+   "lines": 95,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 41,
+   "lines": 132,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 42,
+   "lines": 119,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 43,
+   "lines": 100,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 44,
+   "lines": 136,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 45,
+   "lines": 229,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 46,
+   "lines": 87,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 47,
+   "lines": 185,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 48,
+   "lines": 129,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 49,
+   "lines": 138,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 50,
+   "lines": 161,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 51,
+   "lines": 155,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 52,
+   "lines": 163,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 53,
+   "lines": 164,
+   "pending_share": 0.0
+  },
+  {
+   "days_before": 54,
+   "lines": 131,
+   "pending_share": 0.0
+  }
+ ],
+ "customer_id_formats": [
+  {
+   "fmt": "digits",
+   "platform_export": false,
+   "count": 31961
+  },
+  {
+   "fmt": "C+digits",
+   "platform_export": true,
+   "count": 74062
+  }
+ ],
+ "orders_unknown_product": 0,
+ "unit_price_vs_list": [
+  {
+   "equal": false,
+   "count": 240
+  },
+  {
+   "equal": true,
+   "count": 105783
+  }
+ ],
+ "free_gift_lines": [
+  {
+   "promo_code": "FREEGIFT",
+   "zero_price": true,
+   "lines": 240,
+   "discount": "0.00"
+  }
+ ],
+ "top_customers_by_quantity": [
+  {
+   "customer_id": 100001,
+   "lines": 728,
+   "avg_qty": 109.55357142857143,
+   "max_qty": 200
+  },
+  {
+   "customer_id": 42434,
+   "lines": 1,
+   "avg_qty": 8.0,
+   "max_qty": 8
+  },
+  {
+   "customer_id": 20209,
+   "lines": 1,
+   "avg_qty": 8.0,
+   "max_qty": 8
+  },
+  {
+   "customer_id": 53284,
+   "lines": 1,
+   "avg_qty": 7.0,
+   "max_qty": 7
+  },
+  {
+   "customer_id": 101398,
+   "lines": 1,
+   "avg_qty": 7.0,
+   "max_qty": 7
+  }
+ ],
+ "quantity_distribution": [
+  {
+   "qty": "1",
+   "count": 75701
+  },
+  {
+   "qty": "2",
+   "count": 21460
+  },
+  {
+   "qty": "20+",
+   "count": 724
+  },
+  {
+   "qty": "3",
+   "count": 5852
+  },
+  {
+   "qty": "4",
+   "count": 1666
+  },
+  {
+   "qty": "5",
+   "count": 434
+  },
+  {
+   "qty": "6-19",
+   "count": 186
+  }
+ ],
+ "negative_or_excess_discount": 0,
+ "channels": [
+  {
+   "channel": "whatsapp",
+   "count": 10623
+  },
+  {
+   "channel": "app",
+   "count": 45714
+  },
+  {
+   "channel": "web",
+   "count": 49686
+  }
+ ],
+ "orders_without_purchase_event": 0,
+ "order_minus_purchase_seconds": [
+  {
+   "channel": "app",
+   "m": "2024-10",
+   "orders": 704,
+   "p01_p50_p99": [
+    5,
+    25,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2024-11",
+   "orders": 819,
+   "p01_p50_p99": [
+    5,
+    23,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2024-12",
+   "orders": 1165,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2025-01",
+   "orders": 776,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2025-02",
+   "orders": 796,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2025-03",
+   "orders": 876,
+   "p01_p50_p99": [
+    3605,
+    3623,
+    3658
+   ],
+   "over_30min": 876
+  },
+  {
+   "channel": "app",
+   "m": "2025-04",
+   "orders": 861,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3659
+   ],
+   "over_30min": 861
+  },
+  {
+   "channel": "app",
+   "m": "2025-05",
+   "orders": 943,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 943
+  },
+  {
+   "channel": "app",
+   "m": "2025-06",
+   "orders": 926,
+   "p01_p50_p99": [
+    3605,
+    3625,
+    3658
+   ],
+   "over_30min": 926
+  },
+  {
+   "channel": "app",
+   "m": "2025-07",
+   "orders": 904,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 904
+  },
+  {
+   "channel": "app",
+   "m": "2025-08",
+   "orders": 971,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 971
+  },
+  {
+   "channel": "app",
+   "m": "2025-09",
+   "orders": 934,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 934
+  },
+  {
+   "channel": "app",
+   "m": "2025-10",
+   "orders": 1030,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 1030
+  },
+  {
+   "channel": "app",
+   "m": "2025-11",
+   "orders": 1048,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 1048
+  },
+  {
+   "channel": "app",
+   "m": "2025-12",
+   "orders": 1598,
+   "p01_p50_p99": [
+    3605,
+    3623,
+    3658
+   ],
+   "over_30min": 1598
+  },
+  {
+   "channel": "app",
+   "m": "2026-01",
+   "orders": 1030,
+   "p01_p50_p99": [
+    3605,
+    3625,
+    3658
+   ],
+   "over_30min": 1030
+  },
+  {
+   "channel": "app",
+   "m": "2026-02",
+   "orders": 1067,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3659
+   ],
+   "over_30min": 1067
+  },
+  {
+   "channel": "app",
+   "m": "2026-03",
+   "orders": 1164,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 1164
+  },
+  {
+   "channel": "app",
+   "m": "2026-04",
+   "orders": 1172,
+   "p01_p50_p99": [
+    3605,
+    3624,
+    3658
+   ],
+   "over_30min": 1172
+  },
+  {
+   "channel": "app",
+   "m": "2026-05",
+   "orders": 1233,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2026-06",
+   "orders": 1227,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2026-07",
+   "orders": 1240,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2026-08",
+   "orders": 1284,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "app",
+   "m": "2026-09",
+   "orders": 1301,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2024-10",
+   "orders": 785,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2024-11",
+   "orders": 832,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2024-12",
+   "orders": 1237,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-01",
+   "orders": 828,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-02",
+   "orders": 787,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-03",
+   "orders": 946,
+   "p01_p50_p99": [
+    5,
+    23,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-04",
+   "orders": 986,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-05",
+   "orders": 1046,
+   "p01_p50_p99": [
+    5,
+    22,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-06",
+   "orders": 991,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-07",
+   "orders": 975,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-08",
+   "orders": 1073,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-09",
+   "orders": 1072,
+   "p01_p50_p99": [
+    5,
+    25,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-10",
+   "orders": 1118,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-11",
+   "orders": 1173,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2025-12",
+   "orders": 1740,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-01",
+   "orders": 1130,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-02",
+   "orders": 1111,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-03",
+   "orders": 1161,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-04",
+   "orders": 1302,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-05",
+   "orders": 1332,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-06",
+   "orders": 1292,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-07",
+   "orders": 1374,
+   "p01_p50_p99": [
+    5,
+    25,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-08",
+   "orders": 1434,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "web",
+   "m": "2026-09",
+   "orders": 1356,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2024-10",
+   "orders": 173,
+   "p01_p50_p99": [
+    5,
+    22,
+    57
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2024-11",
+   "orders": 204,
+   "p01_p50_p99": [
+    5,
+    25,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2024-12",
+   "orders": 263,
+   "p01_p50_p99": [
+    5,
+    22,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-01",
+   "orders": 165,
+   "p01_p50_p99": [
+    5,
+    26,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-02",
+   "orders": 183,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-03",
+   "orders": 198,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-04",
+   "orders": 219,
+   "p01_p50_p99": [
+    5,
+    21,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-05",
+   "orders": 213,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-06",
+   "orders": 198,
+   "p01_p50_p99": [
+    5,
+    24,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-07",
+   "orders": 214,
+   "p01_p50_p99": [
+    5,
+    27,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-08",
+   "orders": 245,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-09",
+   "orders": 237,
+   "p01_p50_p99": [
+    5,
+    23,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-10",
+   "orders": 218,
+   "p01_p50_p99": [
+    5,
+    24,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-11",
+   "orders": 259,
+   "p01_p50_p99": [
+    5,
+    27,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2025-12",
+   "orders": 351,
+   "p01_p50_p99": [
+    5,
+    25,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-01",
+   "orders": 247,
+   "p01_p50_p99": [
+    5,
+    26,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-02",
+   "orders": 240,
+   "p01_p50_p99": [
+    5,
+    22,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-03",
+   "orders": 262,
+   "p01_p50_p99": [
+    5,
+    25,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-04",
+   "orders": 265,
+   "p01_p50_p99": [
+    5,
+    23,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-05",
+   "orders": 256,
+   "p01_p50_p99": [
+    5,
+    26,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-06",
+   "orders": 256,
+   "p01_p50_p99": [
+    5,
+    25,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-07",
+   "orders": 295,
+   "p01_p50_p99": [
+    5,
+    22,
+    59
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-08",
+   "orders": 319,
+   "p01_p50_p99": [
+    5,
+    22,
+    58
+   ],
+   "over_30min": 0
+  },
+  {
+   "channel": "whatsapp",
+   "m": "2026-09",
+   "orders": 279,
+   "p01_p50_p99": [
+    5,
+    25,
+    58
+   ],
+   "over_30min": 0
+  }
+ ],
+ "shifted_orders_bounds": [
+  {
+   "channel": "app",
+   "orders": 14524,
+   "first_recorded": "2025-03-01 07:07:24",
+   "last_recorded": "2026-04-30 23:38:59"
+  }
+ ],
+ "app_orders_bounds_unshifted_inside_window": 0,
+ "purchase_events_vs_lines": [
+  {
+   "k": "events=2x lines",
+   "count": 231
+  },
+  {
+   "k": "equal",
+   "count": 57678
+  }
+ ],
+ "promotions": [
+  {
+   "promo_code": "FS2410A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10664,
+   "discount_pct": 25,
+   "starts_at": "2024-10-07 20:00:00",
+   "ends_at": "2024-10-07 22:00:00"
+  },
+  {
+   "promo_code": "FS2410B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10929,
+   "discount_pct": 15,
+   "starts_at": "2024-10-14 20:00:00",
+   "ends_at": "2024-10-14 22:00:00"
+  },
+  {
+   "promo_code": "FS2410C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10515,
+   "discount_pct": 40,
+   "starts_at": "2024-10-17 10:00:00",
+   "ends_at": "2024-10-17 12:00:00"
+  },
+  {
+   "promo_code": "FS2411A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11122,
+   "discount_pct": 15,
+   "starts_at": "2024-11-02 18:00:00",
+   "ends_at": "2024-11-02 20:00:00"
+  },
+  {
+   "promo_code": "FS2411B",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10111,
+   "discount_pct": 40,
+   "starts_at": "2024-11-13 10:00:00",
+   "ends_at": "2024-11-13 12:00:00"
+  },
+  {
+   "promo_code": "FS2411C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10607,
+   "discount_pct": 40,
+   "starts_at": "2024-11-20 12:00:00",
+   "ends_at": "2024-11-20 14:00:00"
+  },
+  {
+   "promo_code": "BLACKFRI24",
+   "promo_name": "Black Friday",
+   "category": "ALL",
+   "hero_product_id": 10043,
+   "discount_pct": 20,
+   "starts_at": "2024-11-29 00:00:00",
+   "ends_at": "2024-11-30 00:00:00"
+  },
+  {
+   "promo_code": "FS2412A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10669,
+   "discount_pct": 20,
+   "starts_at": "2024-12-03 20:00:00",
+   "ends_at": "2024-12-03 22:00:00"
+  },
+  {
+   "promo_code": "FS2412B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11083,
+   "discount_pct": 40,
+   "starts_at": "2024-12-08 18:00:00",
+   "ends_at": "2024-12-08 20:00:00"
+  },
+  {
+   "promo_code": "FS2412C",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10746,
+   "discount_pct": 10,
+   "starts_at": "2024-12-11 10:00:00",
+   "ends_at": "2024-12-11 12:00:00"
+  },
+  {
+   "promo_code": "FS2501A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10768,
+   "discount_pct": 15,
+   "starts_at": "2025-01-03 10:00:00",
+   "ends_at": "2025-01-03 12:00:00"
+  },
+  {
+   "promo_code": "FS2501B",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10008,
+   "discount_pct": 20,
+   "starts_at": "2025-01-20 20:00:00",
+   "ends_at": "2025-01-20 22:00:00"
+  },
+  {
+   "promo_code": "FS2501C",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10846,
+   "discount_pct": 40,
+   "starts_at": "2025-01-29 19:00:00",
+   "ends_at": "2025-01-29 21:00:00"
+  },
+  {
+   "promo_code": "FS2502A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10382,
+   "discount_pct": 15,
+   "starts_at": "2025-02-09 12:00:00",
+   "ends_at": "2025-02-09 14:00:00"
+  },
+  {
+   "promo_code": "FS2502B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11049,
+   "discount_pct": 25,
+   "starts_at": "2025-02-19 10:00:00",
+   "ends_at": "2025-02-19 12:00:00"
+  },
+  {
+   "promo_code": "FS2502C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10971,
+   "discount_pct": 10,
+   "starts_at": "2025-02-22 21:00:00",
+   "ends_at": "2025-02-22 23:00:00"
+  },
+  {
+   "promo_code": "FS2503A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11015,
+   "discount_pct": 15,
+   "starts_at": "2025-03-02 18:00:00",
+   "ends_at": "2025-03-02 20:00:00"
+  },
+  {
+   "promo_code": "FS2503B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11083,
+   "discount_pct": 30,
+   "starts_at": "2025-03-18 20:00:00",
+   "ends_at": "2025-03-18 22:00:00"
+  },
+  {
+   "promo_code": "FS2503C",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10292,
+   "discount_pct": 25,
+   "starts_at": "2025-03-29 19:00:00",
+   "ends_at": "2025-03-29 21:00:00"
+  },
+  {
+   "promo_code": "FS2504A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10215,
+   "discount_pct": 20,
+   "starts_at": "2025-04-02 21:00:00",
+   "ends_at": "2025-04-02 23:00:00"
+  },
+  {
+   "promo_code": "FS2504B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10720,
+   "discount_pct": 40,
+   "starts_at": "2025-04-11 21:00:00",
+   "ends_at": "2025-04-11 23:00:00"
+  },
+  {
+   "promo_code": "FS2504C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10977,
+   "discount_pct": 20,
+   "starts_at": "2025-04-12 19:00:00",
+   "ends_at": "2025-04-12 21:00:00"
+  },
+  {
+   "promo_code": "FS2505A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10669,
+   "discount_pct": 25,
+   "starts_at": "2025-05-15 20:00:00",
+   "ends_at": "2025-05-15 22:00:00"
+  },
+  {
+   "promo_code": "FS2505B",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10604,
+   "discount_pct": 10,
+   "starts_at": "2025-05-18 21:00:00",
+   "ends_at": "2025-05-18 23:00:00"
+  },
+  {
+   "promo_code": "FS2505C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10929,
+   "discount_pct": 30,
+   "starts_at": "2025-05-21 10:00:00",
+   "ends_at": "2025-05-21 12:00:00"
+  },
+  {
+   "promo_code": "FS2506A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10257,
+   "discount_pct": 40,
+   "starts_at": "2025-06-03 21:00:00",
+   "ends_at": "2025-06-03 23:00:00"
+  },
+  {
+   "promo_code": "FS2506B",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10607,
+   "discount_pct": 20,
+   "starts_at": "2025-06-21 18:00:00",
+   "ends_at": "2025-06-21 20:00:00"
+  },
+  {
+   "promo_code": "FS2506C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11181,
+   "discount_pct": 15,
+   "starts_at": "2025-06-29 18:00:00",
+   "ends_at": "2025-06-29 20:00:00"
+  },
+  {
+   "promo_code": "FS2507A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10257,
+   "discount_pct": 10,
+   "starts_at": "2025-07-05 20:00:00",
+   "ends_at": "2025-07-05 22:00:00"
+  },
+  {
+   "promo_code": "FS2507B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10782,
+   "discount_pct": 10,
+   "starts_at": "2025-07-09 12:00:00",
+   "ends_at": "2025-07-09 14:00:00"
+  },
+  {
+   "promo_code": "FS2507C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10428,
+   "discount_pct": 20,
+   "starts_at": "2025-07-11 12:00:00",
+   "ends_at": "2025-07-11 14:00:00"
+  },
+  {
+   "promo_code": "FS2508A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10929,
+   "discount_pct": 30,
+   "starts_at": "2025-08-07 12:00:00",
+   "ends_at": "2025-08-07 14:00:00"
+  },
+  {
+   "promo_code": "FS2508B",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10271,
+   "discount_pct": 25,
+   "starts_at": "2025-08-08 18:00:00",
+   "ends_at": "2025-08-08 20:00:00"
+  },
+  {
+   "promo_code": "FS2508C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11050,
+   "discount_pct": 25,
+   "starts_at": "2025-08-23 19:00:00",
+   "ends_at": "2025-08-23 21:00:00"
+  },
+  {
+   "promo_code": "FS2509A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11179,
+   "discount_pct": 30,
+   "starts_at": "2025-09-14 21:00:00",
+   "ends_at": "2025-09-14 23:00:00"
+  },
+  {
+   "promo_code": "FS2509B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10722,
+   "discount_pct": 20,
+   "starts_at": "2025-09-25 21:00:00",
+   "ends_at": "2025-09-25 23:00:00"
+  },
+  {
+   "promo_code": "FS2509C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10604,
+   "discount_pct": 15,
+   "starts_at": "2025-09-28 18:00:00",
+   "ends_at": "2025-09-28 20:00:00"
+  },
+  {
+   "promo_code": "FS2510A",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10617,
+   "discount_pct": 20,
+   "starts_at": "2025-10-02 10:00:00",
+   "ends_at": "2025-10-02 12:00:00"
+  },
+  {
+   "promo_code": "FS2510B",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10271,
+   "discount_pct": 30,
+   "starts_at": "2025-10-15 20:00:00",
+   "ends_at": "2025-10-15 22:00:00"
+  },
+  {
+   "promo_code": "FS2510C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11109,
+   "discount_pct": 30,
+   "starts_at": "2025-10-31 18:00:00",
+   "ends_at": "2025-10-31 20:00:00"
+  },
+  {
+   "promo_code": "FS2511A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 10999,
+   "discount_pct": 15,
+   "starts_at": "2025-11-16 19:00:00",
+   "ends_at": "2025-11-16 21:00:00"
+  },
+  {
+   "promo_code": "FS2511B",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10271,
+   "discount_pct": 40,
+   "starts_at": "2025-11-19 19:00:00",
+   "ends_at": "2025-11-19 21:00:00"
+  },
+  {
+   "promo_code": "FS2511C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10515,
+   "discount_pct": 10,
+   "starts_at": "2025-11-21 12:00:00",
+   "ends_at": "2025-11-21 14:00:00"
+  },
+  {
+   "promo_code": "BLACKFRI25",
+   "promo_name": "Black Friday",
+   "category": "ALL",
+   "hero_product_id": 10043,
+   "discount_pct": 20,
+   "starts_at": "2025-11-28 00:00:00",
+   "ends_at": "2025-11-29 00:00:00"
+  },
+  {
+   "promo_code": "FS2512A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10292,
+   "discount_pct": 20,
+   "starts_at": "2025-12-03 20:00:00",
+   "ends_at": "2025-12-03 22:00:00"
+  },
+  {
+   "promo_code": "FS2512B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11191,
+   "discount_pct": 40,
+   "starts_at": "2025-12-17 12:00:00",
+   "ends_at": "2025-12-17 14:00:00"
+  },
+  {
+   "promo_code": "FS2512C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10522,
+   "discount_pct": 10,
+   "starts_at": "2025-12-30 18:00:00",
+   "ends_at": "2025-12-30 20:00:00"
+  },
+  {
+   "promo_code": "FS2601A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11027,
+   "discount_pct": 10,
+   "starts_at": "2026-01-01 21:00:00",
+   "ends_at": "2026-01-01 23:00:00"
+  },
+  {
+   "promo_code": "FS2601B",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10496,
+   "discount_pct": 30,
+   "starts_at": "2026-01-14 21:00:00",
+   "ends_at": "2026-01-14 23:00:00"
+  },
+  {
+   "promo_code": "FS2601C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10554,
+   "discount_pct": 30,
+   "starts_at": "2026-01-28 10:00:00",
+   "ends_at": "2026-01-28 12:00:00"
+  },
+  {
+   "promo_code": "FS2602A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11109,
+   "discount_pct": 40,
+   "starts_at": "2026-02-19 10:00:00",
+   "ends_at": "2026-02-19 12:00:00"
+  },
+  {
+   "promo_code": "FS2602B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11122,
+   "discount_pct": 40,
+   "starts_at": "2026-02-22 20:00:00",
+   "ends_at": "2026-02-22 22:00:00"
+  },
+  {
+   "promo_code": "FS2602C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10574,
+   "discount_pct": 15,
+   "starts_at": "2026-02-25 18:00:00",
+   "ends_at": "2026-02-25 20:00:00"
+  },
+  {
+   "promo_code": "FS2603A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10809,
+   "discount_pct": 25,
+   "starts_at": "2026-03-17 18:00:00",
+   "ends_at": "2026-03-17 20:00:00"
+  },
+  {
+   "promo_code": "FS2603B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11049,
+   "discount_pct": 30,
+   "starts_at": "2026-03-28 20:00:00",
+   "ends_at": "2026-03-28 22:00:00"
+  },
+  {
+   "promo_code": "FS2603C",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10387,
+   "discount_pct": 20,
+   "starts_at": "2026-03-30 18:00:00",
+   "ends_at": "2026-03-30 20:00:00"
+  },
+  {
+   "promo_code": "FS2604A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10846,
+   "discount_pct": 25,
+   "starts_at": "2026-04-09 20:00:00",
+   "ends_at": "2026-04-09 22:00:00"
+  },
+  {
+   "promo_code": "FS2604B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10644,
+   "discount_pct": 25,
+   "starts_at": "2026-04-10 10:00:00",
+   "ends_at": "2026-04-10 12:00:00"
+  },
+  {
+   "promo_code": "FS2604C",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10786,
+   "discount_pct": 15,
+   "starts_at": "2026-04-11 21:00:00",
+   "ends_at": "2026-04-11 23:00:00"
+  },
+  {
+   "promo_code": "FS2605A",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10808,
+   "discount_pct": 15,
+   "starts_at": "2026-05-15 12:00:00",
+   "ends_at": "2026-05-15 14:00:00"
+  },
+  {
+   "promo_code": "FS2605B",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10604,
+   "discount_pct": 10,
+   "starts_at": "2026-05-23 12:00:00",
+   "ends_at": "2026-05-23 14:00:00"
+  },
+  {
+   "promo_code": "FS2605C",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10880,
+   "discount_pct": 40,
+   "starts_at": "2026-05-24 21:00:00",
+   "ends_at": "2026-05-24 23:00:00"
+  },
+  {
+   "promo_code": "FS2606A",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10504,
+   "discount_pct": 40,
+   "starts_at": "2026-06-03 20:00:00",
+   "ends_at": "2026-06-03 22:00:00"
+  },
+  {
+   "promo_code": "FS2606B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10635,
+   "discount_pct": 25,
+   "starts_at": "2026-06-14 10:00:00",
+   "ends_at": "2026-06-14 12:00:00"
+  },
+  {
+   "promo_code": "FS2606C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10485,
+   "discount_pct": 20,
+   "starts_at": "2026-06-24 20:00:00",
+   "ends_at": "2026-06-24 22:00:00"
+  },
+  {
+   "promo_code": "FS2607A",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10485,
+   "discount_pct": 10,
+   "starts_at": "2026-07-11 10:00:00",
+   "ends_at": "2026-07-11 12:00:00"
+  },
+  {
+   "promo_code": "FS2607B",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11049,
+   "discount_pct": 15,
+   "starts_at": "2026-07-12 10:00:00",
+   "ends_at": "2026-07-12 12:00:00"
+  },
+  {
+   "promo_code": "FS2607C",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10644,
+   "discount_pct": 20,
+   "starts_at": "2026-07-17 12:00:00",
+   "ends_at": "2026-07-17 14:00:00"
+  },
+  {
+   "promo_code": "FS2608A",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11115,
+   "discount_pct": 25,
+   "starts_at": "2026-08-08 12:00:00",
+   "ends_at": "2026-08-08 14:00:00"
+  },
+  {
+   "promo_code": "FS2608B",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10617,
+   "discount_pct": 15,
+   "starts_at": "2026-08-14 12:00:00",
+   "ends_at": "2026-08-14 14:00:00"
+  },
+  {
+   "promo_code": "FS2608C",
+   "promo_name": "Flash sale: Groceries",
+   "category": "Groceries",
+   "hero_product_id": 11111,
+   "discount_pct": 25,
+   "starts_at": "2026-08-27 10:00:00",
+   "ends_at": "2026-08-27 12:00:00"
+  },
+  {
+   "promo_code": "FS2609A",
+   "promo_name": "Flash sale: Phones and Accessories",
+   "category": "Phones and Accessories",
+   "hero_product_id": 10111,
+   "discount_pct": 10,
+   "starts_at": "2026-09-04 10:00:00",
+   "ends_at": "2026-09-04 12:00:00"
+  },
+  {
+   "promo_code": "FS2609B",
+   "promo_name": "Flash sale: Fashion",
+   "category": "Fashion",
+   "hero_product_id": 10669,
+   "discount_pct": 20,
+   "starts_at": "2026-09-19 21:00:00",
+   "ends_at": "2026-09-19 23:00:00"
+  },
+  {
+   "promo_code": "FS2609C",
+   "promo_name": "Flash sale: Appliances",
+   "category": "Appliances",
+   "hero_product_id": 10607,
+   "discount_pct": 25,
+   "starts_at": "2026-09-20 12:00:00",
+   "ends_at": "2026-09-20 14:00:00"
+  }
+ ],
+ "promotion_overlaps": [],
+ "promo_lines_with_zero_discount": [
+  {
+   "promo_code": "FS2603A",
+   "channel": "app",
+   "lines": 28,
+   "zero_discount": 28
+  }
+ ],
+ "promo_codes_not_in_calendar": [
+  {
+   "promo_code": "FREEGIFT"
+  },
+  {
+   "promo_code": null
+  }
+ ],
+ "corrections_rows": 35,
+ "corrections_reasons": [
+  {
+   "reason": "customer complaint refund",
+   "count": 5
+  },
+  {
+   "reason": "promo discount not recorded on app orders",
+   "count": 30
+  }
+ ],
+ "corrections_unparsable": 0,
+ "corrections_exact_duplicate_rows": 2,
+ "corrections_conflicting_keys": 0,
+ "corrections_match": [
+  {
+   "reason": "promo discount not recorded on app orders",
+   "matched": true,
+   "count": 28
+  },
+  {
+   "reason": "customer complaint refund",
+   "matched": false,
+   "count": 5
+  }
+ ],
+ "corrections_unmatched": [
+  {
+   "order_id": "KK-91950602",
+   "line_no": 1,
+   "correct_discount_ghs": "120.00",
+   "reason": "customer complaint refund"
+  },
+  {
+   "order_id": "KK-92266425",
+   "line_no": 1,
+   "correct_discount_ghs": "198.00",
+   "reason": "customer complaint refund"
+  },
+  {
+   "order_id": "KK-94277295",
+   "line_no": 1,
+   "correct_discount_ghs": "100.00",
+   "reason": "customer complaint refund"
+  },
+  {
+   "order_id": "KK-97696443",
+   "line_no": 1,
+   "correct_discount_ghs": "372.00",
+   "reason": "customer complaint refund"
+  },
+  {
+   "order_id": "KK-97820888",
+   "line_no": 1,
+   "correct_discount_ghs": "346.00",
+   "reason": "customer complaint refund"
+  }
+ ],
+ "corrections_matched_profile": [
+  {
+   "promo_code": "FS2603A",
+   "channel": "app",
+   "rows": 28,
+   "current_discount": "0.00",
+   "correct_discount": "2209.00",
+   "exceeds_line_value": 0,
+   "from": "2026-03-17 18:03:53",
+   "to": "2026-03-17 19:50:45"
+  }
+ ],
+ "seconds": 190
+}
