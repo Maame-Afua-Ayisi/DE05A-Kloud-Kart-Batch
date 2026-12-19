@@ -20,7 +20,7 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 | 14 | 3× volume: Spark and the single-machine alternative | ⚠️ | Measured; **rebuild misses at 3×** (1,762 s, single run); month missed at 220.8 s, then 160.3 / 188.9 s (warm / after restart) with the partial promotion refresh, and **136.4 / 138.7 s with write-audit-publish: holds**. 3× rebuild re-measured 12-15 with write-audit-publish: **1,668.1 s cold, still misses** (estimate had been 1,510 s). Alternative OOM at 2 GiB, 158 s at 6 GiB, 0 differences. T8 tuning attempt OOM-killed (real incident) |
 | 15 | Skew evidence and ADR-004 | ✅ | `work/evidence/skew/` (3 runs); AQE cannot see the hot-key skew in compressed bytes; broadcast 2.5–3.7× faster |
 | 16 | Maintenance job run, with before/after effect | ✅ | `work/evidence/maintenance/` |
-| 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 3 real incidents (disk full; OOM kill; the drill-B script wrote a test file into the raw history through a symlink, found 12-14 by the contract, removed, script fixed). The instructor's unannounced drills have not happened |
+| 17 | Drill rehearsals (killed write; changed column) + postmortems | ✅ | Both rehearsed on `kk`; drill B found and fixed a defect (writes before checks). Plus 3 real incidents (disk full; OOM kill; the drill-B script wrote a test file into the raw history through a symlink, found 12-14 by the contract, removed, script fixed). The instructor runs the drills after submission |
 | 18 | ADRs (7 written, merged into 5 on 12-16 to follow the shared template) | ✅ | `decisions/ADR-001` … `ADR-005` |
 | 19 | `runtime_report.md` | ✅ | |
 | 20 | Memo to Nana | ✅ | `client_memo.md` (one page, no tool names; answers the cluster question at 1× and 3×) |
@@ -31,5 +31,6 @@ Status: ✅ done · 🔄 in progress · ⏳ not started · ⚠️ done with a ca
 
 ## Open items (outside this lab's time frame or not verifiable here)
 
-- The instructor's unannounced drills: not yet happened; the runbook and rehearsals are ready for them.
-- 3 orphan files from drill A: removed by a maintenance run after 2026-12-16 21:28 UTC.
+- The instructor's drills: run after submission; their postmortems will be added within a day of each.
+- 3 unreferenced files from drill A: in the development machine's lake, not used after 2026-12-15; removal not
+  verified there.
