@@ -1,0 +1,71 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/13 15:32:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/13 15:32:47 INFO SparkContext: Running Spark version 4.1.2
+26/12/13 15:32:47 INFO SparkContext: OS info Linux, 6.18.44-fc-v1607, amd64
+26/12/13 15:32:47 INFO SparkContext: Java version 21.0.13.1+2-LTS
+26/12/13 15:32:47 INFO ResourceUtils: ==============================================================
+26/12/13 15:32:47 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/13 15:32:47 INFO ResourceUtils: ==============================================================
+26/12/13 15:32:47 INFO SparkContext: Submitted application: kk-rebuild-2026-03
+26/12/13 15:32:47 INFO SecurityManager: Changing view acls to: jovyan
+26/12/13 15:32:47 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/13 15:32:47 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/13 15:32:47 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/13 15:32:47 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/13 15:32:48 INFO Utils: Successfully started service 'sparkDriver' on port 35075.
+26/12/13 15:32:48 INFO SparkEnv: Registering MapOutputTracker
+26/12/13 15:32:48 INFO SparkEnv: Registering BlockManagerMaster
+26/12/13 15:32:48 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/13 15:32:48 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/13 15:32:48 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/13 15:32:48 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-df5ac439-fbe9-4091-9dff-dda72651cbfc
+26/12/13 15:32:48 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/13 15:32:48 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/13 15:32:48 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/13 15:32:48 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://ea19eedb130d:35075/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797175967719
+26/12/13 15:32:48 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/13 15:32:48 INFO ResourceProfile: Limiting resource is cpu
+26/12/13 15:32:48 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/13 15:32:48 INFO SecurityManager: Changing view acls to: jovyan
+26/12/13 15:32:48 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/13 15:32:48 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/13 15:32:48 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/13 15:32:48 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/13 15:32:48 INFO Executor: Starting executor ID driver on host ea19eedb130d
+26/12/13 15:32:48 INFO Executor: OS info Linux, 6.18.44-fc-v1607, amd64
+26/12/13 15:32:48 INFO Executor: Java version 21.0.13.1+2-LTS
+26/12/13 15:32:48 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/13 15:32:48 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3cb0b119 for default.
+26/12/13 15:32:48 INFO Executor: Fetching spark://ea19eedb130d:35075/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797175967719
+26/12/13 15:32:48 INFO TransportClientFactory: Successfully created connection to ea19eedb130d/172.18.0.2:35075 after 28 ms (0 ms spent in bootstraps)
+26/12/13 15:32:48 INFO Utils: Fetching spark://ea19eedb130d:35075/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-ecd2852e-8a4e-4853-94fe-4954588d2517/userFiles-39817bb3-e37f-4dae-ae0d-3f4bba873c3f/fetchFileTemp10208537403661343708.tmp
+26/12/13 15:32:48 INFO Executor: Adding file:/tmp/spark-ecd2852e-8a4e-4853-94fe-4954588d2517/userFiles-39817bb3-e37f-4dae-ae0d-3f4bba873c3f/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/13 15:32:48 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46121.
+26/12/13 15:32:48 INFO NettyBlockTransferService: Server created on ea19eedb130d:46121
+26/12/13 15:32:48 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/13 15:32:48 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, ea19eedb130d, 46121, None)
+26/12/13 15:32:48 INFO BlockManagerMasterEndpoint: Registering block manager ea19eedb130d:46121 with 2.2 GiB RAM, BlockManagerId(driver, ea19eedb130d, 46121, None)
+26/12/13 15:32:48 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, ea19eedb130d, 46121, None)
+26/12/13 15:32:48 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, ea19eedb130d, 46121, None)
+26/12/13 15:32:49 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797175968461/events_1_local-1797175968461.zstd
+26/12/13 15:32:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[run] rebuild-20261213T153253-3b6655 RUNNING scope=2026-03
+26/12/13 15:34:03 WARN DataSourceV2Strategy: Can't translate true to source filter, unsupported expression
+26/12/13 15:34:04 WARN DataSourceV2Strategy: Can't translate cast(event_ts#1299 as date) IN dynamicpruning#2000 to source filter, unsupported expression
+26/12/13 15:34:04 WARN DataSourceV2Strategy: Can't translate cast(order_ts#1358 as date) IN dynamicpruning#2000 to source filter, unsupported expression
+26/12/13 15:34:04 WARN DataSourceV2Strategy: Can't translate cast(order_ts#1706 as date) IN dynamicpruning#2004 to source filter, unsupported expression
+26/12/13 15:34:04 WARN DataSourceV2Strategy: Can't translate cast(event_ts#1671 as date) IN dynamicpruning#2004 to source filter, unsupported expression
+26/12/13 15:34:06 WARN DataSourceV2Strategy: Can't translate cast(order_ts#1561 as date) IN dynamicpruning#2002 to source filter, unsupported expression
+[recon] clickstream  raw      rows read in scope                                 4,951,418
+[recon] clickstream  raw      of which legacy storefront                                 0
+[recon] clickstream  removed  duplicate event_id (platform re-send)                      0
+[recon] clickstream  curated  rows written to kk.events                          4,951,418
+[recon] orders       raw      rows read in scope                                   233,853
+[recon] orders       removed  older export of a line re-exported later                   0
+[recon] orders       curated  rows written to kk.order_lines                       233,853
+[recon] orders       changed  order time moved back 1h (gateway lag), kept         100,932
+[recon] orders       check    order with no purchase event (time kept as recorded)              0
+[recon] orders       check    order/purchase gap > 5 min not explained by the gateway              0
+[recon] orders       changed  Finance correction applied, kept                       1,884
+[run] rebuild-20261213T153253-3b6655 SUCCEEDED in 102.1s

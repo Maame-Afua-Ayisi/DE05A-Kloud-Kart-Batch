@@ -1,0 +1,28 @@
+{
+ "promotions": {
+  "before": {
+   "files": 1,
+   "bytes": 3918,
+   "small_files": 1,
+   "records": 74,
+   "snapshots": 5,
+   "manifests": 2,
+   "all_data_files_any_snapshot": 5,
+   "parquet_files_on_disk": 5,
+   "bytes_on_disk": 19590
+  },
+  "orphan_files_would_remove": 0,
+  "orphan_examples": [],
+  "after": {
+   "files": 1,
+   "bytes": 3918,
+   "small_files": 1,
+   "records": 74,
+   "snapshots": 5,
+   "manifests": 2,
+   "all_data_files_any_snapshot": 5,
+   "parquet_files_on_disk": 5,
+   "bytes_on_disk": 19590
+  }
+ }
+}

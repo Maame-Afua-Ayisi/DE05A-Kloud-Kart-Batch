@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# One entry point for every job, run inside the pinned Spark container.
+#   ./kloudkart rebuild --full            rebuild the whole curated history
+#   ./kloudkart rebuild --month 2025-11   reprocess one month only
+#   ./kloudkart corrections [--file F]    apply a Finance correction list
+#   ./kloudkart maintenance [...]         compaction / expiry / orphan clean-up
+#   ./kloudkart change-requests           one-off: the mid-lab schema + partition change
+#   ./kloudkart summaries                 recompute promo_performance + daily metrics (after a rollback)
+#   ./kloudkart sql "SELECT ..."          ad-hoc Spark SQL against the lake catalog
+#   ./kloudkart diagnose [--root R]       profile the raw exports
+#   ./kloudkart verify-month --month M --events-snap ID --orders-snap ID   prove a month rerun matches
+#   ./kloudkart test                      unit tests
+# KK_DATA_ROOT / KK_NAMESPACE / KK_LATE_DAYS / KK_SPARK_CONF are passed through.
+set -euo pipefail
+cd "$(dirname "$0")"
+# Git Bash on Windows rewrites arguments that look like POSIX paths (/home/jovyan/...) into Windows paths
+# before docker sees them; turn that off. No effect elsewhere.
+export MSYS_NO_PATHCONV=1
+job="${1:?usage: ./kloudkart <job> [args]}"; shift || true
+envs=()
+for v in KK_DATA_ROOT KK_NAMESPACE KK_LATE_DAYS KK_SPARK_CONF; do
+  [[ -n "${!v:-}" ]] && envs+=(-e "$v=${!v}")
+done
+case "$job" in
+  # The pinned quay.io image has pyspark only under $SPARK_HOME/python (spark-submit adds it) and no pytest;
+  # put the first on the path and install the second for the user if missing. No-ops on docker/Dockerfile's image.
+  test) exec docker compose exec -T "${envs[@]}" spark bash -c 'cd /home/jovyan/work &&
+          export PYTHONPATH="$SPARK_HOME/python:$(ls "$SPARK_HOME"/python/lib/py4j-*-src.zip)${PYTHONPATH:+:$PYTHONPATH}" &&
+          { python -c "import pytest" 2>/dev/null || python -m pip install --user -q pytest; } &&
+          python -m pytest -q tests' ;;
+  # commands/: jobs that write to the curated tables
+  rebuild)         script=commands/rebuild ;;
+  corrections)     script=commands/apply_corrections ;;
+  change-requests) script=commands/change_requests ;;
+  maintenance)     script=commands/maintenance ;;
+  summaries)       script=commands/summaries ;;
+  # checks/: read-only jobs, never change a table
+  diagnose)        script=checks/diagnose ;;
+  verify-month)    script=checks/verify_month ;;
+  sql)             script=checks/sql ;;
+  *) echo "unknown job $job" >&2; exit 2 ;;
+esac
+exec docker compose exec -T "${envs[@]}" spark spark-submit /home/jovyan/work/pipeline/"$script".py "$@"
