@@ -169,11 +169,14 @@ reorganised into `work/pipeline/` on that date without changing its behaviour (a
 
 ## Not verified / known gaps
 
-- The original pinned image could not be pulled (see Environment). The Pandas and numpy versions in that image are
-  therefore unknown. Ours: pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5, Spark 4.1.2. The learning path mentions Spark
+- The development-machine measurements used a substitute image, because the pinned one could not be pulled there
+  (see Environment). The final 1× timings were re-taken on the pinned image itself
+  (`work/evidence/local/final/image.txt`), but the Pandas baseline was not re-run on it; its library versions may
+  differ from ours (pandas 3.0.6, pyarrow 23.0.1, numpy 2.5.5, Spark 4.1.2). The learning path mentions Spark
   4.1.3; the compose file pins 4.1.2.
-- The instructor's unannounced drills had not happened at the time of writing. `postmortems/` holds three real
-  incidents and rehearsals of both drills, each marked as such.
+- The instructor runs the two drills after submission; their postmortems will be added then. `postmortems/` holds
+  three real incidents and rehearsals of both drills, each marked as such.
 - The 3× results are single runs (each takes about 30 minutes and up to 29 GB of disk), not median-of-3.
 - The two 1× full-rebuild sets (593 s and 521 s median warm) differ by machine state, not code (`docs/runtime_report.md` §3).
-- 3 orphan data files from drill A remain under `kk/events/data` until a maintenance run after 2026-12-16.
+- The 3 unreferenced data files drill A left were in the development machine's lake, which was not used after
+  2026-12-15, so their removal by maintenance was not verified there.
