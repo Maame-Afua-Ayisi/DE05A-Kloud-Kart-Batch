@@ -557,6 +557,28 @@ Differences smaller than that are treated as "no change".
 | … compaction with the bad target still set | 5,069 files; query still 2.95 s → ❌ failed attempt |
 | … compaction after fixing the target to 256 MiB | 26 files; query 1.34 s → the target size is the fix, compaction the safety net |
 
+### 8. Table maintenance: what it removed
+
+`./kloudkart maintenance` compacts recent files, expires old snapshots and removes unreferenced files. Every run
+records each table before and after in `work/evidence/maintenance/<run id>.json`. Compaction's effect is in §7 and
+ADR-002 (10,446 small files → 26, 90-day query 2.92 s → 1.34 s). Snapshot expiry, from the run after a day of
+repeated rebuilds (`maintenance-20261213T200136-b32808.json`):
+
+| Table | Snapshots before → after | Data files no longer referenced, deleted | On disk before → after |
+|---|---|---|---|
+| `events` | 14 → 4 | 3,020 | 11.02 GB → 3.87 GB |
+| `order_lines` | 15 → 7 | 75 | 0.62 GB → 0.27 GB |
+| `daily_category_metrics` | 13 → 3 | 109 | < 0.01 GB |
+| `promo_performance` | 15 → 5 | 9 | < 0.01 GB |
+
+The live tables were unchanged by it: `events` kept its 732 files and 107,493,893 rows. Without expiry, every full
+rebuild keeps the previous version's 1.7 GB of event files, and this growth is what filled the disk twice
+(postmortems 2026-12-13 and 2026-12-14).
+
+**Unreferenced-file clean-up removed 0 files in every recorded run.** No run had files past the 72-hour cut-off:
+the files drill A left on 2026-12-13 reached it on 2026-12-16, after the development machine was last used. The
+clean-up is therefore shown to run safely, not yet to remove anything.
+
 ## Caveats
 
 - **Headline 1× figures and the rest come from different hosts** (§3.0, Method). The container limits are the same;
